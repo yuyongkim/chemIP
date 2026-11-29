@@ -6,7 +6,7 @@ Enter one substance name or CAS number and ChemIP collects, on one screen, its M
 the permits and notifications those lists trigger, import/export obligations, destination-country regulations and HS codes,
 and exports the result as a checklist (print, PDF, CSV).
 
-- Service: https://chemip.org/chemip (free, no sign-up)
+- Service: https://chemip.org/ (free, no sign-up)
 - License: AGPL-3.0
 - Feedback and data-error reports: the in-app request board, or GitHub issues
 - Not legal advice. Every item links to the statutory text it is based on; confirm with the original and the competent authority.
