@@ -1,8 +1,9 @@
 """URL paths of generated pages and their files under config.OUT. Defined once; templates and validators use these.
 
-Substance pages keep the live Next URL form exactly: /chemip/cas/<CAS> with no trailing slash. On Pages that URL is
-served (200, no redirect) from the file chemip/cas/<CAS>.html ("pretty URLs", same as chemip.html -> /chemip); the
-slash form /chemip/cas/<CAS>/ answers 308 to it. Hub and list pages are directories (trailing slash, index.html).
+Calculator and tool pages are directories: /calc/<slug>/ , /tools/<slug>/ (slug = key with _ -> -, slug()).
+Substance pages have no trailing slash: /cas/<CAS> (config.CAS_BASE; /chemip/cas/<CAS> before 2026-11-29, now a 301).
+On Pages that URL is served (200, no redirect) from the file cas/<CAS>.html ("pretty URLs"); the slash form
+/cas/<CAS>/ answers 308 to it. Hub and list pages are directories (trailing slash, index.html).
 """
 from __future__ import annotations
 
@@ -27,12 +28,56 @@ def list_slug(list_id: str) -> str:
     return list_id.lower().replace("_", "-")
 
 
-def list_path(list_id: str) -> str:
-    return f"{config.LIST_BASE}{list_slug(list_id)}/"
+def list_path(list_id: str, lang: str = "ko") -> str:
+    return f"{config.EN_LIST_BASE if lang == 'en' else config.LIST_BASE}{list_slug(list_id)}/"
+
+
+def glossary_path(lang: str = "ko") -> str:
+    return config.EN_GLOSSARY_BASE if lang == "en" else config.GLOSSARY_BASE
+
+
+def slug(key: str) -> str:
+    """URL segment of a calculator or tool key: ppm_mgm3 -> ppm-mgm3."""
+    return key.replace("_", "-")
+
+
+def calc_hub_path(lang: str = "ko") -> str:
+    return config.EN_CALC_BASE if lang == "en" else config.CALC_BASE
+
+
+def calc_path(key: str, lang: str = "ko") -> str:
+    return f"{calc_hub_path(lang)}{slug(key)}/"
+
+
+def tools_hub_path(lang: str = "ko") -> str:
+    return config.EN_TOOLS_BASE if lang == "en" else config.TOOLS_BASE
+
+
+def tool_path(view: str, lang: str = "ko") -> str:
+    return f"{tools_hub_path(lang)}{slug(view)}/"
+
+
+def home_path(lang: str = "ko") -> str:
+    """Where the site-header brand points: the SPA home (Korean), the static English hub (English;
+    config.APP_EN_ALTERNATE, because the SPA's server HTML is Korean)."""
+    return config.APP_EN_ALTERNATE if lang == "en" else config.APP_PATH
+
+
+def app_path(lang: str = "ko") -> str:
+    """The SPA home in this language (English = ?lang=en, the SPA's own switch)."""
+    return config.APP_PATH + config.APP_LANG_QUERY[lang]
+
+
+def with_lang(href: str, lang: str) -> str:
+    """Append the SPA language query to an SPA link (?view=… or ?q=…) for English pages."""
+    if lang == "ko":
+        return href
+    q = config.APP_LANG_QUERY[lang].lstrip("?")
+    return f"{href}{'&' if '?' in href else '?'}{q}"
 
 
 def file_for(path: str) -> str:
-    """'/chemip/cas/' -> OUT/chemip/cas/index.html ; '/chemip/cas/71-43-2' -> OUT/chemip/cas/71-43-2.html ;
+    """'/cas/' -> OUT/cas/index.html ; '/cas/71-43-2' -> OUT/cas/71-43-2.html ;
     '/sitemap.xml' -> OUT/sitemap.xml (a last segment with an extension is a file as-is)."""
     rel = path.lstrip("/")
     if not rel or rel.endswith("/"):

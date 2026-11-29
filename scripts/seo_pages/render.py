@@ -4,9 +4,12 @@ Each section's <h2> carries data-count so validators can compare the rendered nu
 """
 from __future__ import annotations
 
+import components
 import config
 import labels
 import layout
+import localize
+import render_hero
 import urls
 from layout import esc
 
@@ -33,19 +36,30 @@ def title(f: dict, lang: str = "ko") -> str:
     L = _L(lang)
     sfx = "" if f["has_msds"] else "_nomsds"
     name = f["name_ko"] if lang == "ko" else (f["name_en"] or f["name_ko"])
-    for key in ("title", "title_short"):
-        t = L[key + sfx].format(name=name, cas=f["cas"])
+    en = f["name_en"] if lang == "ko" and f["name_en"] and f["name_en"].lower() != name.lower() else ""
+    keys = ("title", "title_noen", "title_short") if en else ("title_noen", "title_short")
+    for key in keys:
+        t = L[key + sfx].format(name=name, en=en, cas=f["cas"])
         if len(t) <= config.TITLE_MAX:
             return t
     t = layout.fit_name(L["title_short" + sfx], name, config.TITLE_MAX, cas=f["cas"])
     return t if len(t) <= config.TITLE_MAX else L["title_min" + sfx].format(cas=f["cas"])
 
 
-def app_link(f: dict) -> tuple[str, str]:
+def title_full(f: dict, lang: str = "ko") -> str:
+    """The page title with the whole name (never shortened): JSON-LD `name`, which has no length limit."""
+    L = _L(lang)
+    sfx = "" if f["has_msds"] else "_nomsds"
+    name = f["name_ko"] if lang == "ko" else (f["name_en"] or f["name_ko"])
+    en = f["name_en"] if lang == "ko" and f["name_en"] and f["name_en"].lower() != name.lower() else ""
+    return L[("title" if en else "title_noen") + sfx].format(name=name, en=en, cas=f["cas"])
+
+
+def app_link(f: dict, lang: str = "ko") -> tuple[str, str]:
     """(href, label key): the SPA substance view for KOSHA substances, the SPA search by CAS otherwise."""
     if f["chem_id"]:
-        return config.app_link(f["chem_id"]), "cta"
-    return config.app_search_link(f["cas"]), "cta_search"
+        return urls.with_lang(config.app_link(f["chem_id"]), lang), "cta"
+    return urls.with_lang(config.app_search_link(f["cas"]), lang), "cta_search"
 
 
 def description(f: dict, lang: str = "ko") -> str:
@@ -92,15 +106,18 @@ def _msds(f: dict, L: dict, lang: str) -> str:
     if not f["has_msds"]:
         return "".join(out) + f'<p class="note" id="msds-absent">{esc(L["msds_absent"].format(cas=f["cas"]))}</p>'
     if hz["signal_word"]:
-        out.append(f'<p>{esc(L["signal"])}: <span class="signal">{esc(hz["signal_word"])}</span></p>')
+        kind = labels.SIGNAL_KIND.get(hz["signal_word"], "")
+        out.append(f'<p>{esc(L["signal"])}: <span class="sig {kind}">{esc(hz["signal_word"])}</span></p>')
     if hz["pictograms"]:
         idx = 1 if lang == "en" else 0
-        chips = "".join(f'<li><span class="mono">{p}</span> {esc(labels.PICTOGRAMS.get(p, ("", ""))[idx])}</li>'
+        tiles = "".join(f'<li><img src="{config.GHS_PICTOGRAM.format(code=p)}" width="40" height="40" alt="" loading="lazy">'
+                        f'<span><span class="mono">{p}</span> {esc(labels.PICTOGRAMS.get(p, ("", ""))[idx])}</span></li>'
                         for p in hz["pictograms"])
-        out.append(f'<h3>{esc(L["pictograms"])}</h3><ul class="chips" id="pictograms">{chips}</ul>')
+        out.append(f'<h3>{esc(L["pictograms"])}</h3><ul class="picto" id="pictograms">{tiles}</ul>')
     if hz["h_statements"]:
-        items = "".join(f'<li><span class="mono">{esc(h["code"])}</span> {esc(h["text"])}</li>' for h in hz["h_statements"])
-        out.append(f'<h3>{esc(L["h_statements"])}</h3><ul class="plain" id="h-statements">{items}</ul>')
+        items = "".join(f'<li><span class="mono">{esc(h["code"])}</span><span>{esc(h["text"])}</span></li>'
+                        for h in hz["h_statements"])
+        out.append(f'<h3>{esc(L["h_statements"])}</h3><ul class="hlist" id="h-statements">{items}</ul>')
     else:
         out.append(f'<p class="note">{esc(L["msds_none"])}</p>')
     if hz["classes"]:
@@ -109,7 +126,16 @@ def _msds(f: dict, L: dict, lang: str) -> str:
     return "".join(out)
 
 
-def _kr(f: dict, L: dict, list_pages: set[str]) -> str:
+def _group(title_html: str, rows: str, attrs: str = "") -> str:
+    """One titled block of rows (a law, a jurisdiction)."""
+    return f'<div class="grp"><h3{attrs}>{title_html}</h3><ul class="rows">{rows}</ul></div>'
+
+
+def _tags(values: list[str], names: dict) -> str:
+    return "".join(f'<span class="tag">{esc(names.get(d, d))}</span>' for d in values)
+
+
+def _kr(f: dict, L: dict, list_pages: set[str], lang: str) -> str:
     c = f["counts"]
     out = [_h2("kr", L["sec_kr"], c["kr_lists"], L["kr_count"].format(laws=c["kr_laws"], lists=c["kr_lists"]))]
     for g in f["kr_groups"]:
@@ -117,12 +143,14 @@ def _kr(f: dict, L: dict, list_pages: set[str]) -> str:
         for x in g["lists"]:
             name = esc(x["title"])
             if x["list_id"] in list_pages:
-                name = f'<a href="{urls.list_path(x["list_id"])}">{name}</a>'
-            amended = f' <span class="tag">{esc(L["amended"])} {esc(x["amended_on"])}</span>' if x["amended_on"] else ""
-            src = (f' <a class="sub" href="{esc(x["source_url"])}" rel="nofollow noopener">{esc(L["list_source"])}</a>'
+                name = f'<a href="{urls.list_path(x["list_id"], lang)}">{name}</a>'
+            amended = (f'<span class="date">{esc(L["amended"])} <span class="mono">{esc(x["amended_on"])}</span></span>'
+                       if x["amended_on"] else "")
+            src = (f'<a class="srclink" href="{esc(x["source_url"])}" rel="nofollow noopener">{esc(L["list_source"])}</a>'
                    if x["source_url"] else "")
-            items.append(f'<li data-list="{esc(x["list_id"])}">{name}{amended}{src}</li>')
-        out.append(f'<h3>{esc(g["law"])}</h3><ul class="plain">{"".join(items)}</ul>')
+            meta = f'<span class="r-meta">{amended}{src}</span>' if amended or src else ""
+            items.append(f'<li data-list="{esc(x["list_id"])}"><span class="r-main">{name}</span>{meta}</li>')
+        out.append(_group(esc(g["law"]), "".join(items)))
     if f["ncis_categories"]:
         out.append(f'<h3>{esc(L["ncis"])}</h3><ul class="chips" id="ncis">'
                    + "".join(f"<li>{esc(x)}</li>" for x in f["ncis_categories"]) + "</ul>")
@@ -135,12 +163,12 @@ def _permits(f: dict, L: dict) -> str:
     if not f["permits"]:
         return ""
     rows = "".join(
-        f'<li data-permit="{esc(p["permit_id"])}"><strong>{esc(p["name"])}</strong>'
-        + (f' <span class="tag">{esc(p["kind"])}</span>' if p["kind"] else "")
-        + f'<br><span class="sub">{esc(p["law"])} · {esc(p["legal_basis"])}'
-        + (f' · {esc(p["authority"])}' if p["authority"] else "") + "</span></li>"
+        f'<li data-permit="{esc(p["permit_id"])}"><span class="r-main"><strong>{esc(p["name"])}</strong>'
+        + components.badge(p["kind"], accent=True)
+        + f'<span class="r-sub">{esc(p["law"])} · {esc(p["legal_basis"])}'
+        + (f' · {esc(p["authority"])}' if p["authority"] else "") + "</span></span></li>"
         for p in f["permits"])
-    return (_h2("permits", L["sec_permits"], len(f["permits"])) + f'<ul class="plain">{rows}</ul>'
+    return (_h2("permits", L["sec_permits"], len(f["permits"])) + f'<ul class="rows">{rows}</ul>'
             + f'<p class="note">{esc(L["permits_note"])}</p>')
 
 
@@ -149,12 +177,12 @@ def _obligations(f: dict, L: dict, lang: str) -> str:
     if f["obligations"]:
         dirs = labels.KR_DIRECTION[lang]
         items = "".join(
-            f'<li data-rule="{esc(o["rule_id"])}"><span class="tag">{esc(dirs.get(o["direction"], o["direction"]))}</span> '
-            f'{esc(o["obligation"])}<br><span class="sub">{esc(o["legal_basis"])}'
+            f'<li data-rule="{esc(o["rule_id"])}"><span class="r-main">{_tags([o["direction"]], dirs)} '
+            f'{esc(o["obligation"])}<span class="r-sub">{esc(o["legal_basis"])}'
             + (f' · {esc(o["agency"])}' if o["agency"] else "")
-            + (f' · {esc(L["customs"])}' if o["customs"] else "") + "</span></li>"
+            + (f' · {esc(L["customs"])}' if o["customs"] else "") + "</span></span></li>"
             for o in f["obligations"])
-        out.append(f'<ul class="plain">{items}</ul>')
+        out.append(f'<ul class="rows">{items}</ul>')
     else:
         out.append(f'<p class="note">{esc(L["oblig_none"])}</p>')
     if f["obligations_generic"]:
@@ -169,11 +197,10 @@ def _controlled(f: dict, L: dict, lang: str) -> str:
         return "".join(out) + f'<p class="note">{esc(L["controlled_none"])}</p>'
     dirs = labels.KR_DIRECTION[lang]
     items = "".join(
-        f'<li data-list="{esc(x["list_id"])}">{esc(x["title"])}'
-        + "".join(f' <span class="tag">{esc(dirs.get(d, d))}</span>' for d in x["directions"])
-        + (f'<br><span class="sub">{esc(x["kr_obligation"])}</span>' if isinstance(x["kr_obligation"], str) and x["kr_obligation"] else "")
-        + "</li>" for x in f["controlled"])
-    return "".join(out) + f'<ul class="plain">{items}</ul>'
+        f'<li data-list="{esc(x["list_id"])}"><span class="r-main">{esc(x["title"])}'
+        + (f'<span class="r-sub">{esc(x["kr_obligation"])}</span>' if isinstance(x["kr_obligation"], str) and x["kr_obligation"] else "")
+        + f'</span><span class="r-meta">{_tags(x["directions"], dirs)}</span></li>' for x in f["controlled"])
+    return "".join(out) + f'<ul class="rows">{items}</ul>'
 
 
 def _intl(f: dict, L: dict, lang: str) -> str:
@@ -188,11 +215,10 @@ def _intl(f: dict, L: dict, lang: str) -> str:
             continue
         name = g["en"] if lang == "en" else f'{g["ko"]} · {g["en"]}'
         items = "".join(
-            f'<li data-list="{esc(x["list_id"])}">'
+            f'<li data-list="{esc(x["list_id"])}"><span class="r-main">'
             + (f'<a href="{esc(x["source_url"])}" rel="nofollow noopener">{esc(x["title"])}</a>' if x["source_url"] else esc(x["title"]))
-            + "".join(f' <span class="tag">{esc(dirs.get(d, d))}</span>' for d in x["directions"]) + "</li>"
-            for x in regs)
-        out.append(f'<h3 data-jur="{esc(g["code"])}">{esc(name)}</h3><ul class="plain">{items}</ul>')
+            + f'</span><span class="r-meta">{_tags(x["directions"], dirs)}</span></li>' for x in regs)
+        out.append(_group(f'<span class="jc">{esc(g["code"])}</span>{esc(name)}', items, f' data-jur="{esc(g["code"])}"'))
     if not c["foreign_lists"]:
         out.append(f'<p class="note">{esc(L["intl_none"])}</p>')
     if inventories:
@@ -201,14 +227,15 @@ def _intl(f: dict, L: dict, lang: str) -> str:
     return "".join(out)
 
 
-def _hs(f: dict, L: dict) -> str:
+def _hs(f: dict, L: dict, lang: str) -> str:
     out = [_h2("hs", L["sec_hs"], len(f["hs"]))]
     if not f["hs"]:
         return "".join(out) + f'<p class="note">{esc(L["hs_none"])}</p>'
-    items = "".join(f'<li><span class="mono">{esc(h["hs6"])}</span> {esc(h["title_ko"] or h["title_en"])}'
-                    + (f' <span class="sub">({esc(h["description"])})</span>' if h["description"] else "") + "</li>"
+    pick = (lambda h: h["title_en"] or h["title_ko"]) if lang == "en" else (lambda h: h["title_ko"] or h["title_en"])
+    items = "".join(f'<li><span class="r-main"><span class="mono">{esc(h["hs6"])}</span> {esc(pick(h))}'
+                    + (f' <span class="sub">({esc(h["description"])})</span>' if h["description"] else "") + "</span></li>"
                     for h in f["hs"])
-    return "".join(out) + f'<ul class="plain">{items}</ul><p class="note">{esc(L["hs_note"])}</p>'
+    return "".join(out) + f'<ul class="rows hs">{items}</ul><p class="note">{esc(L["hs_note"])}</p>'
 
 
 def _related(rel: list[dict], L: dict, lang: str) -> str:
@@ -216,18 +243,36 @@ def _related(rel: list[dict], L: dict, lang: str) -> str:
         return ""
     items = "".join(f'<li><a href="{urls.cas_path(r["cas"], lang)}">{esc(r["name_ko"] if lang == "ko" else (r["name_en"] or r["name_ko"]))}</a>'
                     f' <span class="sub mono">{esc(r["cas"])}</span></li>' for r in rel)
-    return _h2("related", L["sec_related"]) + f'<ul class="grid">{items}</ul>'
+    return _h2("related", L["sec_related"]) + f'<ul class="relgrid">{items}</ul>'
 
 
 def _sources(f: dict, L: dict, lang: str, updated: str) -> str:
+    """Quiet block at the end of the content: sources, data date, disclaimer, update date."""
     items = "".join(f'<li><a href="{esc(s["url"])}" rel="nofollow noopener">{esc(s[lang])}</a></li>' for s in labels.SOURCES)
-    return (_h2("sources", L["sec_sources"]) + f'<ul class="plain">{items}</ul>'
+    return ('<section class="quiet">' + _h2("sources", L["sec_sources"]) + f'<ul>{items}</ul>'
             + (f'<p class="note">{esc(L["data_date"].format(date=f["lastmod"]))}</p>' if f["lastmod"] else "")
-            + f'<footer><p>{esc(L["disclaimer"])}</p><p>{esc(L["updated"].format(date=updated))} · '
-            f'<a href="{config.APP_PATH}">ChemIP</a></p></footer>')
+            + f'<footer class="pagefoot"><p>{esc(L["disclaimer"])}</p><p>{esc(L["updated"].format(date=updated))} · '
+            f'<a href="{urls.app_path(lang)}">ChemIP</a> · <a href="{urls.hub_path(lang)}">{esc(L["crumb_hub"])}</a></p></footer>'
+            "</section>")
 
 
-def _ld(f: dict, L: dict, lang: str, page_title: str, desc: str, path: str, crumbs: list[tuple[str, str]]) -> list[dict]:
+def _toc(f: dict, L: dict, related: list[dict]) -> str:
+    """Section anchors in page order (only sections that are rendered), with their counts."""
+    c = f["counts"]
+    items = [("msds", L["toc_msds"], len(f["hazards"]["h_statements"]) if f["has_msds"] else None),
+             ("kr", L["toc_kr"], c["kr_lists"])]
+    if f["permits"]:
+        items.append(("permits", L["toc_permits"], len(f["permits"])))
+    items += [("obligations", L["toc_oblig"], len(f["obligations"])), ("controlled", L["toc_controlled"], len(f["controlled"])),
+              ("intl", L["toc_intl"], c["foreign_lists"]), ("hs", L["toc_hs"], len(f["hs"]))]
+    if related:
+        items.append(("related", L["toc_related"], None))
+    items.append(("sources", L["toc_sources"], None))
+    return components.toc(items, L["toc_title"], L["toc_label"])
+
+
+def _ld(f: dict, L: dict, lang: str, desc: str, path: str, crumbs: list[tuple[str, str]]) -> list[dict]:
+    page_title = title_full(f, lang)  # untruncated: the visible <title> is length-fitted, structured data is not
     name = f["name_ko"] if lang == "ko" else (f["name_en"] or f["name_ko"])
     alt = [x for x in [f["name_en"] if lang == "ko" else f["name_ko"], *f["alt_names"]] if x and x != name]
     about = {"@type": "ChemicalSubstance", "name": name,
@@ -245,26 +290,26 @@ def _ld(f: dict, L: dict, lang: str, page_title: str, desc: str, path: str, crum
 def page(f: dict, *, lang: str, indexable: bool, related: list[dict], list_pages: set[str], updated: str,
          has_en: bool) -> str:
     L = _L(lang)
+    if lang == "en":
+        f = localize.to_en(f)
     path = urls.cas_path(f["cas"], lang)
     name = f["name_ko"] if lang == "ko" else (f["name_en"] or f["name_ko"])
     t, d = title(f, lang), description(f, lang)
-    crumbs = [(L["crumb_home"], config.APP_PATH), (L["crumb_hub"], urls.hub_path("ko")), (name, path)]
-    alternates = {"ko": urls.cas_path(f["cas"], "ko"), "en": urls.cas_path(f["cas"], "en")} if has_en else None
-    if alternates:
-        alternates["x-default"] = alternates["ko"]
+    crumbs = [(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], urls.hub_path(lang)), (name, path)]
+    alternates = layout.alternates(urls.cas_path(f["cas"], "ko"), urls.cas_path(f["cas"], "en")) if has_en else None
     head = layout.head(lang=L["lang"], locale=L["locale"], title=t, description=d, path=path,
                        robots="index,follow" if indexable else "noindex,follow",
-                       ld=_ld(f, L, lang, t, d, path, crumbs), alternates=alternates)
+                       ld=_ld(f, L, lang, d, path, crumbs), alternates=alternates)
     other = f["name_en"] if lang == "ko" else (f["name_ko"] if f["name_en"] else "")
-    href, cta = app_link(f)
+    href, cta = app_link(f, lang)
+    switch = (layout.lang_switch(L["lang_other"], L["lang_other_code"], urls.cas_path(f["cas"], L["lang_other_code"]))
+              if has_en else "")
+    sections = [_msds(f, L, lang), _kr(f, L, list_pages, lang), _permits(f, L), _obligations(f, L, lang),
+                _controlled(f, L, lang), _intl(f, L, lang), _hs(f, L, lang), _related(related, L, lang)]
+    content = "".join(components.card(s) for s in sections) + _sources(f, L, lang, updated)
     body = [
         layout.crumbs([(a, b) for a, b in crumbs[:-1]] + [(crumbs[-1][0], None)]),
-        f'<h1>{esc(name)}{f'<span class="en">{esc(other)}</span>' if other else ""}</h1>',
-        f'<p class="meta">{esc(L["cas"])} <span class="mono" id="cas">{esc(f["cas"])}</span></p>',
-        _summary(f, L, name),
-        f'<a class="cta" href="{esc(href)}">{esc(L[cta])}</a>',
-        _msds(f, L, lang), _kr(f, L, list_pages), _permits(f, L), _obligations(f, L, lang),
-        _controlled(f, L, lang), _intl(f, L, lang), _hs(f, L), _related(related, L, lang),
-        _sources(f, L, lang, updated),
+        render_hero.hero(f, L, lang, name=name, other=other, summary_html=_summary(f, L, name), href=href, cta_key=cta),
+        f'<div class="cols">{_toc(f, L, related)}<div class="content">{content}</div></div>',
     ]
-    return layout.document(lang=L["lang"], head_html=head, body_html="".join(body))
+    return layout.document(lang=L["lang"], head_html=head, body_html="".join(body), switch_html=switch)

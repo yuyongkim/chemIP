@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import string
 
 import config
 
@@ -14,6 +15,7 @@ _KOSHA_CUT = re.compile(r"\s*\(\s*(?:관용명|(?![IVX]+\s*\))[^()]*[A-Za-z]{3})
 CHOSEONG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
 CHOSEONG_MERGE = {"ㄲ": "ㄱ", "ㄸ": "ㄷ", "ㅃ": "ㅂ", "ㅆ": "ㅅ", "ㅉ": "ㅈ"}
 OTHER_INITIAL = "#"
+LATIN_INITIALS = list(string.ascii_uppercase)
 LONG_NAME = 40  # chars; longer first variants yield to a shorter Korean variant
 
 
@@ -106,6 +108,30 @@ def with_seed_names(display: dict[str, tuple[str, str]], seed: dict[str, str],
     return out
 
 
+def common_english(cas: str, name_en: str, overrides: dict[str, str]) -> tuple[str, tuple[str, ...]]:
+    """(display English name, displaced variants). Pure. A curated common name wins (en_terms.json name_en);
+    otherwise 'A; B' keeps the last variant (KOSHA lists the systematic name first, the common name last) and a
+    lowercase first letter is capitalised. The displaced spelling becomes an alternate name."""
+    if cas in overrides:
+        name = overrides[cas]
+    else:
+        parts = [p.strip() for p in name_en.split(";") if p.strip()]
+        name = parts[-1] if parts else name_en
+        if name[:1].islower():
+            name = name[:1].upper() + name[1:]
+    return name, ((name_en,) if name_en and name_en != name else ())
+
+
+def with_common_english(display: dict[str, tuple], overrides: dict[str, str]) -> dict[str, tuple]:
+    """Apply common_english to with_seed_names output: (name_ko, name_en, extra alternates)."""
+    out = {}
+    for cas, (ko, en, extra) in display.items():
+        # a curated name also fills a missing English name (KOSHA/NCIS give none for a few substances)
+        name, displaced = common_english(cas, en, overrides) if en or cas in overrides else (en, ())
+        out[cas] = (ko, name, tuple(extra) + displaced)
+    return out
+
+
 def initial_of(name_ko: str) -> str:
     """Initial consonant of the first Hangul syllable (locants like '1,2-', 'N,N-', 'p-' are skipped), else OTHER_INITIAL."""
     for ch in name_ko:
@@ -117,3 +143,26 @@ def initial_of(name_ko: str) -> str:
 
 def initial_order() -> list[str]:
     return [c for c in CHOSEONG if c not in CHOSEONG_MERGE] + [OTHER_INITIAL]
+
+
+def latin_initial(name: str) -> str:
+    """First Latin letter (upper case) of an English name, else OTHER_INITIAL."""
+    first = next((ch.upper() for ch in name if ch.isalpha()), "")
+    return first if first in LATIN_INITIALS else OTHER_INITIAL
+
+
+def leading_initial(name: str) -> str:
+    """Initial of the first letter as written: a Hangul consonant (가나다) or a Latin letter (A-Z), else OTHER_INITIAL.
+    Glossary terms such as "LEL" or "MSDS" file under their Latin letter, not under a Hangul word further on."""
+    for ch in name:
+        if "가" <= ch <= "힣":
+            c = CHOSEONG[(ord(ch) - 0xAC00) // 588]
+            return CHOSEONG_MERGE.get(c, c)
+        if ch.isalpha():
+            return ch.upper() if ch.upper() in LATIN_INITIALS else OTHER_INITIAL
+    return OTHER_INITIAL
+
+
+def leading_initial_order() -> list[str]:
+    """가나다, then A-Z, then OTHER_INITIAL."""
+    return initial_order()[:-1] + LATIN_INITIALS + [OTHER_INITIAL]

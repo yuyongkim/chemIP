@@ -1,0 +1,324 @@
+"""Static glossary pages, Korean and English: hub /glossary/, category pages /glossary/cat/<cat>/ and
+term pages /glossary/<slug> (English under /en/glossary/; config.GLOSSARY_BASE / EN_GLOSSARY_BASE).
+
+Why static: the SPA's term URLs (/?view=glossary&term=<key>) all carry the SPA canonical, so Google sees one page.
+The data is the SPA's own (glossary_export.cjs runs the SPA's pure glossary modules and writes JSON); nothing is copied.
+Every term is on its category page; a term gets its own page only if its Korean definition is long enough
+(config.GLOSSARY_TERM_MIN_DEF), so there are no near-empty pages. English pages use only the English side of each entry.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from collections import Counter
+
+import components
+import config
+import glossary_labels
+import layout
+import names
+import urls
+from layout import esc
+
+
+# ---- data ----
+def export() -> str:
+    """Run the SPA exporter (node) and return the JSON path."""
+    subprocess.run(["node", config.GLOSSARY_EXPORT_JS, config.GLOSSARY_EXPORT_JSON], check=True,
+                   capture_output=True, text=True, encoding="utf-8")
+    return config.GLOSSARY_EXPORT_JSON
+
+
+def load(path: str) -> dict:
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+# ---- paths ----
+def slug(key: str) -> str:
+    return key.replace("_", "-")
+
+
+def hub_path(lang: str = "ko") -> str:
+    return urls.glossary_path(lang)
+
+
+def cat_path(cat: str, lang: str = "ko") -> str:
+    return f"{hub_path(lang)}cat/{slug(cat)}/"
+
+
+def term_path(key: str, lang: str = "ko") -> str:
+    return hub_path(lang) + slug(key)
+
+
+def app_term(key: str, lang: str) -> str:
+    return urls.with_lang(f"{config.APP_PATH}?view={config.GLOSSARY_VIEW}&term={key}", lang)
+
+
+# ---- entry helpers (pure) ----
+def has_page(e: dict) -> bool:
+    return len((e["ko"].get("def") or "").strip()) >= config.GLOSSARY_TERM_MIN_DEF
+
+
+def side(e: dict, lang: str) -> dict:
+    """The entry in one language. English never falls back to Korean text."""
+    s = dict(e["en"] if lang == "en" else e["ko"])
+    s["term"] = s.get("term") or e.get("abbr") or e["key"]
+    return s
+
+
+def other_name(e: dict, lang: str) -> str:
+    o = (e["ko"] if lang == "en" else e["en"]).get("term") or ""
+    return "" if o == side(e, lang)["term"] else o
+
+
+def sort_entries(entries: list[dict], lang: str) -> list[dict]:
+    return sorted(entries, key=lambda e: (side(e, lang)["term"].lower(), e["key"]))
+
+
+def term_href(e: dict, lang: str) -> str:
+    return term_path(e["key"], lang) if has_page(e) else f'{cat_path(e["cat"], lang)}#t-{slug(e["key"])}'
+
+
+# ---- shared bits ----
+def _switch(L: dict, other_path: str) -> str:
+    return layout.lang_switch(L["lang_other"], L["lang_other_code"], other_path)
+
+
+def _foot(L: dict, GL: dict, updated: str, lang: str) -> str:
+    return (f'<footer class="pagefoot"><p>{esc(GL["note"])}</p><p>{esc(L["updated"].format(date=updated))} · '
+            f'<a href="{hub_path(lang)}">{esc(L["all_terms"])}</a> · <a href="{urls.hub_path(lang)}">'
+            f'{esc(L["substances"])}</a></p></footer>')
+
+
+def _set_ld(L: dict, lang: str) -> dict:
+    return {"@type": "DefinedTermSet", "name": L["hub_h1"], "url": layout.url(hub_path(lang))}
+
+
+def _doc(L: dict, head_html: str, body: list[str], other_path: str, narrow: bool = True) -> str:
+    """Page frame: language switch in the site header, content column."""
+    return layout.document(lang=L["lang"], head_html=head_html, body_html="".join(body),
+                           switch_html=_switch(L, other_path), narrow=narrow)
+
+
+def _head(L, title, desc, path, ld, other_path):
+    return layout.head(lang=L["lang"], locale=L["locale"], title=title, description=desc, path=path, robots="index,follow",
+                       ld=ld, alternates=layout.alternates(_ko(path, other_path), _en(path, other_path)))
+
+
+def _ko(path, other):
+    return other if path.startswith(config.EN_PREFIX) else path
+
+
+def _en(path, other):
+    return path if path.startswith(config.EN_PREFIX) else other
+
+
+# ---- term page ----
+def _calc_href(key: str, lang: str, calc_keys: dict) -> str:
+    """The static calculator page when it exists (calc_pages.py), else the SPA calculator."""
+    if key in calc_keys.get(lang, ()):
+        return urls.calc_path(key, lang)
+    return urls.with_lang(config.APP_PATH + "?view=calc&calc=" + key, lang)
+
+
+def _rows(e: dict, s: dict, GL: dict, by_key: dict, calc_names: dict, lang: str, calc_keys: dict) -> str:
+    F = GL["field"]
+    rows = []
+
+    def row(label, value_html):
+        if value_html:
+            rows.append(f"<tr><th>{esc(label)}</th><td>{value_html}</td></tr>")
+
+    row(F["alias"], esc(", ".join(a for a in (s.get("alias") or []) if a)))
+    if s.get("law"):
+        law = esc(s["law"])
+        row(F["law"], f'<a href="{esc(e["lawUrl"])}" rel="nofollow noopener">{law}</a>' if e.get("lawUrl") else law)
+    row(F["ref"], esc(s.get("ref") or ""))
+    row(F["unit"], f'<span class="mono">{esc(s["unit"])}</span>' if s.get("unit") else "")
+    row(F["exams"], esc(", ".join(GL["exams"].get(x, x) for x in e.get("exams") or [])))
+    see = [by_key[k] for k in e.get("see") or [] if k in by_key]
+    row(F["see"], ", ".join(f'<a href="{term_href(x, lang)}">{esc(side(x, lang)["term"])}</a>' for x in see))
+    calc = calc_names.get(e.get("calc") or "")
+    if calc and calc.get(lang):
+        row(F["calc"], f'<a href="{esc(_calc_href(e["calc"], lang, calc_keys))}">{esc(calc[lang])}</a>')
+    if e.get("view") and GL["screens"].get(e["view"]):
+        row(F["view"], f'<a href="{urls.with_lang(config.APP_PATH + "?view=" + e["view"], lang)}">{esc(GL["screens"][e["view"]])}</a>')
+    row(F["src"], esc(GL["src"].get(e.get("src") or "", "")))
+    return f'<table><tbody>{"".join(rows)}</tbody></table>' if rows else ""
+
+
+def _neighbours(e: dict, cat_sorted: list[dict], n: int) -> list[dict]:
+    """Up to n other terms with pages from the same category, centred on this term's position."""
+    pages = [x for x in cat_sorted if has_page(x)]
+    i = next((j for j, x in enumerate(pages) if x["key"] == e["key"]), 0)
+    lo = max(0, min(i - n // 2, len(pages) - n - 1))
+    return [x for x in pages[lo: lo + n + 1] if x["key"] != e["key"]][:n]
+
+
+def term_page(e: dict, data: dict, ctx: dict, lang: str, updated: str) -> str:
+    L, GL = glossary_labels.get(lang), data["labels"][lang]
+    s = side(e, lang)
+    term, other = s["term"], other_name(e, lang)
+    cat = GL["cats"].get(e["cat"], e["cat"])
+    path = term_path(e["key"], lang)
+    if ctx["dup_names"][lang][term.lower()] > 1:
+        term_t = f"{term} ({cat})"
+    else:
+        term_t = term
+    cands = ([L["term_title"].format(term=term_t, en=other)] if lang == "ko" and other else []) + [
+        (L["term_title"] if lang == "en" else L["term_title_short"]).format(term=term_t, en=other),
+        L["term_title_short"].format(term=term_t)]
+    title = layout.fit(cands, config.TITLE_MAX)
+    desc = layout.fit([L["term_desc_prefix"].format(term=term) + (s.get("def") or "")], config.DESC_MAX)
+    crumbs = [(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], hub_path(lang)), (cat, cat_path(e["cat"], lang)), (term, path)]
+    near = _neighbours(e, ctx["by_cat"][lang][e["cat"]], config.GLOSSARY_SAME_CAT_LINKS)
+    body = [
+        layout.crumbs([(a, b) for a, b in crumbs[:-1]] + [(term, None)]),
+        components.card(
+            f'<p class="meta"><a href="{cat_path(e["cat"], lang)}">{esc(cat)}</a></p>'
+            f'<h1>{esc(term)}' + (f'<span class="en">{esc(other)}</span>' if other else "") + "</h1>"
+            f'<p class="lead">{esc(s.get("def") or "")}</p>'
+            + _rows(e, s, GL, ctx["by_key"], data.get("calc_names", {}), lang, ctx["calc_keys"])
+            + f'<div class="ctas"><a class="cta" href="{esc(app_term(e["key"], lang))}">{esc(L["open_app"])}</a></div>', "hero"),
+    ]
+    if near:
+        body.append(components.card(
+            f'<h2>{esc(L["same_cat"])}</h2><ul class="grid">'
+            + "".join(f'<li><a href="{term_path(x["key"], lang)}">{esc(side(x, lang)["term"])}</a></li>' for x in near)
+            + "</ul>"))
+    body.append(_foot(L, GL, updated, lang))
+    alt = [a for a in (s.get("alias") or []) if a] + ([other] if other and lang == "ko" else [])
+    ld = [{"@context": "https://schema.org", "@type": "DefinedTerm", "name": term, "description": s.get("def") or "",
+           "termCode": e["key"], "url": layout.url(path), "inLanguage": lang, "inDefinedTermSet": _set_ld(L, lang),
+           **({"alternateName": alt} if alt else {})},
+          layout.breadcrumb_ld(crumbs)]
+    head = _head(L, title, desc, path, ld, term_path(e["key"], L["lang_other_code"]))
+    return _doc(L, head, body, term_path(e["key"], L["lang_other_code"]))
+
+
+# ---- category page ----
+def cat_page(cat: str, entries: list[dict], data: dict, lang: str, updated: str) -> str:
+    L, GL = glossary_labels.get(lang), data["labels"][lang]
+    name = GL["cats"].get(cat, cat)
+    n = len(entries)
+    path = cat_path(cat, lang)
+    title = layout.fit([L["cat_title"].format(cat=name, n=n)], config.TITLE_MAX)
+    sample = ", ".join(side(e, lang)["term"] for e in entries[:12])
+    desc = layout.fit([L["cat_desc"].format(cat=name, n=n, sample=sample)], config.DESC_MAX)
+    crumbs = [(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], hub_path(lang)), (name, path)]
+    items = []
+    for e in entries:
+        s = side(e, lang)
+        other = other_name(e, lang) if lang == "ko" else ""  # English pages carry Korean only in the h1 cue
+        head = (f'<a href="{term_path(e["key"], lang)}">{esc(s["term"])}</a>' if has_page(e) else esc(s["term"]))
+        items.append(f'<h3 id="t-{slug(e["key"])}">{head}' + (f' <span class="sub">{esc(other)}</span>' if other else "")
+                     + f'</h3><p>{esc(s.get("def") or "")}</p>')
+    body = [
+        layout.crumbs([(a, b) for a, b in crumbs[:-1]] + [(name, None)]),
+        components.card(f'<h1>{esc(L["cat_h1"].format(cat=name))}</h1>'
+                        f'<p class="lead">{esc(L["cat_intro"].format(cat=name, n=n))}</p>', "hero"),
+        components.card("".join(items), "prose"),
+        _foot(L, GL, updated, lang),
+    ]
+    ld = [{"@context": "https://schema.org", "@type": "DefinedTermSet", "name": L["cat_h1"].format(cat=name),
+           "description": desc, "url": layout.url(path), "inLanguage": lang,
+           "hasDefinedTerm": [{"@type": "DefinedTerm", "name": side(e, lang)["term"], "url": layout.url(term_href(e, lang))}
+                              for e in entries]},
+          layout.breadcrumb_ld(crumbs)]
+    h = _head(L, title, desc, path, ld, cat_path(cat, L["lang_other_code"]))
+    return _doc(L, h, body, cat_path(cat, L["lang_other_code"]))
+
+
+# ---- hub ----
+def _initial(term: str, lang: str) -> str:
+    return names.latin_initial(term) if lang == "en" else names.leading_initial(term)
+
+
+def _initial_order(lang: str) -> list[str]:
+    return names.LATIN_INITIALS + [names.OTHER_INITIAL] if lang == "en" else names.leading_initial_order()
+
+
+def _all_terms(entries: list[dict], L: dict, lang: str) -> list[str]:
+    """A-Z / 가나다 index of every term page, so each one is a single click from the hub."""
+    groups: dict[str, list[dict]] = {}
+    for e in sort_entries([x for x in entries if has_page(x)], lang):
+        groups.setdefault(_initial(side(e, lang)["term"], lang), []).append(e)
+    order = [i for i in _initial_order(lang) if i in groups]
+    label = lambda i: L["other_initial"] if i == names.OTHER_INITIAL else i
+    jump = "".join(f'<a href="#i-{i}">{esc(label(i))}</a>' for i in order)
+    out = [f'<h2 id="all">{esc(L["hub_all"])}</h2>',
+           f'<p>{esc(L["hub_all_intro"].format(n=sum(len(g) for g in groups.values())))}</p>', f'<nav class="jump">{jump}</nav>']
+    for i in order:
+        out.append(f'<div class="ini"><h3 id="i-{i}">{esc(label(i))}</h3><ul class="grid">'
+                   + "".join(f'<li><a href="{term_path(e["key"], lang)}">{esc(side(e, lang)["term"])}</a></li>' for e in groups[i])
+                   + "</ul></div>")
+    return out
+
+
+def hub_page(data: dict, by_cat: dict, lang: str, updated: str) -> str:
+    L, GL = glossary_labels.get(lang), data["labels"][lang]
+    n = len(data["entries"])
+    path = hub_path(lang)
+    title = layout.fit([L["hub_title"].format(n=f"{n:,}")], config.TITLE_MAX)
+    desc = layout.fit([L["hub_desc"].format(n=f"{n:,}")], config.DESC_MAX)
+    crumbs = [(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], path)]
+    cats = []
+    for cat in data["cat_order"]:
+        es = by_cat[cat]
+        if not es:
+            continue
+        sample = ", ".join(f'<a href="{term_href(e, lang)}">{esc(side(e, lang)["term"])}</a>' for e in [x for x in es if has_page(x)][:8])
+        cats.append(f'<div class="grp"><h3><a href="{cat_path(cat, lang)}">{esc(GL["cats"].get(cat, cat))}</a> '
+                    f'<span class="sub">{esc(L["hub_cat_count"].format(n=len(es)))}</span></h3><p>{sample}</p></div>')
+    body = [
+        layout.crumbs([(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], None)]),
+        components.card(
+            f'<h1>{esc(L["hub_h1"])}</h1><p class="lead">{esc(GL["sub"])}</p><div class="ctas">'
+            f'<a class="cta" href="{esc(urls.with_lang(config.APP_PATH + "?view=" + config.GLOSSARY_VIEW, lang))}">{esc(L["open_app"])}</a>'
+            "</div>", "hero"),
+        components.card(f'<h2>{esc(L["hub_by_cat"])}</h2><div class="lawgrid prose">{"".join(cats)}</div>'),
+        components.card("".join(_all_terms(data["entries"], L, lang))),
+        _foot(L, GL, updated, lang),
+    ]
+    ld = [{"@context": "https://schema.org", **_set_ld(L, lang), "description": desc, "inLanguage": lang},
+          layout.breadcrumb_ld(crumbs)]
+    h = _head(L, title, desc, path, ld, hub_path(L["lang_other_code"]))
+    return _doc(L, h, body, hub_path(L["lang_other_code"]), narrow=False)
+
+
+# ---- build ----
+def build(data: dict, updated: str, calc_keys: dict | None = None) -> tuple[list[tuple[str, str]], list[tuple]]:
+    """Returns ([(path, html)], sitemap entries with ko/en alternates). calc_keys: lang -> calculator keys that have a
+    static page (calc_pages.calc_keys); a term's calculator row links there instead of the SPA."""
+    entries = data["entries"]
+    by_key = {e["key"]: e for e in entries}
+    by_cat = {lang: {c: sort_entries([e for e in entries if e["cat"] == c], lang) for c in data["cat_order"]} for lang in ("ko", "en")}
+    dup = {lang: Counter(side(e, lang)["term"].lower() for e in entries if has_page(e)) for lang in ("ko", "en")}
+    ctx = {"by_key": by_key, "by_cat": by_cat, "dup_names": dup, "calc_keys": calc_keys or {}}
+    pages, sm = [], []
+
+    def add(ko_path, en_path, make):
+        alts = layout.alternates(ko_path, en_path)
+        for lang, p in (("ko", ko_path), ("en", en_path)):
+            pages.append((p, make(lang)))
+            sm.append((p, updated, alts))
+
+    add(hub_path("ko"), hub_path("en"), lambda lang: hub_page(data, by_cat[lang], lang, updated))
+    for c in data["cat_order"]:
+        if by_cat["ko"][c]:
+            add(cat_path(c, "ko"), cat_path(c, "en"), lambda lang, c=c: cat_page(c, by_cat[lang][c], data, lang, updated))
+    for e in entries:
+        if has_page(e):
+            add(term_path(e["key"], "ko"), term_path(e["key"], "en"), lambda lang, e=e: term_page(e, data, ctx, lang, updated))
+    return pages, sm
+
+
+def counts(data: dict) -> dict:
+    return {"terms": len(data["entries"]), "term_pages": sum(has_page(e) for e in data["entries"]),
+            "categories": len(data["cat_order"])}
+
+
+if __name__ == "__main__":
+    print(counts(load(export())), os.path.isfile(config.GLOSSARY_EXPORT_JSON))

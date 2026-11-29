@@ -25,11 +25,30 @@ REPORTS = os.path.join(OUT_BASE, "reports")      # selection / validation report
 SHOTS = os.path.join(OUT, "_screenshots")        # Playwright screenshots (exclude from deploy)
 
 # ---- site ----
-SITE = "https://chemip.yule.pics"
-APP_PATH = "/chemip"                             # SPA entry = canonical (/chemip/ 는 Pages 가 /chemip 으로 308)
-CAS_BASE = "/chemip/cas/"                        # page /chemip/cas/<CAS> (no slash) = file chemip/cas/<CAS>.html
-LIST_BASE = "/chemip/cas/list/"                  # /chemip/cas/list/<list_id>/index.html
-EN_CAS_BASE = "/chemip/en/cas/"                  # optional English pages
+SITE = "https://chemip.org"
+# 2026-11-29: ChemIP moved to the site root. These two values are the only place the URL layout is set; every page URL,
+# link, sitemap entry and output path below is built from them. (Before: APP_PATH "/chemip", PAGE_PREFIX "/chemip".)
+APP_PATH = "/"                                   # SPA entry = canonical; views are queries (/?view=product…, /?lang=en)
+PAGE_PREFIX = ""                                 # prefix of every static SEO page URL and output folder ("" = site root)
+# SPA static assets stay under /chemip/ (css, vendor, data); nothing here builds asset URLs from PAGE_PREFIX.
+CAS_BASE = PAGE_PREFIX + "/cas/"                 # page /cas/<CAS> (no slash) = file cas/<CAS>.html
+LIST_BASE = CAS_BASE + "list/"                   # /cas/list/<list_id>/index.html
+EN_PREFIX = PAGE_PREFIX + "/en/"                 # every English static page lives under this path (en_check.py)
+EN_CAS_BASE = EN_PREFIX + "cas/"                 # English pages /en/cas/<CAS> and hub /en/cas/
+EN_LIST_BASE = EN_CAS_BASE + "list/"             # English per-list pages
+GLOSSARY_BASE = PAGE_PREFIX + "/glossary/"       # hub /glossary/, term /glossary/<slug>, category /glossary/cat/<cat>/
+EN_GLOSSARY_BASE = EN_PREFIX + "glossary/"
+CALC_BASE = PAGE_PREFIX + "/calc/"               # hub /calc/, calculator page /calc/<slug>/ (2026-11-29, calc_pages.py)
+EN_CALC_BASE = EN_PREFIX + "calc/"
+TOOLS_BASE = PAGE_PREFIX + "/tools/"             # hub /tools/, tool page /tools/<slug>/ (tool_pages.py)
+EN_TOOLS_BASE = EN_PREFIX + "tools/"
+# top-level folders of OUT that the build owns and rewrites (derived: calc, cas, en, glossary, tools at the root)
+OUT_PAGE_DIRS = tuple(sorted({b.strip("/").split("/")[0] for b in (CAS_BASE, EN_PREFIX, GLOSSARY_BASE, CALC_BASE, TOOLS_BASE)}))
+# page prefix used before 2026-11-29. The build deletes its old output folder; live_sitemap.py counts live URLs under it
+# as moved (the Worker answers them with 301 to the new URL), not as missing.
+LEGACY_PAGE_PREFIX = "/chemip"
+LEGACY_APP_PATH = "/chemip"
+OUT_LEGACY_DIRS = tuple(d for d in (LEGACY_PAGE_PREFIX.strip("/"),) if d and d not in OUT_PAGE_DIRS)
 SITE_NAME = "ChemIP"
 
 # SPA deep link that actually opens a substance (app.jsx readDeepLink + product.jsx ?chem=).
@@ -43,12 +62,53 @@ def app_search_link(cas: str) -> str:
     return f"{APP_PATH}?q={cas}"
 
 
+# SPA unified search (?view=search&q=, usearch_link.jsx usearchHref). The site-header search form submits to this view.
+USEARCH_VIEW = "search"
+
+
+def app_usearch_link(q: str = "") -> str:
+    return f"{APP_PATH}?view={USEARCH_VIEW}" + (f"&q={q}" if q else "")
+
+
+# SPA GHS label maker for a KOSHA substance (?view=ghslabel&chem=<chem_id>, app.jsx APP_SCREENS) — secondary page button
+def app_ghslabel_link(chem_id: str) -> str:
+    return f"{APP_PATH}?view=ghslabel&chem={chem_id}"
+
+
+# SPA screen ?view=<key> (app.jsx APP_SCREENS): the CTA of a tool page
+def app_view_link(view: str) -> str:
+    return f"{APP_PATH}?view={view}"
+
+
+# SPA calculator deep link: calc_export.cjs builds the query with the app's own calcHref (calc_link.jsx), "?view=calc&…"
+def app_calc_link(query: str) -> str:
+    return APP_PATH + query
+
+
+# ---- SPA static assets the pages reuse (2026-11-29 redesign). Served by the Pages assemble job, not by this output, so
+# validate.py treats links under APP_ASSET_BASE as external. ----
+APP_ASSET_BASE = "/chemip/"
+# the pages' own stylesheet (styles.py → out/<SITE_CSS_DIR>/site.<hash>.css, linked by every page; cached long by
+# deploy/cloudflare/site_rules.mjs because the hash changes with the content)
+SITE_CSS_DIR = "seo-assets"
+TOKENS_CSS = APP_ASSET_BASE + "tokens.css"       # the app's design tokens (frontend/public/chemip/tokens.css)
+FONT_CSS = APP_ASSET_BASE + "vendor/fonts/pretendard-gov/pretendardvariable-gov-dynamic-subset.css"  # loaded async
+GHS_PICTOGRAM = APP_ASSET_BASE + "assets/ghs/{code}.svg"  # GHS01…GHS09 pictograms shipped with the app
+
+# ---- external links of the site footer (same values as the SPA footer, landing_labels.jsx / landing_paper_labels.jsx) ----
+REPO_URL = "https://github.com/yuyongkim/chemIP"
+PAPER_DOI = "10.1021/acs.chas.6c00064"
+PAPER_URL = "https://doi.org/" + PAPER_DOI
+
+
 # ---- selection (quality bar against scaled-content abuse) ----
 # A page is eligible only if it has a KOSHA MSDS (section 2 present) AND at least one of:
 QUALITY_BAR = {"kr_lists_min": 3, "permits_min": 1, "foreign_lists_min": 2}
 # Tier sizes are totals. Live seeds (SEED_TIER) fill their tier first, regardless of the quality bar; the rest of each
-# tier is the next best eligible substances by score. tier1 400 = 216 seeds + 184 top scorers (see README).
-TIER_SIZES = {"tier1": 400, "tier2": 3000}
+# tier is the next best eligible substances by score. tier1 = 216 seeds + top scorers (see README).
+# 2026-11-03: tier1 400 -> 1,400 (first step of opening tier 2 in stages; next step +500~1,000 after 2–4 weeks of
+# Search Console coverage data).
+TIER_SIZES = {"tier1": 1400, "tier2": 3000}
 SEED_TIER = "tier1"                              # every live seed URL stays indexable
 # Seeds whose seed-list name names a different or ambiguous substance; their page uses the generated (KOSHA/NCIS) name.
 # 68424-85-1 is benzalkonium chloride, not benzyl chloride (100-44-7); 1308-04-9 is cobalt(III) oxide, not cobalt
@@ -57,7 +117,8 @@ SEED_NAME_USE_GENERATED = frozenset()  # 2026-10-28: 잘못된 시드 이름 3�
 TIER_MIN_SCORE = {"tier1": 0.0, "tier2": 0.0}    # optional score floor per tier (see reports/selection.json score_floors)
 SCORE_FLOORS_REPORTED = (2.5, 4, 6, 8, 10, 15, 20)
 GENERATE_TIERS = ("tier1", "tier2")              # tiers that get a page file
-INDEX_TIERS = ("tier1",)                         # tiers that are indexable + in sitemap; others get noindex,follow
+INDEX_TIERS = ("tier1", "tier2")                 # tiers that are indexable + in sitemap; others get noindex,follow
+# tier2 opened 2026-11-06: mid-popularity substances face less search competition than the famous tier-1 names
 # score = sum(weight * component); documented in README
 SCORE_WEIGHTS = {
     "kr_lists": 1.0,          # Korean statutory list memberships (kr_lists/*.json)
@@ -85,14 +146,60 @@ def is_real_kr_list(list_id: str) -> bool:
 
 
 # ---- SPA language alternates + glossary section of the sitemap (added 2026-10-31) ----
-# The SPA (/chemip) renders English with ?lang=en (frontend/public/chemip/lang.jsx); index.html carries the same hreflang
-# links and app_meta.jsx switches canonical to the ?lang=en URL in English. hreflang -> query appended to APP_PATH.
+# The SPA (APP_PATH) renders English with ?lang=en (frontend/public/chemip/lang.jsx) for visitors' links. hreflang -> query
+# appended to APP_PATH (used by the SPA glossary-term section below, off).
 APP_LANG_QUERY = {"ko": "", "en": "?lang=en"}
 APP_X_DEFAULT = "ko"
-# Glossary term pages /chemip?view=glossary&term=<key> (glossary_terms.py reads the keys from the SPA data files).
+# 2026-11-19: the server HTML of the SPA with ?lang=en is Korean (lang="ko", Korean title, canonical = APP_PATH), so ?lang=en
+# is not in the sitemap and is not the English alternate. The English alternate of the SPA home is the static English hub
+# (same value as the hreflang="en" link in frontend/public/chemip/index.html; app_meta.jsx keeps canonical = APP_PATH).
+APP_EN_ALTERNATE = EN_CAS_BASE
+# URLs taken out of the sitemap on purpose: live_sitemap.py counts them as retired, not missing.
+SITEMAP_RETIRED = {APP_PATH + APP_LANG_QUERY["en"], LEGACY_APP_PATH + APP_LANG_QUERY["en"]}
+# Glossary term pages /?view=glossary&term=<key> (glossary_terms.py reads the keys from the SPA data files).
 CHEMIP_UI = os.path.join(PROJECT, "frontend", "public", "chemip")
 GLOSSARY_VIEW = "glossary"
-GLOSSARY_IN_SITEMAP = True   # still empty until app.jsx registers the glossary screen
+# 2026-11-03: the SPA term URLs all carry the SPA canonical (one page to Google), so the sitemap lists the static glossary
+# pages below instead. Set True only if the SPA ever serves its own canonical per term.
+GLOSSARY_IN_SITEMAP = False
+GEO_COOKIE = "chemip-geo"                   # ISO country set by the Worker (cloudflare/worker/src/lib/geo_lang.js)
+GEO_TRACE_URL = "/cdn-cgi/trace"            # Cloudflare's own "loc=XX" answer, used when the cookie is missing
+GEO_HOME = "KR"
+GEO_DISMISS_KEY = "chemip-geo-en-dismissed"  # localStorage: the visitor closed or used the English notice
+SITEMAP_DIR = "sitemaps"  # sitemap.xml = index of <OUT>/sitemaps/<group>.xml (sitemap.py GROUPS, 2026-11-22)
+# 2026-11-22 priority sitemap: Google left 4,361 URLs "Discovered - currently not indexed" (new domain, no links). Only
+# these groups are listed in sitemap.xml; the other group files are still written (IndexNow, later expansion) and every
+# page stays index,follow and linked from the hubs. Widen by adding "cas-ko"/"cas-en"/"glossary" or raising the size.
+# 2026-11-29: + "tools" (calculator and tool pages, ko+en, high-intent queries such as "ppm mg/m3 변환").
+SITEMAP_LISTED_GROUPS = ("core", "priority", "tools")
+SITEMAP_PRIORITY_SIZE = 250  # substances (ko + en pages each): curated + seeds first, then by selection score
+SITEMAP_PRIORITY_CAS = (     # widely searched workplace chemicals, always in the priority group when they have a page
+    "108-88-3", "67-56-1", "7647-01-0", "7664-93-9", "67-64-1", "71-43-2", "1330-20-7", "50-00-0", "7664-41-7",
+    "1310-73-2", "64-17-5", "67-63-0", "110-54-3", "75-09-2", "7722-84-1", "7697-37-2", "100-42-5", "141-78-6",
+    "78-93-3", "115-07-1", "7782-50-5", "74-82-8", "7783-06-4", "75-21-8", "106-99-0", "74-85-1", "107-13-1",
+    "79-01-6", "127-18-4",
+)
+
+# ---- static glossary pages (glossary_pages.py; data exported from the SPA by glossary_export.cjs) ----
+GLOSSARY_EXPORT_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "glossary_export.cjs")
+GLOSSARY_EXPORT_JSON = os.path.join(REPORTS, "glossary.json")
+# GLOSSARY_BASE / EN_GLOSSARY_BASE: see "site" above (built from PAGE_PREFIX)
+GLOSSARY_TERM_MIN_DEF = 60   # a term gets its own page only if its Korean definition has at least this many characters;
+                             # shorter terms appear on their category page only (no thin pages)
+GLOSSARY_SAME_CAT_LINKS = 8  # "같은 분류의 다른 용어" links on a term page
+
+# ---- static calculator and tool pages (2026-11-29; calc_pages.py, tool_pages.py) ----
+# Calculator data is exported from the SPA's own definitions (calc_registry.jsx) by calc_export.cjs; tool copy is tools_data.py.
+CALC_EXPORT_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "calc_export.cjs")
+CALC_EXPORT_JSON = os.path.join(REPORTS, "calc.json")
+CALC_SAME_GROUP_LINKS = 8    # "같은 묶음의 계산기" links on a calculator page
+CALC_TERM_LINKS = 12         # glossary-term links on a calculator page (terms that have a static glossary page)
+# The SPA screens that get a tool page, in hub order (each must be registered in app.jsx APP_SCREENS; tools_data.py copy)
+TOOL_VIEWS = ("ghslabel", "mixghs", "compat", "hazop", "applicability", "prtr", "law", "feed")
+APP_JSX = os.path.join(CHEMIP_UI, "app.jsx")     # read to confirm each TOOL_VIEWS key is a registered screen
+# schema.org values of the calculator/tool JSON-LD (WebApplication; the app is free, runs in the browser)
+APP_LD = {"applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)",
+          "browserRequirements": "Requires JavaScript", "price": "0", "priceCurrency": "KRW"}
 
 # ---- page content limits ----
 RELATED_COUNT = 5
@@ -101,8 +208,19 @@ TITLE_MAX = 60
 DESC_MAX = 155
 ALT_NAMES_MAX = 6
 
-# ---- optional English pages (generator support; default off) ----
-ENABLE_EN = False
+# ---- English pages /en/cas/<CAS> (2026-11-03: on; indexable tiers only, hreflang ko/en) ----
+ENABLE_EN = True                                 # EN_PREFIX: see "site" above
+EN_TIERS = INDEX_TIERS                           # tiers that also get an English page (noindex tiers stay Korean only)
+# English values: own dictionary + the SPA's single sources (read-only)
+EN_TERMS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "en_terms.json")
+REG_LIST_NAMES_EN_JSX = os.path.join(PROJECT, "frontend", "public", "chemip", "reg_list_names_en.jsx")
+GHS_PHRASES_JSON = os.path.join(PROJECT, "frontend", "public", "chemip", "assets", "ghs", "phrases.json")
+
+# ---- IndexNow (Bing, Naver, Yandex, Seznam share submissions) ----
+# The key is public by design: it is served at /<key>.txt so the engines can check the site owns the submission.
+INDEXNOW_KEY = "7d721d016de6ad5f83632e0d21d37b8c"
+INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
+INDEXNOW_BATCH = 10000       # protocol limit per POST
 
 # ---- live API (validation only; production backend, be gentle) ----
 API = "http://127.0.0.1:7011/api"

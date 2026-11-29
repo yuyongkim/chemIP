@@ -12,6 +12,10 @@ PICTOGRAMS = {
 }
 
 # intl list directions are the foreign country's own perspective (lists.py docstring)
+# 2026-11-22: notice bar on Korean pages for visitors from outside Korea (layout.geo_en_banner). English on purpose:
+# the reader is the overseas visitor. Shown by script only, never redirects (Googlebot crawls from US IPs).
+GEO_EN_BANNER = {"text": "This page is also available in English.", "go": "View in English", "close": "Close"}
+
 INTL_DIRECTION = {
     "ko": {"import": "해당국 수입 시(한국에서 수출)", "export": "해당국 수출 시(한국으로 수입)"},
     "en": {"import": "on import into that country (KR export)", "export": "on export from that country (KR import)"},
@@ -22,27 +26,56 @@ KR_DIRECTION = {"ko": {"import": "수입", "export": "수출", "both": "수출�
 # fixed site-level sources (per-list source URLs come from the data itself)
 SOURCES = [
     {"ko": "안전보건공단 물질안전보건자료(MSDS) — 공공데이터포털", "en": "KOSHA MSDS — Korea Public Data Portal",
-     "url": "https://www.data.go.kr/"},
-    {"ko": "국가법령정보센터(법령 원문)", "en": "Korea Law Information Center (statutes)", "url": "https://www.law.go.kr/"},
+     "short": {"ko": "KOSHA MSDS", "en": "KOSHA MSDS"}, "url": "https://www.data.go.kr/"},
+    {"ko": "국가법령정보센터(법령 원문)", "en": "Korea Law Information Center (statutes)",
+     "short": {"ko": "국가법령정보센터", "en": "Korea Law Information Center"}, "url": "https://www.law.go.kr/"},
     {"ko": "국립환경과학원 화학물질정보시스템(NCIS)", "en": "NIER Chemical Information System (NCIS)",
+     "short": {"ko": "NCIS 화학물질 정보", "en": "NCIS chemical data"},
      "url": "https://ncis.nier.go.kr/"},
     {"ko": "EU ECICS·관세청 HS 부호(품목번호)", "en": "EU ECICS / Korea Customs Service HS codes",
+     "short": {"ko": "EU ECICS·HS 부호", "en": "EU ECICS / HS codes"},
      "url": "https://taxation-customs.ec.europa.eu/online-services/online-services-and-databases-customs/ecics-european-customs-inventory-chemical-substances_en"},
 ]
+
+# signal word (Korean or localized English) -> badge colour of the hero and the MSDS section
+SIGNAL_KIND = {"위험": "danger", "Danger": "danger", "경고": "warn", "Warning": "warn"}
 
 KO = {
     "lang": "ko", "locale": "ko_KR",
     "crumb_home": "ChemIP", "crumb_hub": "물질별 규제 요약",
     "cas": "CAS 번호",
-    "title": "{name} (CAS {cas}) 규제·수출입·MSDS 조회 | ChemIP",
-    "title_short": "{name} CAS {cas} 규제·MSDS | ChemIP",
+    # one title pattern for every page: Korean name + English name + CAS + 규제·수출입(·MSDS); shorter forms only to fit
+    "title": "{name} ({en}, CAS {cas}) 규제·수출입·MSDS 조회 | ChemIP",
+    "title_noen": "{name} (CAS {cas}) 규제·수출입·MSDS 조회 | ChemIP",
+    "title_short": "{name} CAS {cas} 규제·수출입·MSDS | ChemIP",
     "title_min": "CAS {cas} 규제·수출입·MSDS 조회 | ChemIP",
-    # pages of substances with no KOSHA MSDS in ChemIP (some live seeds): no MSDS claim in title or button
-    "title_nomsds": "{name} (CAS {cas}) 규제 요약 | ChemIP",
-    "title_short_nomsds": "{name} CAS {cas} 규제 요약 | ChemIP",
-    "title_min_nomsds": "CAS {cas} 규제 요약 | ChemIP",
-    "cta": "ChemIP에서 전체 보기 (MSDS 16개 항목·상대국별 수출입 조회)",
-    "cta_search": "ChemIP에서 이 물질 검색 (규제·상대국별 수출입 조회)",
+    # pages of substances with no KOSHA MSDS in ChemIP (some live seeds): no MSDS claim, 수출입 kept
+    "title_nomsds": "{name} ({en}, CAS {cas}) 규제·수출입 조회 | ChemIP",
+    "title_noen_nomsds": "{name} (CAS {cas}) 규제·수출입 조회 | ChemIP",
+    "title_short_nomsds": "{name} CAS {cas} 규제·수출입 | ChemIP",
+    "title_min_nomsds": "CAS {cas} 규제·수출입 조회 | ChemIP",
+    # language switch shown on every page that has the other language (label = the other language's own name)
+    "lang_other": "English", "lang_other_code": "en",
+    "cta": "ChemIP에서 전체 보기", "cta_note": "MSDS 16개 항목·상대국별 수출입 조회",
+    "cta_search": "ChemIP에서 이 물질 검색", "cta_search_note": "규제·상대국별 수출입 조회",
+    "cta2_label": "GHS 경고표지 만들기", "cta2_search": "통합 검색에서 찾기",
+    # site header / footer (layout_header.py, layout_footer.py)
+    "brand_sub": "REG · MSDS", "nav_label": "사이트 메뉴",
+    "search_label": "물질 검색", "search_ph": "물질명 또는 CAS 번호 (예: 벤젠, 71-43-2)", "search_btn": "검색",
+    "nav_search": "물질 검색", "nav_glossary": "용어사전", "nav_tools": "계산기·도구", "nav_home": "ChemIP 처음 화면",
+    "foot_about": "화학물질 실무자를 위한 무료 화학물질 규제 안내 도구입니다. 소스 코드는 GNU AGPL-3.0 으로 공개되어 있습니다.",
+    "foot_use": "이용", "foot_sources": "주요 자료 출처", "foot_open": "오픈소스",
+    "foot_repo": "GitHub 저장소", "foot_license": "라이선스(AGPL-3.0)", "foot_readme": "설치 안내(README)",
+    "foot_bottom": "© 2026 ChemIP 기여자 · AGPL-3.0", "foot_cite": "인용: Kim, ACS Chemical Health & Safety (2026), DOI",
+    "foot_not_advice": "법적 자문이 아닙니다 · 원문을 확인하세요",
+    # substance page hero + table of contents (render_hero.py, render.py)
+    "eyebrow": "SUBSTANCE PROFILE",
+    "stat_kr": "국내 법령 · 목록", "stat_permits": "인허가·신고", "stat_oblig": "수입·수출 의무",
+    "stat_foreign": "해외 국가 · 목록", "stat_hs": "HS 품목번호", "stats_label": "규제 요약 수치",
+    "toc_title": "On this page", "toc_label": "이 페이지 목차",
+    "toc_msds": "MSDS 유해성", "toc_kr": "국내 법령 목록", "toc_permits": "인허가·신고", "toc_oblig": "수입·수출 의무",
+    "toc_controlled": "수출입 통제", "toc_intl": "상대국 규제", "toc_hs": "HS 품목번호", "toc_related": "관련 물질",
+    "toc_sources": "출처",
     "sec_msds": "MSDS 주요 유해성",
     "signal": "신호어", "pictograms": "그림문자", "hazard_classes": "유해성·위험성 분류", "h_statements": "유해·위험 문구",
     "msds_none": "MSDS에 유해·위험 문구가 기재되어 있지 않습니다.",
@@ -80,8 +113,8 @@ KO = {
     "cl_foreign": "해외 {juris}개국 {foreign}개 규제 목록", "cl_join": ", ",
     "summary_ctl": " 수출입 통제 목록 {n}건에도 등재되어 있습니다.",
     "summary_msds": " 안전보건공단 MSDS 기준 신호어는 '{signal}'이며 유해·위험 문구 {h}개가 기재되어 있습니다.",
-    "desc": "{name}(CAS {cas}) 규제 요약: {clauses}.",
-    "desc_none": "{name}(CAS {cas}) 규제 요약: ChemIP가 수집한 국내외 규제 목록에는 등재가 확인되지 않았습니다.",
+    "desc": "{name}(CAS {cas}) 규제·수출입 요약: {clauses}.",
+    "desc_none": "{name}(CAS {cas}) 규제·수출입 요약: ChemIP가 수집한 국내외 규제 목록에는 등재가 확인되지 않았습니다.",
     "desc_msds": " MSDS 신호어 {signal}, H문구 {h}개.",
     "desc_hs": " HS {hs6}.",
     # hub
@@ -93,6 +126,8 @@ KO = {
     "hub_by_law": "법령 목록별", "hub_by_initial": "이름 첫 글자별", "hub_other_initial": "기타",
     "hub_list_count": "{n}종",
     "hub_search": "ChemIP에서 물질 검색",
+    "hub_eyebrow": "INDEX", "hub_filter": "이름 또는 CAS 번호로 거르기", "hub_filter_ph": "예: 벤젠, 71-43-2",
+    "hub_stat_subs": "요약 물질", "hub_stat_lists": "법령 목록", "hub_stat_laws": "법령",
     # per-list hub
     "list_title": "{title} 해당 물질 {n}종 | ChemIP",
     "list_title_short": "{law} 목록 해당 물질 {n}종 | ChemIP",
@@ -106,14 +141,33 @@ EN = {
     "lang": "en", "locale": "en_US",
     "crumb_home": "ChemIP", "crumb_hub": "Substance summaries",
     "cas": "CAS RN",
-    "title": "{name} (CAS {cas}) Korea regulations & MSDS | ChemIP",
-    "title_short": "{name} CAS {cas} regulations | ChemIP",
-    "title_min": "CAS {cas} Korea regulations & MSDS | ChemIP",
-    "title_nomsds": "{name} (CAS {cas}) Korea regulations | ChemIP",
-    "title_short_nomsds": "{name} CAS {cas} regulations | ChemIP",
-    "title_min_nomsds": "CAS {cas} Korea regulations | ChemIP",
-    "cta": "Open the full record in ChemIP (MSDS, trade checks by country)",
-    "cta_search": "Search this substance in ChemIP (regulations, trade checks by country)",
+    "title": "{name} (CAS {cas}) regulations, trade, MSDS | ChemIP",
+    "title_noen": "{name} (CAS {cas}) regulations, trade, MSDS | ChemIP",
+    "title_short": "{name} CAS {cas} regulations & trade | ChemIP",
+    "title_min": "CAS {cas} regulations, trade, MSDS | ChemIP",
+    "title_nomsds": "{name} (CAS {cas}) regulations & trade | ChemIP",
+    "title_noen_nomsds": "{name} (CAS {cas}) regulations & trade | ChemIP",
+    "title_short_nomsds": "{name} CAS {cas} regulations, trade | ChemIP",
+    "title_min_nomsds": "CAS {cas} regulations & trade | ChemIP",
+    "lang_other": "한국어", "lang_other_code": "ko",
+    "cta": "Open the full record in ChemIP", "cta_note": "MSDS, trade checks by country",
+    "cta_search": "Search this substance in ChemIP", "cta_search_note": "regulations, trade checks by country",
+    "cta2_label": "Make a GHS label", "cta2_search": "Find in unified search",
+    "brand_sub": "REG · MSDS", "nav_label": "Site menu",
+    "search_label": "Search substances", "search_ph": "Name or CAS number (e.g. benzene, 71-43-2)", "search_btn": "Search",
+    "nav_search": "Substance search", "nav_glossary": "Glossary", "nav_tools": "Calculators & tools", "nav_home": "ChemIP home",
+    "foot_about": "A free chemical regulation guide for people who handle chemicals at work. The source code is published under the GNU AGPL-3.0.",
+    "foot_use": "Use", "foot_sources": "Key data sources", "foot_open": "Open source",
+    "foot_repo": "GitHub repository", "foot_license": "Licence (AGPL-3.0)", "foot_readme": "Installation guide (README)",
+    "foot_bottom": "© 2026 ChemIP contributors · AGPL-3.0", "foot_cite": "Cite: Kim, ACS Chemical Health & Safety (2026), DOI",
+    "foot_not_advice": "Not legal advice · Check the original sources",
+    "eyebrow": "SUBSTANCE PROFILE",
+    "stat_kr": "Korean laws · lists", "stat_permits": "Permits & notifications", "stat_oblig": "Import/export duties",
+    "stat_foreign": "Jurisdictions · lists", "stat_hs": "HS codes", "stats_label": "Regulatory summary figures",
+    "toc_title": "On this page", "toc_label": "Contents of this page",
+    "toc_msds": "MSDS hazards", "toc_kr": "Korean lists", "toc_permits": "Permits", "toc_oblig": "Import/export duties",
+    "toc_controlled": "Trade controls", "toc_intl": "Foreign lists", "toc_hs": "HS code", "toc_related": "Related",
+    "toc_sources": "Sources",
     "sec_msds": "Key MSDS hazards", "signal": "Signal word", "pictograms": "Pictograms",
     "hazard_classes": "Hazard classes", "h_statements": "Hazard statements",
     "msds_none": "No hazard statements are listed in the MSDS.", "msds_src": "KOSHA MSDS section 2",
@@ -141,8 +195,28 @@ EN = {
     "cl_oblig": "{oblig} import/export obligations", "cl_foreign": "{foreign} foreign lists in {juris} jurisdictions", "cl_join": ", ",
     "summary_ctl": " It is also on {n} trade-control lists.",
     "summary_msds": " The KOSHA MSDS signal word is '{signal}' with {h} hazard statements.",
-    "desc": "{name} (CAS {cas}) regulations: {clauses}.",
-    "desc_none": "{name} (CAS {cas}): no listing found in the regulatory lists collected by ChemIP.",
+    "desc": "{name} (CAS {cas}) regulations and import/export rules: {clauses}.",
+    "desc_none": "{name} (CAS {cas}) regulations and import/export rules: no listing found in the lists collected by ChemIP.",
     "desc_msds": " MSDS: {signal}, {h} H-statements.", "desc_hs": " HS {hs6}.",
+    "list_source": "Source text", "list_basis": "Legal basis", "col_name": "Substance", "col_cas": "CAS RN",
+    # hub
+    "hub_title": "Chemical regulations & MSDS: {n} substances | ChemIP",
+    "hub_h1": "Chemical regulation and MSDS summaries",
+    "hub_desc": "Regulation, import/export and MSDS summaries for {n} chemicals with many Korean statutory lists, permits and foreign controls. Browse by list or A to Z. Free on ChemIP.",
+    "hub_intro": ("Summaries for {n} well-known chemicals and chemicals with many Korean statutory lists, permits and foreign "
+                  "regulatory listings. Browse by statutory list or by first letter. Other substances can be searched in ChemIP."),
+    "hub_by_law": "By statutory list", "hub_by_initial": "By first letter", "hub_other_initial": "Other",
+    "hub_list_count": "{n} substances",
+    "hub_search": "Search substances in ChemIP",
+    "hub_eyebrow": "INDEX", "hub_filter": "Filter by name or CAS number", "hub_filter_ph": "e.g. benzene, 71-43-2",
+    "hub_stat_subs": "Substances", "hub_stat_lists": "Statutory lists", "hub_stat_laws": "Laws",
+    # per-list hub
+    "list_title": "{title}: {n} substances | ChemIP",
+    "list_title_short": "{law} list: {n} substances | ChemIP",
+    "list_desc": "Regulation and MSDS summaries of {n} chemicals on the {law} list '{title}'. {total} entries in the full list, amended {amended}.",
+    "list_intro": "The {law} list '{title}' has {total} entries (including substance groups). ChemIP has summary pages for {n} of them.",
 }
+
+# Every English label must be English (only the language switch names Korean in Korean); validate.py checks this.
+EN_HANGUL_ALLOWED = frozenset({"lang_other"})
 

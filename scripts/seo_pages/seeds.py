@@ -1,7 +1,7 @@
 """Live SEO seed list, read from frontend/lib/chemip-seed.ts at build time (the single source; never copied here).
 
-Those CAS are the URLs live today (/chemip/cas/<CAS>, Next route + sitemap.xml, submitted to Search Console), so the
-static build must keep every one of them, indexable, under the same URL.
+Those CAS were submitted to Search Console as /chemip/cas/<CAS> (Next route + sitemap.xml); since 2026-11-29 they live at
+/cas/<CAS> (old URL -> 301), so the static build must keep every one of them, indexable, at the new URL.
 """
 from __future__ import annotations
 
