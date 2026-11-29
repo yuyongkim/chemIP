@@ -21,6 +21,9 @@ function ChemicalView({ tab, setTab, selected, anchor = "" }) {
   const T = PRODUCT_LABELS.tabs;
   const current = PRODUCT_DETAIL_TABS.find(t => t.k === tab);
   const Body = current?.Component;
+  // 탭별 하위 패널 — 선택된 탭 아래에만 렌더한다(목록: product_tab_panels.jsx). 예전엔 아래 11개 패널이 탭과 무관하게
+  // 항상 렌더돼 어느 탭을 눌러도 같은 내용이 반복됐다(전체 페이지에 다 나옴). 탭 = 자기 패널만.
+  const extraPanels = productTabPanels(tab);
   return (
     <div>
       <ChemHeader selected={selected} sections={sections} loading={detail.loading} error={detail.error} />
@@ -33,17 +36,9 @@ function ChemicalView({ tab, setTab, selected, anchor = "" }) {
         ))}
       </div>
       {Body && <Body selected={selected} sections={sections} loading={detail.loading} error={detail.error} />}
-      <IntlRegulationPanel selected={selected} />
-      <KrLawBasisPanel selected={selected} />
-      <CategoryRulesPanel selected={selected} sections={sections} loading={detail.loading} />
-      <OelPanel selected={selected} sections={sections} />
-      <ElPanel selected={selected} />
-      <TpPanel selected={selected} />
-      <IncidentPanel selected={selected} />
-      <EnforcementPanel selected={selected} />
-      <TceqEventsPanel selected={selected} />
-      <RelatedSubstancesPanel selected={selected} />
-      <HandlersPanel selected={selected} anchor={anchor} />
+      {extraPanels.map((P, i) => (
+        <P key={i} selected={selected} sections={sections} loading={detail.loading} error={detail.error} anchor={anchor} />
+      ))}
     </div>
   );
 }

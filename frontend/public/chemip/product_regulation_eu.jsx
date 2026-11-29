@@ -10,6 +10,7 @@ function ReachStatusPanel({ reach }) {
     <div className="panel">
       <h3><b>{G.reach}</b> <span className="muted"><Abbr code="ECHA" /> CHEM · REACH</span></h3>
       <div className="body">
+        <p className="muted pd-reach-def">{REACH_LABELS.def}</p>
         <ReachEntry entry={reachEntryOf(reach)} />
       </div>
     </div>

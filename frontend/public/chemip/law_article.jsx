@@ -3,13 +3,13 @@
 
 function LawArticle({ item, meta, q, current, onPick }) {
   const L = LAW_LABELS;
-  if (item.t === "h") return <h3 className="law-heading" data-source-text=""><LawHighlight text={item.text} q={q} /></h3>;
+  if (item.t === "h") return <h3 className="law-heading" data-source-text=""><LawHighlight text={lawHeadingShown(item.text)} q={q} /></h3>;
   const anchor = lawArtAnchor(item.no);
   const goKr = lawGoKrArticleUrl(meta, item.no);
   return (
     <article id={anchor || undefined} className={`law-article${current ? " is-current" : ""}`}>
       <div className="law-article-tools">
-        {anchor && <LawLink law={meta.id} art={item.no} q={q} onOpen={onPick ? (_law, no) => onPick(no) : null} className="mono law-mini"><span data-source-text="">{lawArtLabel(item.no)}</span></LawLink>}
+        {anchor && <LawLink law={meta.id} art={item.no} q={q} onOpen={onPick ? (_law, no) => onPick(no) : null} className="mono law-mini"><span data-source-text="">{lawArtShown(item.no)}</span></LawLink>}
         {item.eff && <span className="muted law-mini">{L.artEff(item.eff)}</span>}
         {goKr && <a className="law-mini" href={goKr} target="_blank" rel="noopener">{L.goKrArticle}</a>}
       </div>

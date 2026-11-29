@@ -5,10 +5,9 @@
 function LandingPaper() {
   const P = LANDING_PAPER_LABELS;
   return (
-    <section className="section" id="ld-paper">
+    <section className="section ld-sec" id="ld-paper" aria-labelledby="ld-paper-h">
       <div className="ld-inner">
-        <div className="ld-eyebrow">{P.eyebrow}</div>
-        <h2 className="ld-h2">{P.title}</h2>
+        <LandingSectionHead id="ld-paper-h" eyebrow={P.eyebrow} title={P.title} />
         <div className="ld-paper-head">
           <span className="ld-paper-journal">{P.journal}</span>
           <span className="ld-paper-status">{P.status}</span>

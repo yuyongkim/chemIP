@@ -5,11 +5,9 @@
 function LandingFaq() {
   const F = LANDING_FAQ;
   return (
-    <section className="section" id="ld-faq">
+    <section className="section ld-sec" id="ld-faq" aria-labelledby="ld-faq-title">
       <div className="ld-inner">
-        <div className="ld-eyebrow">{F.eyebrow}</div>
-        <h2 className="ld-h2">{F.title}</h2>
-        <p className="ld-faq-lede">{F.lede}</p>
+        <LandingSectionHead id="ld-faq-title" eyebrow={F.eyebrow} title={F.title} lede={F.lede} />
         <div className="ld-faq-list">
           {F.items.map((it, i) => (
             <div key={i} className="ld-faq-item">
@@ -18,7 +16,7 @@ function LandingFaq() {
               <p className="ld-faq-a"><span className="ld-faq-mark ld-faq-mark-a">A</span>{it.a}</p>
               {it.img && (
                 <figure className="ld-faq-shot">
-                  <img src={it.img} alt={it.alt} loading="lazy" />
+                  <img src={chemipAsset(it.img)} alt={it.alt} loading="lazy" />
                   <figcaption className="ld-faq-cap">{it.cap}</figcaption>
                 </figure>
               )}

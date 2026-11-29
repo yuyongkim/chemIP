@@ -59,6 +59,8 @@ const REG_LABELS_EN = {
       echa_candidate_list: "ECHA Candidate List",
     },
     srcWhat: { law_go_kr_listmeta: "Source notice or statute amended" },
+    listAdded: (n, detail) => `New list in ChemIP (${REG_EN_PLURAL(n.toLocaleString("en-US"), "entry", "entries")})`,
+    issued: (law, no, detail) => `${law} amended${no ? ` (No. ${no})` : ""}`,
     more: "Show more",
     less: "Show less",
     link: "Original ↗",

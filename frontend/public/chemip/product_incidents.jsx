@@ -26,9 +26,17 @@ function DisciplineCard({ d }) {
   );
 }
 
+// 자료의 한국어 값(사고 종류·원인·이용 조건) → 화면 언어 이름. 표는 문구 파일(영어 쪽에만 있음), 없으면 값 그대로.
+function incidentValueName(table, v) {
+  return (table && table[v]) || v;
+}
+
 function IncidentCase({ c }) {
   const IL = PRODUCT_LABELS.incidents;
   const harm = [c.fatalities ? IL.fatal(c.fatalities) : "", c.injuries ? IL.injured(c.injuries) : ""].filter(Boolean).join(" · ");
+  const type = incidentValueName(IL.typeNames, c.accident_type);
+  const causes = c.causes.map(x => incidentValueName(IL.causeNames, x));
+  const attribution = c.attribution || incidentValueName(IL.licenseNames, c.license);
   return (
     <div className="pd-case">
       <div className="pd-between">
@@ -36,7 +44,7 @@ function IncidentCase({ c }) {
         <span className="muted mono pd-src-tag">{IL.sources[c.source] || c.source}</span>
       </div>
       <div className="muted pd-item-sub">
-        {[c.date, c.country, c.accident_type, harm].filter(Boolean).join(" · ")}
+        {[c.date, c.country, type, harm].filter(Boolean).join(" · ")}
       </div>
       {c.equipment.length > 0 && (
         <div className="pd-tag-row">
@@ -48,11 +56,11 @@ function IncidentCase({ c }) {
         </div>
       )}
       <div className="pd-case-summary">{c.summary}</div>
-      {c.causes.length > 0 && <div className="muted pd-case-line">{IL.causes(c.causes.join(" / "))}</div>}
+      {causes.length > 0 && <div className="muted pd-case-line">{IL.causes(causes.join(" / "))}</div>}
       <div className="muted mono pd-case-foot">
         {c.url && <a href={c.url} target="_blank" rel="noopener">{IL.sourceLink}</a>}
         {c.recommendations ? IL.recommendations(c.recommendations) : ""}
-        {` · ${c.attribution || c.license}`}
+        {` · ${attribution}`}
       </div>
     </div>
   );
@@ -110,4 +118,4 @@ function IncidentPanel({ selected }) {
   );
 }
 
-Object.assign(window, { IncidentPanel });
+Object.assign(window, { IncidentPanel, incidentValueName });

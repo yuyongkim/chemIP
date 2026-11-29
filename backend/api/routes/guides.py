@@ -24,17 +24,23 @@ def _ensure_available() -> None:
 
 
 def _filter_cached_recommendations(recommendations: list[dict], terms: list[str]) -> list[dict]:
+    # 이 물질을 실제로 가리키는 가이드만. 매칭이 없으면 빈 결과(엉뚱한 가이드 대신 "없음").
     cas_terms = {term for term in terms if term and term.count("-") == 2}
-    if not cas_terms:
-        return recommendations
 
-    exact_matches: list[dict] = []
-    for item in recommendations:
-        for cas_no in item.get("guide_cas_numbers", []) or []:
-            if cas_no in cas_terms:
-                exact_matches.append(item)
-                break
-    return exact_matches or recommendations
+    def cas_hit(item: dict) -> bool:
+        return bool(cas_terms) and any(c in cas_terms for c in (item.get("guide_cas_numbers") or []))
+
+    # 새 항목은 매칭 신호를 들고 있다. 제목에 이름 또는 CAS 매칭만 남긴다(본문만 스친 건 제외).
+    def strong(i: dict) -> bool:
+        return int(i.get("exact_cas_matches", 0)) > 0 or int(i.get("exact_title_matches", 0)) > 0
+
+    scored = [i for i in recommendations if "exact_cas_matches" in i or "exact_title_matches" in i]
+    legacy = [i for i in recommendations if not ("exact_cas_matches" in i or "exact_title_matches" in i)]
+    kept = [i for i in scored if strong(i)]
+    kept += [i for i in legacy if cas_hit(i)]  # 옛 캐시는 CAS 매칭만으로 판정
+
+    cas_only = [i for i in kept if cas_hit(i)]
+    return cas_only or kept
 
 
 @router.get("/status")
@@ -55,6 +61,9 @@ def search_guides(
         items, total = store.search(query=q, limit=limit, offset=offset)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to load guide dataset: {exc}") from exc
+
+    # 내부 파일 경로·파서 정보는 응답에서 뺀다(로컬 경로 노출 방지).
+    items = [{k: v for k, v in it.items() if k not in ("source_file", "parser_engine")} for it in items]
 
     return {
         "query": q,

@@ -14,17 +14,17 @@ function ControlledListsSection({ data }) {
       {lists.map((l, i) => (
         <div key={l.list_id || i} className="tc-item">
           <div className="tc-item-head">
-            <b>{l.title || l.list_id}</b>
+            <b>{tcListTitle(l)}</b>
             <span className="tc-meta">{[l.jurisdiction, l.source_version].filter(Boolean).join(" · ")}</span>
           </div>
           {[...(l.entries || []), ...(l.family_entries || [])].map((e, j) => (
             <div key={j} className="tc-line">
-              {e.category && <Badge tone="accent">{e.category}</Badge>} <span>{tcEntryName(e)}</span>
+              {e.category && <Badge tone="accent">{tcCategoryText(e.category)}</Badge>} <span>{tcEntryName(e)}</span>
               {e.detail && <span className="tc-muted"> · {e.detail}</span>}
             </div>
           ))}
-          {l.kr_obligation && <div className="tc-line">{l.kr_obligation}</div>}
-          <div className="tc-line tc-muted">{[l.authority, l.legal_basis].filter(Boolean).join(" · ")}<SourceLink url={l.source_url} /></div>
+          {l.kr_obligation && <div className="tc-line">{tcControlledText(l, "kr_obligation")}</div>}
+          <div className="tc-line tc-muted">{[tcControlledText(l, "authority"), l.legal_basis].filter(Boolean).join(" · ")}<SourceLink url={l.source_url} /></div>
         </div>
       ))}
     </SectionPanel>

@@ -1,6 +1,7 @@
 // English for the home-screen discovery sections (LANDING_DISCOVER_KO in landing_discover_labels.jsx). Same shape and CAS keys.
 
 const LANDING_DISCOVER_EN = {
+  section: { eyebrow: "Explore", title: "Start with a well-known substance" },
   popular: {
     eyebrow: "Popular substances",
     note: "A fixed list of well-documented substances (no view tracking).",
@@ -11,11 +12,13 @@ const LANDING_DISCOVER_EN = {
     note: "Changes daily · Our own one-line note; check the SDS and regulatory data on the substance page.",
   },
   feed: {
-    eyebrow: "Recent chemical incidents",
+    eyebrow: "Incidents",
+    title: "Recent chemical incidents",
     more: "See all incident news",
   },
   tools: {
     eyebrow: "Tools",
+    title: "Calculators and safety tools",
     count: (n) => `${n}`,
     open: "Open",
     items: {

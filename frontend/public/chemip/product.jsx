@@ -16,7 +16,12 @@ function Product({ initialQuery = "", link = {} }) {
   const seededQuery = (initialQuery || "").trim();
   const seededView = PRODUCT_VIEWS.includes(link.productView) ? link.productView : "";
   const [view, setView] = useState(() => seededView || (seededQuery ? "search" : (localStorage.getItem("chemip-view") || "chemical")));
-  const [tab, setTab] = useState("msds");
+  // ?anchor= 로 온 링크는 그 패널이 있는 탭으로, ?tab= 은 그 탭으로 연다(product_tab_panels.jsx).
+  const [tab, setTab] = useState(() => productTabForAnchor(link.anchor) || productTabFromLink(link.tab) || "msds");
+  useEffect(() => {
+    const t = productTabForAnchor(link.anchor) || productTabFromLink(link.tab);
+    if (t) setTab(t);
+  }, [link.anchor, link.tab, link.chem]);
   const [selected, setSelected] = useSelectedChemical();
   useEnglishNameFill(selected, setSelected);
   // ?chem= 으로 연 물질을 찾지 못하면 직전 물질을 말없이 보여 주지 않고 알린다.

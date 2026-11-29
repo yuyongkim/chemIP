@@ -132,13 +132,10 @@ function main() {
   check("이름: 영어가 없으면 한국어, 둘 다 없으면 CAS", WE.relatedNames({ cas: "1-1-1", ko: "가" }, "en").main === "가"
     && W.relatedNames({ cas: "1-1-1" }, "ko").main === "1-1-1" && WE.relatedNames({ cas: "x", ko: "가" }, "en").sub === "");
 
-  /* ── 대표 주소·hreflang ── */
+  /* ── 대표 주소 ── */
   check("canonical: 한국어 처음 화면은 그대로", W.appCanonicalSearch("") === "" && W.appCanonicalSearch("?view=product&chem=001008") === "");
-  check("canonical: 영어는 ?lang=en", W.appCanonicalSearch("?lang=en&view=calc") === "?lang=en");
-  check("canonical: 용어사전 용어는 view·term 유지", W.appCanonicalSearch("?view=glossary&term=psm&cat=psm&lang=en") === "?view=glossary&term=psm&lang=en");
-  check("hreflang 짝: ko·en", W.appAlternateSearch("?view=glossary&term=psm&lang=en", "ko") === "?view=glossary&term=psm"
-    && W.appAlternateSearch("?view=glossary&term=psm", "en") === "?view=glossary&term=psm&lang=en"
-    && W.appAlternateSearch("?q=x", "en") === "?lang=en");
+  check("canonical: 영어 화면도 /chemip(서버 HTML 은 한국어)", W.appCanonicalSearch("?lang=en&view=calc") === "" && W.appCanonicalSearch("?lang=en") === "");
+  check("canonical: 용어사전 용어는 view·term 유지, lang 은 버림", W.appCanonicalSearch("?view=glossary&term=psm&cat=psm&lang=en") === "?view=glossary&term=psm");
 
   /* ── 실제 관련 물질 파일(내보내기 결과가 있으면) ── */
   const benz = path.join(REL_OUT, "71-43-2.json");

@@ -2,6 +2,8 @@
 // names·hooks 는 CAS 키(목록은 landing_discover_data.jsx). 한 줄 설명은 공개 자료(IARC 분류·KOSHA MSDS·교과서 수준 사실)로 직접 썼다.
 
 const LANDING_DISCOVER_KO = {
+  // 둘러보기 줄(자주 찾는 물질 + 오늘의 물질) 절 머리
+  section: { eyebrow: "둘러보기", title: "자주 찾는 물질부터 열어 보세요" },
   popular: {
     eyebrow: "자주 찾는 물질",
     note: "자료가 많은 대표 물질을 고른 고정 목록입니다(조회 기록을 모으지 않습니다).",
@@ -12,11 +14,13 @@ const LANDING_DISCOVER_KO = {
     note: "날마다 바뀝니다 · 직접 쓴 한 줄 설명이며, 근거는 물질 화면의 MSDS·규제 자료를 확인하세요.",
   },
   feed: {
-    eyebrow: "최근 화학사고 소식",
+    eyebrow: "화학사고",
+    title: "최근 국내외 화학사고 소식",
     more: "소식 모두 보기",
   },
   tools: {
     eyebrow: "도구",
+    title: "계산기와 안전 도구",
     count: (n) => `${n}개`,
     open: "열기",
     items: {

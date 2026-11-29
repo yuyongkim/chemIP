@@ -12,11 +12,16 @@ export function writeText(file, text) {
   fs.writeFileSync(file, text, "utf8");
 }
 
+// exclude: names skipped at any depth ("_screenshots"), or "/<relative path>" skipped only at that path ("/index.html").
 export function copy(from, to, exclude = []) {
-  const skip = new Set(exclude);
+  const skip = new Set(exclude.filter((e) => !e.startsWith("/")));
+  const skipPath = new Set(exclude.filter((e) => e.startsWith("/")).map((e) => e.slice(1)));
   fs.cpSync(from, to, {
     recursive: true,
-    filter: (src) => !path.relative(from, src).split(path.sep).some((part) => skip.has(part) || part.startsWith(".")),
+    filter: (src) => {
+      const rel = path.relative(from, src).split(path.sep);
+      return !skipPath.has(rel.join("/")) && !rel.some((part) => skip.has(part) || part.startsWith("."));
+    },
   });
 }
 

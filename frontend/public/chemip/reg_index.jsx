@@ -3,7 +3,7 @@
 function RegIndex({ data, onOpen }) {
   const L = REG_LABELS;
   const [q, setQ] = useState("");
-  const [jur, setJur] = useState("");
+  const [jur, setJur] = useState(() => regReadJurParam(typeof location !== "undefined" ? location.search : "")); // ?jur=US 로 오면 그 나라부터
   const lists = data?.lists || [];
   const shown = React.useMemo(() => regFilterLists(lists, q, jur), [lists, q, jur]);
   const groups = regGroupLists(shown, data?.groups);

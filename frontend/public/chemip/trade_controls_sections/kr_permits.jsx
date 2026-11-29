@@ -27,7 +27,7 @@ function KrPermitsSection({ data }) {
           className="tc-law"
           summary={(
             <span className="tc-law-sum">
-              <span className="tc-law-name">{g.law}</span>
+              <span className="tc-law-name" title={g.law}>{tcLawName(g.law)}</span>
               <span className="tc-law-count">{C.items(g.items.length)}</span>
               <span className="tc-law-kinds">
                 {tcKindCounts(g.items).map(([k, n]) => <Badge key={k} tone={tcKindTone(k)}>{n > 1 ? `${k} ${n}` : k}</Badge>)}

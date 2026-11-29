@@ -11,6 +11,12 @@ function parseSectionRows(section) {
     .map(it => ({ k: it.msdsItemNameKor, v: it.itemDetail, code: it.msdsItemCode, lev: it.lev }));
 }
 
+// KOSHA 값에 섞여 오는 HTML 엔티티(&gt; 등)를 화면 글자로. 문장 영어표는 원문(엔티티 포함)을 열쇠로 쓰므로 바꾼 뒤 마지막에 적용한다.
+const MSDS_ENTITIES = { "&gt;": ">", "&lt;": "<", "&amp;": "&", "&quot;": "\"", "&#39;": "'", "&nbsp;": " " };
+function msdsUnescape(text) {
+  return typeof text === "string" ? text.replace(/&(gt|lt|amp|quot|#39|nbsp);/g, m => MSDS_ENTITIES[m]) : text;
+}
+
 function sectionStatus(section) {
   const rows = parseSectionRows(section);
   return rows.length > 0 ? "ok" : "empty";
@@ -83,4 +89,4 @@ function chemLocalName(item) {
   return tr(krName || enName, enName || krName);
 }
 
-Object.assign(window, { parseSectionRows, sectionStatus, MSDS_REG_FLAGS, regChips, splitReg, msdsHazardSummary, chemDisplayNames, chemPrimaryName, chemLocalName });
+Object.assign(window, { parseSectionRows, msdsUnescape, sectionStatus, MSDS_REG_FLAGS, regChips, splitReg, msdsHazardSummary, chemDisplayNames, chemPrimaryName, chemLocalName });

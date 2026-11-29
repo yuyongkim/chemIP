@@ -2,7 +2,7 @@
 
 function RegListHead({ head, license }) {
   const L = REG_LABELS;
-  const line = [head.law, head.amended_on ? L.amended(head.amended_on) : "", head.retrieved ? L.retrieved(head.retrieved) : ""];
+  const line = [regLawName(head.law), head.amended_on ? L.amended(head.amended_on) : "", head.retrieved ? L.retrieved(head.retrieved) : ""];
   return (
     <div className="panel">
       <h3><b>{regListTitle(head)}</b><span className="muted">{jurisdictionName(head.j)}</span></h3>

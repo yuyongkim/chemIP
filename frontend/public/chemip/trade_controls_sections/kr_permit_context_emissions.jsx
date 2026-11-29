@@ -9,7 +9,7 @@ function KrPermitContextEmissions({ emissions }) {
     <div className="tc-subblock">
       <div className="tc-item-title">{L.emissionsTitle}</div>
       {lines.map(({ em, y }) => (
-        <div key={em.entity} className="tc-line">{L.emissionsItem(em.label, y.year, y.n_sites, kpcNum(y.total_kg))}</div>
+        <div key={em.entity} className="tc-line">{L.emissionsItem(kpcName(em.label), y.year, y.n_sites, kpcNum(y.total_kg))}</div>
       ))}
       <div className="ui-hint">{L.emissionsNote}</div>
     </div>

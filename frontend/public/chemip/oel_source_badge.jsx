@@ -3,7 +3,9 @@
 function OelSourceBadge({ j, src, source }) {
   const L = OEL_LABELS;
   const name = L.sources[src] || (source && source.name) || src;
-  const title = L.sourceTitle((source && source.name) || name, source && source.license);
+  const fullName = (L.sourceFullNames && L.sourceFullNames[src]) || (source && source.name) || name;
+  const license = (L.sourceLicenses && L.sourceLicenses[src]) || (source && source.license);
+  const title = L.sourceTitle(fullName, license);
   return (
     <div className="pd-oel-src">
       <b>{jurisdictionName(j)}</b>

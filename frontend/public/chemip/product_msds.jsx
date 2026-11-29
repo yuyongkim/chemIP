@@ -1,8 +1,10 @@
 // 상세 탭 "MSDS" — 16개 항목 격자, 고른 항목 본문, 옆에 §9 물리화학적 특성·§15 법적 규제 현황.
 // 문구: PRODUCT_LABELS.msds, 항목 이름: msdsSectionName(data_en.jsx). 순수 함수: product_msds_helpers.jsx. 스타일: product_detail.css.
 // 2항 "그림문자"(B0402) 값은 그림으로(GhsMsdsPictograms, ghs_msds_pictograms.jsx).
+// 머리의 "내려받기"(PDF·Word, 항목 선택): MsdsExportPanel(msds_export_panel.jsx).
+// 영어 화면: 항목 이름·2항 분류/신호어/H·P 문구·15항 값·서술 문장을 msds_en_helpers.jsx 로 영어로(문장표에 없는 드문 줄만 원문).
 
-function MsdsRegulationPanel({ rows, flags }) {
+function MsdsRegulationPanel({ rows, flags, sentences }) {
   const M = PRODUCT_LABELS.msds;
   return (
     <div className="panel pd-stack">
@@ -19,11 +21,11 @@ function MsdsRegulationPanel({ rows, flags }) {
           const none = items.length === 0; // only "해당없음"
           return (
             <div key={i} className="row pd-row-top">
-              <div className="k" title={r.k}>{r.k.slice(0, 16)}</div>
+              <div className="k" title={msdsItemName(r)}>{msdsItemName(r).slice(0, tr(16, 40))}</div>
               <div className="v pd-v-sm">
                 {none ? <span className="muted">{M.none}</span>
                   : items.map((it, j) => (
-                      <div key={j} className="pd-reg-item">· {it}</div>
+                      <div key={j} className="pd-reg-item">· {msdsUnescape(msdsRegTerm(it, sentences))}</div>
                     ))}
               </div>
             </div>
@@ -37,6 +39,11 @@ function MsdsRegulationPanel({ rows, flags }) {
 function MSDSTab({ selected, sections, loading, error }) {
   const M = PRODUCT_LABELS.msds;
   const [expanded, setExpanded] = useState(2);
+  // 영어 화면에서만 H/P 문구표를 받는다(한국어 화면은 자료 문구 그대로).
+  const phrases = useApi(() => (tr(false, true) ? fetchGhsPhrases() : Promise.resolve(null)), []).data;
+  const enTable = useMsdsEnTable(selected.chem_id).data;
+  const sentences = enTable ? enTable.sentences : null;
+  const ref = { phrases, sentences, terms: enTable ? enTable.terms : null, nameEn: selected.name_en || "" };
   const sectionsByNum = React.useMemo(() => {
     const m = {};
     (sections || []).forEach(s => { m[s.section_seq] = s; });
@@ -61,6 +68,7 @@ function MSDSTab({ selected, sections, loading, error }) {
             {loading && ` · ${PRODUCT_LABELS.status.loading}`}
             {error && ` · ${error}`}
           </span>
+          <MsdsExportPanel selected={selected} sections={sections} />
         </div>
         {M.sourceLangNote && <div className="ui-hint pd-note">{M.sourceLangNote}</div>}
         <div className="msds-grid">
@@ -99,7 +107,7 @@ function MSDSTab({ selected, sections, loading, error }) {
             {expandedRows.map((r, i) => (
               <div key={`${r.code}-${i}`} className="row">
                 <div className="k">{r.code || "·"}</div>
-                <div className="v">{r.k}: {r.code === GHS_MSDS_ITEMS.pictograms ? <GhsMsdsPictograms text={r.v} /> : <span className="muted">{r.v}</span>}</div>
+                <div className="v">{msdsItemName(r)}: {r.code === GHS_MSDS_ITEMS.pictograms ? <GhsMsdsPictograms text={r.v} /> : <span className="muted">{msdsUnescape(msdsItemValue(r, ref))}</span>}</div>
               </div>
             ))}
           </div>
@@ -113,13 +121,13 @@ function MSDSTab({ selected, sections, loading, error }) {
             {sec9rows.length === 0 && <div className="muted pd-note">{M.noSec9}</div>}
             {sec9rows.slice(0, 10).map((r, i) => (
               <div key={i} className="row">
-                <div className="k">{r.k.slice(0, 14)}</div>
-                <div className="v pd-v-sm">{r.v}</div>
+                <div className="k" title={msdsItemName(r)}>{msdsItemName(r).slice(0, tr(14, 32))}</div>
+                <div className="v pd-v-sm">{msdsUnescape(msdsItemValue(r, ref))}</div>
               </div>
             ))}
           </div>
         </div>
-        <MsdsRegulationPanel rows={sec15rows} flags={regFlags} />
+        <MsdsRegulationPanel rows={sec15rows} flags={regFlags} sentences={sentences} />
       </aside>
     </div>
   );

@@ -7,6 +7,8 @@
 //   ?view=search&q=LMTD  (통합 검색: 물질·계산기·용어·MSDS 항목·기술지침·화면 — usearch_link.jsx)
 //   ?view=board&write=1&cas=71-43-2&name=Benzene   (요청 게시판 글쓰기, CAS 미리 채움)
 //   ?view=calc&calc=ppm_mgm3&mw=78.11              (공학 계산기, 칸 값 미리 채움 — calc_link.jsx)
+//   ?view=product&pv=chemical&chem=001008&tab=trade (물질 상세의 그 탭으로)
+//   ?view=reg&jur=US                                (규제 목록, 그 나라만 — reg_helpers.jsx regReadJurParam)
 
 // 화면은 여기에 한 줄씩 등록한다: 상단 전환 버튼(nav: true)과 본문, ?view=<k> 딥링크가 이 목록에서 나온다.
 // 이름은 APP_LABELS.screens[k]. nav 가 없는 화면은 parent 화면 버튼이 눌린 상태로 보인다(연구·개발 아래).
@@ -44,6 +46,7 @@ function readDeepLink() {
       productView: (p.get("pv") || "").trim(),
       chem: (p.get("chem") || "").trim(),
       anchor: (p.get("anchor") || "").trim(),
+      tab: (p.get("tab") || "").trim(), // 물질 상세 탭(?tab=trade, product_tab_panels.jsx productTabFromLink)
       cas: (p.get("cas") || "").trim(),
       name: (p.get("name") || "").trim(),
       compose: p.get("write") === "1",

@@ -9,7 +9,7 @@ function OelCell({ values }) {
         <div key={i} className="pd-oel-line" title={v.derived ? L.derivedTitle : undefined}>
           <span className="mono tnum">{v.derived ? `${L.derivedMark} ` : ""}{oelFmt(v.value, v.derived)}</span>{" "}
           <span className="muted">{oelUnitName(v.unit)}</span>
-          {v.note && <div className="muted pd-oel-note">{v.note}</div>}
+          {v.note && <div className="muted pd-oel-note">{oelNoteText(v.note, L.noteTerms)}</div>}
         </div>
       ))}
     </td>

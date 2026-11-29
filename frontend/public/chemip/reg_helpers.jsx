@@ -85,13 +85,28 @@ function regChangeView(item, labels, listById = {}) {
   const meta = listById[item.list];
   const list = meta ? regListTitle(meta) : (item.title || "");
   // 출처가 정한 문장이 있는 것(목록 원문 개정일)은 화면 언어 문장으로, 나머지는 자료의 글(물질 이름·공식 제목) 그대로.
-  const what = item.n > 1 ? labels.many(item.n) : ((labels.srcWhat || {})[item.src] || item.detail || item.cas || "");
+  const what = item.n > 1 ? labels.many(item.n) : ((labels.srcWhat || {})[item.src] || regDetailShown(item.detail, labels) || item.cas || "");
   return {
     kind: labels.kinds[item.ch] || item.ch,
     tone: item.ch === "added" ? "accent" : item.ch === "removed" ? "hazard" : "",
     list, what, date: item.d, cas: item.cas || "", src: labels.sources[item.src] || item.src,
     url: item.url || "", href: item.list && meta ? regHref(item.list) : "",
   };
+}
+
+// 자료 문장 두 모양만 화면 언어로("목록 추가: <이름> (n)", "<법령 이름> 발령 <번호>"). 한국어 라벨은 자료 문장(detail)을 그대로 돌려준다.
+function regDetailShown(detail, labels) {
+  const d = String(detail || "");
+  const added = labels.listAdded && /^목록 추가:.*\((\d+)\)\s*$/.exec(d);
+  if (added) return labels.listAdded(Number(added[1]), d);
+  const issued = labels.issued && /^(.+?)\s+발령\s*(\S*)$/.exec(d);
+  if (issued) return labels.issued(regLawName(issued[1]), issued[2], d);
+  return d;
+}
+
+// 법령 이름 → 화면 언어 이름(law_cite_format.jsx lawDocName — 법령 파일이 뒤에 실리므로 부를 때 찾는다). 없으면 그대로.
+function regLawName(name) {
+  return typeof window.lawDocName === "function" ? window.lawDocName(name) : String(name || "");
 }
 
 function regHref(id) {
@@ -104,12 +119,19 @@ function regReadListParam(search) {
   return (new URLSearchParams(search || "").get("list") || "").trim();
 }
 
-// 지금 주소의 list 칸을 바꾼 주소(다른 칸 — lang 등 — 은 그대로). id 가 null 이면 view·list 를 지운다.
+// 주소의 jur 칸(나라 코드, 예: ?view=reg&jur=US — 처음 화면 해외 규제 범위가 연다) → 목록 전체의 첫 나라 거르기 값. 코드 모양이 아니면 "".
+function regReadJurParam(search) {
+  const j = (new URLSearchParams(search || "").get("jur") || "").trim().toUpperCase();
+  return /^[A-Z]{2,4}$/.test(j) ? j : "";
+}
+
+// 지금 주소의 list 칸을 바꾼 주소(다른 칸 — lang 등 — 은 그대로). id 가 null 이면 view·list·jur 를 지운다.
 function regUrlWith(href, id) {
   const url = new URL(href);
   if (id == null) {
     if (url.searchParams.get("view") === REG_VIEW) url.searchParams.delete("view");
     url.searchParams.delete("list");
+    url.searchParams.delete("jur");
   } else {
     url.searchParams.set("view", REG_VIEW);
     if (id) url.searchParams.set("list", id); else url.searchParams.delete("list");
@@ -122,6 +144,6 @@ function regSubstanceHref(cas) {
 }
 
 Object.assign(window, {
-  REG_VIEW, REG_PAGE_SIZE, regListTitle, regNorm, regFilterLists, regGroupLists, regJurisdictions, regRowName, regFilterRows,
-  regPageSlice, regPartsFor, regJoinParts, regChangeView, regHref, regReadListParam, regUrlWith, regSubstanceHref,
+  regReadJurParam, REG_VIEW, REG_PAGE_SIZE, regListTitle, regNorm, regFilterLists, regGroupLists, regJurisdictions, regRowName, regFilterRows,
+  regPageSlice, regPartsFor, regJoinParts, regChangeView, regDetailShown, regLawName, regHref, regReadListParam, regUrlWith, regSubstanceHref,
 });

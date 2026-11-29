@@ -4,7 +4,7 @@
 function LandingSmeNotice({ setView }) {
   const S = ABOUT_LABELS.sme;
   return (
-    <section className="section about-sme">
+    <section className="section ld-sec about-sme">
       <div className="ld-inner">
         <div className="about-sme-grid">
           <div>

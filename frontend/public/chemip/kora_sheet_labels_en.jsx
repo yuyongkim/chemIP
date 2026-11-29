@@ -8,7 +8,7 @@ const KORA_SHEET_EN = {
   print: "Print / save PDF",
   printHint: "Choose 'Save as PDF' in the print dialog to keep a file.",
   loading: "Loading substance data…",
-  made: (d) => `Made with ChemIP ${d} · chemip.yule.pics`,
+  made: (d) => `Made with ChemIP ${d} · ${CHEMIP_SITE.host}`,
   blank: "",
   sections: {
     site: "1. Site and equipment",

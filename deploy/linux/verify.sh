@@ -3,7 +3,7 @@
 #
 #   BACKEND_URL   기본 http://127.0.0.1:7011
 #   FRONTEND_URL  기본 http://127.0.0.1:7000   ("skip" 이면 프론트엔드 항목 생략)
-#   PUBLIC_URL    기본 없음. 예: https://chemip-staging.yule.pics  또는  https://chemip.yule.pics
+#   PUBLIC_URL    기본 없음. 예: https://chemip-staging.yule.pics  또는  https://chemip.org
 #   WAIT_SECONDS  백엔드 /health 가 뜰 때까지 기다리는 최대 시간(기본 60)
 #
 # 실패가 하나라도 있으면 종료 코드 1.

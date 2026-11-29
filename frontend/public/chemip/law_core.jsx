@@ -123,7 +123,8 @@ function lawSplitBody(text) {
   for (const raw of String(text || "").split("\n")) {
     const parts = raw
       .replace(/(?!^)([①-⑳])/g, "\n$1")
-      .replace(/([^\d\s제,~\-])(?=\d{1,2}(?:의\d+)?\.\s)/g, "$1\n")
+      // "6의2. " 같은 호 번호 가운데(의 뒤)에서는 나누지 않는다.
+      .replace(/([^\d\s제의,~\-])(?=\d{1,2}(?:의\d+)?\.\s)/g, "$1\n")
       .replace(LAW_MOK_SPLIT_RE, "$1\n")
       .split("\n");
     for (const p of parts) {

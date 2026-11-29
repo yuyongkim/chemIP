@@ -8,7 +8,7 @@ function LawExcerpt({ cite, q = "" }) {
     <div className="pd-law-ex">
       <div className="pd-law-ex-head">
         <b data-source-text="">{lawShortName(cite.name, LAW_SHORT)} {ref}</b>
-        {cite.title && <span className="muted" data-source-text=""> {cite.title}</span>}
+        {cite.title && <span className="muted" data-source-text=""> {lawTitleShown(cite.title, LAW_SHORT)}</span>}
         <LawCiteLinks href={cite.href} goKr={cite.goKr} ext={cite.ext} />
       </div>
       {lines.length > 0 && (

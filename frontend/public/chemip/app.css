@@ -830,3 +830,9 @@ a.fam-menu-item:hover, .fam-menu-item:focus-visible { background: var(--bg-sunke
   .fam-footer-inner { padding: calc(var(--unit) * 4); flex-direction: column; gap: calc(var(--unit) * 2); }
   .fam-footer-list { flex-direction: column; }
 }
+
+/* index.html 의 정적 소개(검색엔진·무JS 방문자용). React 가 #app-root 를 그리면 사라진다 */
+.static-intro { max-width: 720px; margin: 0 auto; padding: calc(var(--unit) * 14) calc(var(--unit) * 5); font-family: var(--font-body); line-height: 1.7; color: var(--fg); }
+.static-intro h1 { font-size: 1.6rem; margin: 0 0 calc(var(--unit) * 4); }
+.static-intro a { color: var(--accent); }
+.static-intro-note { color: var(--fg-muted); font-size: .9rem; }

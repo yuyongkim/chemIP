@@ -15,7 +15,7 @@ function RegListCard({ meta, onOpen }) {
       </div>
       <b className="reg-card-title">{regListTitle(meta)}</b>
       <div className="muted reg-mini">
-        {[meta.law, meta.amended_on ? L.amended(meta.amended_on) : ""].filter(Boolean).join(" · ")}
+        {[regLawName(meta.law), meta.amended_on ? L.amended(meta.amended_on) : ""].filter(Boolean).join(" · ")}
       </div>
     </a>
   );

@@ -32,17 +32,26 @@ export const PATHS = {
 export const ACCOUNT_ID = "be15024b2f5766dabce34ad4ae19c49e";
 
 export const SITE = {
-  canonical: "https://chemip.yule.pics", // sitemap / robots host (production)
-  appPath: "/chemip", // SPA entry, served from out/chemip.html (see UI.pageFile)
+  canonical: "https://chemip.org", // sitemap / robots host (production). 2026-11-29: chemip.yule.pics → chemip.org, same paths
+  // Hosts that must answer 301 to canonical (cloudflare/worker handles them; verify/cases.mjs checks them).
+  oldCanonical: "https://chemip.yule.pics",
+  wwwHost: "https://www.chemip.org",
+  // App page URL (2026-11-29: the site root, like naver.com; before: /chemip). Served from out/index.html (UI.pageFile).
+  // Old URLs (/chemip, /chemip/cas/…) are 301 per SITE_PATHS in cloudflare/worker/src/config.js (site_rules REDIRECTS).
+  appPath: "/",
   // window.CHEMIP_STATIC for the built page: same-origin paths, so no CORS.
   static: { base: "/data", searchBase: "/data", version: "v1" },
 };
 
 export const UI = {
-  pageFile: "chemip.html", // Pages serves /chemip from chemip.html (pretty URLs); assets stay under /chemip/
-  bundleDir: "chemip/dist", // built app.js (index.html refers to dist/app.js?v=<hash> under <base href="/chemip/">)
-  assetDir: "chemip", // css, vendor/, data/, label.html
-  baseTag: '<base href="/chemip/" />', // must be in the source index.html; CHEMIP_STATIC is injected after it
+  pageFile: "index.html", // Pages serves / from out/index.html; assets stay under /chemip/
+  bundleDir: "chemip/dist", // built app.js
+  assetDir: "chemip", // css, vendor/, data/, assets/, faq/, label.html
+  // The source index.html (and the PC site's dist/index.html) has baseTag and asset URLs relative to /chemip/.
+  // assemble/ui.mjs swaps it for rootBaseTag and prefixes each relative <script src>/<link href> with assetDir/, so
+  // in-app links "?view=…" resolve to "/?view=…" and assets still load from /chemip/. CHEMIP_STATIC goes after the base.
+  baseTag: '<base href="/chemip/" />',
+  rootBaseTag: '<base href="/" />',
 };
 
 // Deploy targets. "test" is the default everywhere; "prod" is only used by the cutover steps in README.md.
@@ -73,7 +82,7 @@ export const PAGES = {
 
 export const WORKER = { ...TARGETS[TARGET].worker, r2Bucket: "chemip-data" };
 
-export const PRODUCTION = { url: "https://chemip.yule.pics/chemip" };
+export const PRODUCTION = { url: `${SITE.canonical}${SITE.appPath}` };
 
 // Cloudflare Pages free-plan limits (checked by assemble/limits.mjs before every deploy).
 export const LIMITS = { maxFiles: 20000, maxFileBytes: 25 * 1024 * 1024 };

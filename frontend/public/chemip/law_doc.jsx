@@ -47,7 +47,7 @@ function LawDocument({ meta, art, q, onOpen, onQuery }) {
               </aside>
               <div className="law-main">
                 <LawDocSearch q={q} count={hits.length} onQuery={onQuery} />
-                {art && target < 0 && <EmptyState card>{L.artNotFound(lawArtLabel(art))}</EmptyState>}
+                {art && target < 0 && <EmptyState card>{L.artNotFound(lawArtShown(art))}</EmptyState>}
                 {q && !hits.length && <EmptyState card>{L.docNoHits}</EmptyState>}
                 <div className="law-articles" lang="ko">
                   {shown.map(i => <LawArticle key={i} item={items[i]} meta={data} q={q} current={items[i].t !== "h" && items[i].no === art} onPick={pick} />)}

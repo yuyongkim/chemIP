@@ -24,7 +24,7 @@ REPORTS = os.path.join(HERE, "reports")
 # ---- targets ----
 TARGETS = {
     "backend": "http://127.0.0.1:7011/api",
-    "public": "https://chemip.yule.pics/api",
+    "public": "https://chemip.org/api",
 }
 STATIC_SEARCH_DIR = r"E:\dev-cache\chemip-static\out\v1\search"
 STATIC_EXPORT_DIR = os.path.join(PROJECT, "scripts", "static_export")

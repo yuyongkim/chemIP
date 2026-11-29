@@ -6,7 +6,7 @@ let ghsPhrasesPromise = null;
 
 function fetchGhsPhrases() {
   if (!ghsPhrasesPromise) {
-    ghsPhrasesPromise = fetch(GHS_PHRASES_URL)
+    ghsPhrasesPromise = fetch(chemipAsset(GHS_PHRASES_URL))
       .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .catch(e => { ghsPhrasesPromise = null; throw e; });
   }

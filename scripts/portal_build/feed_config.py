@@ -67,7 +67,7 @@ CSB_RSS_KEEP = 60          # newest csb_rss rows kept (the feed has 20; older ru
 HTTP_TIMEOUT = 30
 HTTP_RETRIES = 3
 MAX_DOWNLOAD_BYTES = 5_000_000
-USER_AGENT = "ChemIP incident feed (+https://chemip.yule.pics/chemip; free chemical-safety portal)"
+USER_AGENT = "ChemIP incident feed (+https://chemip.org/chemip; free chemical-safety portal)"
 
 SUMMARY_CHARS = 280
 

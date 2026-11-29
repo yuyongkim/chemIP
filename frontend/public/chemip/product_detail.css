@@ -354,4 +354,5 @@
 .pd-reach-sub { display: block; font-size: calc(10px * var(--fs)); }
 .pd-reach-link { font-size: calc(11px * var(--fs)); overflow-wrap: anywhere; }
 .pd-reach-source { font-size: calc(10px * var(--fs)); overflow-wrap: anywhere; }
+.pd-reach-def { margin: 0 0 calc(var(--unit) * 2.5); font-size: calc(11px * var(--fs)); line-height: 1.5; word-break: keep-all; }
 @media (max-width: 480px) { .pd-reach-facts { grid-template-columns: minmax(0, 1fr); } .pd-reach-fact dd { margin-bottom: calc(var(--unit) * 0.75); } }

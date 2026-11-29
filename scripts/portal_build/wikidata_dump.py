@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import portal_db  # noqa: E402
 
 ENDPOINT = "https://query.wikidata.org/sparql"
-USER_AGENT = "ChemIP-portal-build/1 (https://chemip.yule.pics; batch CAS lookup)"
+USER_AGENT = "ChemIP-portal-build/1 (https://chemip.org; batch CAS lookup)"
 DUMP_DIR = os.path.join(portal_db.PROJECT, "data", "wikidata")
 DUMP_FILE = os.path.join(DUMP_DIR, "wikidata_cas_identifiers.jsonl")
 BATCH = 250

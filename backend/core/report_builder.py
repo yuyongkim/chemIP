@@ -83,8 +83,8 @@ def build_report_markdown(bundle: EvidenceBundle) -> str:
     safety_lines = bundle.section2_points[:4] + bundle.hazard_statements[:3]
     if not safety_lines:
         safety_lines = [
-            "Detailed hazard section is not yet cached for this chemical.",
-            "Please review MSDS section details directly for official handling guidance.",
+            "이 물질의 상세 유해성 정보가 아직 준비되지 않았습니다.",
+            "공식 취급 지침은 MSDS 각 항목을 직접 확인하세요.",
         ]
 
     guide_titles = [
@@ -93,48 +93,48 @@ def build_report_markdown(bundle: EvidenceBundle) -> str:
         if x.get("title")
     ][:3]
     patent_lines = [
-        f"- [{item.get('type_label', 'Patent')}] {item.get('title', '')}: {item.get('snippet', '')}"
+        f"- [{item.get('type_label', '특허')}] {item.get('title', '')}: {item.get('snippet', '')}"
         for item in bundle.patent_highlights[:4]
         if item.get("title") and item.get("snippet")
     ]
 
     lines = [
-        f"## AI Insight Report: {bundle.chemical_name}",
+        f"## {bundle.chemical_name} 안전 분석 리포트",
         "",
-        "### 1. Safety Summary",
-        f"Chemical ID: `{bundle.chem_id}`",
+        "### 1. 안전 요약",
+        f"물질 ID: `{bundle.chem_id}`",
         "",
     ]
     for sl in safety_lines[:6]:
         lines.append(f"- {sl}")
 
-    lines.extend(["", "### 2. Regulatory and Guide Insights"])
+    lines.extend(["", "### 2. 규제·가이드 인사이트"])
     if bundle.section15_points:
         for sl in bundle.section15_points[:4]:
             lines.append(f"- {sl}")
     else:
-        lines.append("- Regulatory section evidence is limited in current cache.")
+        lines.append("- 현재 캐시에 규제 관련 근거가 제한적입니다.")
 
     if guide_titles:
-        lines.append("- Related KOSHA Guides: " + ", ".join(guide_titles))
+        lines.append("- 관련 KOSHA 가이드: " + ", ".join(guide_titles))
     else:
-        lines.append("- No strongly matched KOSHA guide found for current query terms.")
+        lines.append("- 현재 검색어로 강하게 매칭되는 KOSHA 가이드가 없습니다.")
 
-    lines.extend(["", "### 3. Patent Signals"])
+    lines.extend(["", "### 3. 특허 신호"])
     if patent_lines:
         lines.extend(patent_lines)
     else:
-        lines.append("- Patent evidence is limited for the current query.")
+        lines.append("- 현재 검색어로 특허 근거가 제한적입니다.")
 
     lines.extend([
         "",
-        "### 4. Follow-up Actions",
-        "- Validate exposure controls and PPE requirements before handling or scale-up decisions.",
-        "- Cross-check patent scope and application themes before commercialization decisions.",
-        "- Use guide documents as operational context, and MSDS as authoritative chemical-level safety reference.",
+        "### 4. 후속 조치",
+        "- 취급·증설 결정 전에 노출 관리와 보호구(PPE) 요건을 검증하세요.",
+        "- 상업화 결정 전에 특허 범위와 응용 테마를 교차 확인하세요.",
+        "- 가이드 문서는 운영 참고로, MSDS는 물질 안전의 공식 기준으로 쓰세요.",
         "",
         "---",
-        "Note: This report is retrieval-assisted (MSDS + KOSHA Guide + Patent evidence) and should be reviewed by a domain expert.",
+        "참고: 이 리포트는 근거 기반(MSDS + KOSHA 가이드 + 특허)으로 작성되며, 전문가 검토가 필요합니다.",
     ])
     return "\n".join(lines)
 

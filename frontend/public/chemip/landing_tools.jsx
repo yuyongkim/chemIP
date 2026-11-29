@@ -6,16 +6,16 @@ function LandingTools({ views }) {
   const tools = landingAvailableTools(LANDING_TOOLS, views, typeof window !== "undefined" ? window : null);
   if (!tools.length) return null;
   return (
-    <section className="section ld-disc-sec">
+    <section className="section ld-sec ld-sec-tight" aria-labelledby="ld-tools-title">
       <div className="ld-inner">
-        <div className="ld-eyebrow">{T.eyebrow}</div>
+        <LandingSectionHead id="ld-tools-title" eyebrow={T.eyebrow} title={T.title} />
         <ul className="ld-tools">
           {tools.map(t => {
             const it = T.items[t.k] || {};
             return (
               <li key={t.k}>
                 <a className="ld-tool" href={landingViewHref(t.view)}>
-                  <Icon name={t.icon} size={18} />
+                  <span className="ld-icon-box"><Icon name={t.icon} size={16} /></span>
                   <span className="ld-tool-title">
                     {it.title || t.k}
                     {t.count != null && <span className="ld-tool-count">{T.count(t.count)}</span>}

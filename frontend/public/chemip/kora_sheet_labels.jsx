@@ -9,7 +9,7 @@ const KORA_SHEET_KO = {
   print: "인쇄 / PDF 저장",
   printHint: "인쇄 창에서 'PDF 로 저장'을 고르면 파일로 남습니다.",
   loading: "물질 자료를 불러오는 중…",
-  made: (d) => `ChemIP 작성 ${d} · chemip.yule.pics`,
+  made: (d) => `ChemIP 작성 ${d} · ${CHEMIP_SITE.host}`,
   blank: "",
   sections: {
     site: "1. 사업장·설비",

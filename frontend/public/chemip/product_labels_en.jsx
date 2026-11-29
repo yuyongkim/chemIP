@@ -101,7 +101,7 @@ const PRODUCT_LABELS_EN = {
     noSec9: "No data for Section 9.",
     noSec15: "No data for Section 15.",
     none: "Not applicable",
-    sourceLangNote: "MSDS text is the official KOSHA source and is shown in Korean as published; it is not translated.",
+    sourceLangNote: "MSDS text is translated from the official KOSHA Korean source for reference; the Korean original prevails. Rare lines without a translation are shown in Korean.",
     flags: {
       carcinogen: "Carcinogen", h350: "Carcinogen (H350)", mutagen: "Germ cell mutagen", h340: "Germ cell mutagen (H340)", reprotox: "Reproductive toxicant",
       managed: "Controlled hazardous substance", toxic: "Toxic substance", accident: "Accident precaution chemical", restricted: "Restricted or prohibited substance",
@@ -340,6 +340,13 @@ const PRODUCT_LABELS_EN = {
     fatal: (n) => `${n} killed`,
     injured: (n) => `${n} injured`,
     causes: (c) => `Causes: ${c}`,
+    // Korean source values (NICS accident type / cause, data.go.kr licence line) → English. Other values show as given.
+    typeNames: { "누출": "Leak", "화재": "Fire", "폭발": "Explosion", "복합": "Combined (fire/explosion/leak)", "기타": "Other" },
+    causeNames: { "안전기준 미준수": "Safety rules not followed", "시설 결함": "Equipment defect", "운송차량": "Transport vehicle", "자연재해": "Natural disaster" },
+    licenseNames: {
+      "data.go.kr 이용허락범위: 제한 없음": "data.go.kr licence: unrestricted use",
+      "data.go.kr 이용허락범위: 제한 없음 (한국산업안전보건공단 국내재해사례 OpenAPI 15121001)": "data.go.kr licence: unrestricted use (KOSHA domestic accident cases, OpenAPI 15121001)",
+    },
     sourceLink: "Source ↗",
     recommendations: (n) => ` · ${PRODUCT_EN_PLURAL(n, "recommendation", "recommendations")}`,
     cases: "Cases",
