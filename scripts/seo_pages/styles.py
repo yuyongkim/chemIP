@@ -121,6 +121,10 @@ min-width:30px;text-align:center;letter-spacing:.02em}
 border-bottom:1px solid var(--border)}.hlist li:last-child{border-bottom:0}
 .hlist .mono{font-weight:600;color:var(--hazard-ink);font-size:13.5px}
 .hs .mono{font-weight:600;font-size:16px;letter-spacing:.02em;margin-right:10px}
+.struct{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.struct img{width:240px;max-width:100%;height:auto;background:#fff;border:1px solid var(--border);border-radius:var(--r-3);flex:none}
+.struct-ids{flex:1 1 260px;min-width:0}.struct-ids dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px}
+.struct-ids dt{color:var(--fg-muted);font-size:13px}.struct-ids dd{margin:0;font-size:13px;overflow-wrap:anywhere}
 .note{color:var(--fg-muted);font-size:13px;margin:12px 0 0}.sub{color:var(--fg-muted);font-size:13px}
 .relgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;list-style:none;margin:0;padding:0}
 .relgrid li,.grid li{position:relative;border:1px solid var(--border);border-radius:var(--r-3);background:var(--bg-elevated)}
@@ -143,6 +147,17 @@ border-bottom:1px solid var(--border)}.hlist li:last-child{border-bottom:0}
 .jump a{display:grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border:1px solid var(--border);border-radius:6px;
 font:500 13px/1 var(--font-mono);text-decoration:none;color:var(--fg-muted);background:var(--bg-elevated)}
 .jump a:hover{color:var(--fg);border-color:var(--fg-subtle)}
+.inigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:12px}
+details.ini{border:1px solid var(--border);border-radius:6px;background:var(--bg-elevated)}details.ini[open]{grid-column:1/-1;border-color:var(--fg-subtle)}
+details.ini>summary{cursor:pointer;padding:8px 10px;font:600 14px/1.2 var(--font-mono);color:var(--fg);list-style:none;
+scroll-margin-top:16px;display:flex;justify-content:space-between;align-items:baseline}details.ini>summary::-webkit-details-marker{display:none}
+details.ini>summary .sub{font-weight:400;font-size:11.5px}details.ini[open]>summary{color:var(--accent);border-bottom:1px solid var(--border)}
+details.ini>.grid{margin:10px}
+.hero h2#picks{margin-top:26px}.picks{margin-top:8px}.picks a{color:var(--fg);text-decoration:none}.picks li:hover{border-color:var(--fg-subtle)}
+.hero .filter{margin:14px 0 4px;max-width:560px}
+.cattiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.cattiles li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.cattiles .sub{font-size:12px}.cattiles .r-sub{flex-basis:100%;display:block;font-size:12.5px;color:var(--fg-muted);
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ini h3{font:600 13px/1 var(--font-mono);color:var(--fg-subtle);margin:20px 0 8px;scroll-margin-top:16px}
 .filter{display:flex;align-items:center;gap:10px;border:1px solid var(--border-strong);border-radius:var(--r-3);
 background:var(--bg-elevated);padding:4px 12px;margin:0 0 16px;max-width:460px}

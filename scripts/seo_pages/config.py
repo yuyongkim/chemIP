@@ -5,6 +5,7 @@ Other modules import from here. Nothing else hard-codes a path, tier size, URL o
 from __future__ import annotations
 
 import os
+from urllib.parse import quote
 
 # ---- source (read-only) ----
 PROJECT = r"G:\MSDS"
@@ -17,6 +18,10 @@ SEED_TS = os.path.join(PROJECT, "frontend", "lib", "chemip-seed.ts")
 GOOGLE_VERIFY_FILE = os.path.join(PROJECT, "frontend", "public", "google5299d3d91ba2dbe2.html")
 # site-root favicon the pages link to (/beaker-favicon.svg); copied so links resolve inside the output
 FAVICON_FILE = os.path.join(PROJECT, "frontend", "public", "beaker-favicon.svg")
+
+# drawn structures (2026-12-05, structure search build; see structure.py). Missing files = no structure section.
+STRUCT_JSON = os.path.join(PROJECT, "data", "struct_cache", "structures.json")
+STRUCT_INDEX = r"E:\dev-cache\chemip-static\out\v1\g\struct_index.json"
 
 # ---- output (never under G:\MSDS) ----
 OUT_BASE = r"E:\dev-cache\chemip-seo"
@@ -42,6 +47,8 @@ CALC_BASE = PAGE_PREFIX + "/calc/"               # hub /calc/, calculator page /
 EN_CALC_BASE = EN_PREFIX + "calc/"
 TOOLS_BASE = PAGE_PREFIX + "/tools/"             # hub /tools/, tool page /tools/<slug>/ (tool_pages.py)
 EN_TOOLS_BASE = EN_PREFIX + "tools/"
+STRUCT_DIR = "struct"                            # drawn structures /struct/<CAS>.svg (structure.py, 2026-12-05)
+STRUCT_BASE = PAGE_PREFIX + "/" + STRUCT_DIR + "/"
 # top-level folders of OUT that the build owns and rewrites (derived: calc, cas, en, glossary, tools at the root)
 OUT_PAGE_DIRS = tuple(sorted({b.strip("/").split("/")[0] for b in (CAS_BASE, EN_PREFIX, GLOSSARY_BASE, CALC_BASE, TOOLS_BASE)}))
 # page prefix used before 2026-11-29. The build deletes its old output folder; live_sitemap.py counts live URLs under it
@@ -73,6 +80,11 @@ def app_usearch_link(q: str = "") -> str:
 # SPA GHS label maker for a KOSHA substance (?view=ghslabel&chem=<chem_id>, app.jsx APP_SCREENS) — secondary page button
 def app_ghslabel_link(chem_id: str) -> str:
     return f"{APP_PATH}?view=ghslabel&chem={chem_id}"
+
+
+# SPA structure search seeded with this structure (?view=struct&smiles=, struct_core.jsx structViewHref; mode similar)
+def app_struct_link(smiles: str) -> str:
+    return f"{APP_PATH}?view=struct&smiles={quote(smiles, safe='')}"
 
 
 # SPA screen ?view=<key> (app.jsx APP_SCREENS): the CTA of a tool page
@@ -171,7 +183,8 @@ SITEMAP_DIR = "sitemaps"  # sitemap.xml = index of <OUT>/sitemaps/<group>.xml (s
 # these groups are listed in sitemap.xml; the other group files are still written (IndexNow, later expansion) and every
 # page stays index,follow and linked from the hubs. Widen by adding "cas-ko"/"cas-en"/"glossary" or raising the size.
 # 2026-11-29: + "tools" (calculator and tool pages, ko+en, high-intent queries such as "ppm mg/m3 변환").
-SITEMAP_LISTED_GROUPS = ("core", "priority", "tools")
+# 2026-12-03: + "glossary" (ko+en term pages, 1,466): GSC impressions come from "psm 뜻", "sif 뜻" style queries.
+SITEMAP_LISTED_GROUPS = ("core", "priority", "tools", "glossary")
 SITEMAP_PRIORITY_SIZE = 250  # substances (ko + en pages each): curated + seeds first, then by selection score
 SITEMAP_PRIORITY_CAS = (     # widely searched workplace chemicals, always in the priority group when they have a page
     "108-88-3", "67-56-1", "7647-01-0", "7664-93-9", "67-64-1", "71-43-2", "1330-20-7", "50-00-0", "7664-41-7",
@@ -187,6 +200,12 @@ GLOSSARY_EXPORT_JSON = os.path.join(REPORTS, "glossary.json")
 GLOSSARY_TERM_MIN_DEF = 60   # a term gets its own page only if its Korean definition has at least this many characters;
                              # shorter terms appear on their category page only (no thin pages)
 GLOSSARY_SAME_CAT_LINKS = 8  # "같은 분류의 다른 용어" links on a term page
+# 2026-12-05 hub redesign: "자주 찾는 용어" chips at the top of /glossary/ (term keys; keys without a page are skipped).
+# Picked from Search Console queries ("psm 뜻", "sif 뜻") and the landing page's glossary picks.
+GLOSSARY_HUB_PICKS = ("psm", "hazop", "lopa", "sif", "sil", "bleve", "flash_point", "lfl", "designated_quantity",
+                      "twa", "stel", "ld50", "msds", "ghs", "reach", "ppm")
+GLOSSARY_HUB_CAT_SAMPLE = 4  # sample terms on each category tile of the hub
+GLOSSARY_TERM_CALCS = 2      # calculators whose formulas are shown on a term page (its own calculator first)
 
 # ---- static calculator and tool pages (2026-11-29; calc_pages.py, tool_pages.py) ----
 # Calculator data is exported from the SPA's own definitions (calc_registry.jsx) by calc_export.cjs; tool copy is tools_data.py.

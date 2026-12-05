@@ -21,6 +21,7 @@ import render
 import seeds
 import sitemap
 import sources
+import structure
 import tool_pages
 import urls
 
@@ -91,7 +92,7 @@ def compute_facts(cas_list: list[str], src: dict, log) -> dict[str, dict]:
 def _clean_output() -> None:
     """Removes what the build owns (page folders, sitemaps, robots.txt) and the pre-2026-11-29 page folder; never
     _screenshots or files this build does not write."""
-    for sub in (*config.OUT_PAGE_DIRS, *config.OUT_LEGACY_DIRS, "sitemap.xml", config.SITEMAP_DIR, "robots.txt", config.SITE_CSS_DIR):
+    for sub in (*config.OUT_PAGE_DIRS, *config.OUT_LEGACY_DIRS, config.STRUCT_DIR, "sitemap.xml", config.SITEMAP_DIR, "robots.txt", config.SITE_CSS_DIR):
         p = os.path.join(config.OUT, sub)
         if os.path.isdir(p):
             shutil.rmtree(p)
@@ -118,6 +119,12 @@ def generate(sel: dict, src: dict, log) -> dict:
     rel = related.build(page_lists, indexable)
 
     _clean_output()
+    structs = structure.load()
+    for c in gen:  # drawings: one SVG file per generated substance that has one (pages link it, never inline)
+        if c in structs:
+            facts[c]["structure"] = {k: structs[c][k] for k in ("smiles", "inchikey")}
+            write(structure.svg_file(c), structs[c]["svg"])
+    log(f"structures {sum(1 for c in gen if c in structs)}/{len(gen)} pages")
     en_set = {c for c in gen if tiers[c] in config.EN_TIERS} if config.ENABLE_EN else set()
     for c in gen:
         f = facts[c]
@@ -156,7 +163,7 @@ def generate(sel: dict, src: dict, log) -> dict:
     for p, html in cl_pages + tl_pages:
         write(urls.file_for(p), html)
     log(f"calculators {calc_report} -> {len(cl_pages)} pages; tools {tl_stats}")
-    gl_pages, gl_sitemap = glossary_pages.build(gl_data, updated, calc_keys)
+    gl_pages, gl_sitemap = glossary_pages.build(gl_data, updated, calc_keys, calc_data)
     for p, html in gl_pages:
         write(urls.file_for(p), html)
     log(f"glossary {glossary_pages.counts(gl_data)} -> {len(gl_pages)} pages")

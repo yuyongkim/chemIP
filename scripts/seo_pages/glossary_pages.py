@@ -16,6 +16,7 @@ from collections import Counter
 import components
 import config
 import glossary_labels
+import hub
 import layout
 import names
 import urls
@@ -149,6 +150,22 @@ def _rows(e: dict, s: dict, GL: dict, by_key: dict, calc_names: dict, lang: str,
     return f'<table><tbody>{"".join(rows)}</tbody></table>' if rows else ""
 
 
+def _formulas(e: dict, ctx: dict, L: dict, lang: str) -> str:
+    """Formulas of the calculators that use this term (its own calculator first), each linked to its calculator page.
+    Calculator texts come from the SPA through calc_export.cjs (calc_pages.export), nothing is written here."""
+    calcs = ctx["calcs"].get(lang, {})
+    keys = ([e["calc"]] if e.get("calc") else []) + ctx["calc_by_term"].get(lang, {}).get(e["key"], [])
+    keys = [k for i, k in enumerate(keys) if k in calcs and calcs[k]["formula"] and k not in keys[:i]]
+    blocks = []
+    for k in keys[:config.GLOSSARY_TERM_CALCS]:
+        c = calcs[k]
+        blocks.append(f'<div class="grp"><h3><a href="{esc(_calc_href(k, lang, ctx["calc_keys"]))}">{esc(c["title"])}</a></h3>'
+                      '<ol class="fx">' + "".join(f"<li>{esc(x)}</li>" for x in c["formula"]) + "</ol></div>")
+    if not blocks:
+        return ""
+    return f'<h2 id="formulas">{esc(L["formulas"])}</h2><p class="note">{esc(L["formulas_intro"])}</p>' + "".join(blocks)
+
+
 def _neighbours(e: dict, cat_sorted: list[dict], n: int) -> list[dict]:
     """Up to n other terms with pages from the same category, centred on this term's position."""
     pages = [x for x in cat_sorted if has_page(x)]
@@ -183,6 +200,9 @@ def term_page(e: dict, data: dict, ctx: dict, lang: str, updated: str) -> str:
             + _rows(e, s, GL, ctx["by_key"], data.get("calc_names", {}), lang, ctx["calc_keys"])
             + f'<div class="ctas"><a class="cta" href="{esc(app_term(e["key"], lang))}">{esc(L["open_app"])}</a></div>', "hero"),
     ]
+    fx = _formulas(e, ctx, L, lang)
+    if fx:
+        body.append(components.card(fx))
     if near:
         body.append(components.card(
             f'<h2>{esc(L["same_cat"])}</h2><ul class="grid">'
@@ -247,38 +267,60 @@ def _all_terms(entries: list[dict], L: dict, lang: str) -> list[str]:
         groups.setdefault(_initial(side(e, lang)["term"], lang), []).append(e)
     order = [i for i in _initial_order(lang) if i in groups]
     label = lambda i: L["other_initial"] if i == names.OTHER_INITIAL else i
-    jump = "".join(f'<a href="#i-{i}">{esc(label(i))}</a>' for i in order)
     out = [f'<h2 id="all">{esc(L["hub_all"])}</h2>',
-           f'<p>{esc(L["hub_all_intro"].format(n=sum(len(g) for g in groups.values())))}</p>', f'<nav class="jump">{jump}</nav>']
+           f'<p class="note">{esc(L["hub_all_intro"].format(n=sum(len(g) for g in groups.values())))} {esc(L["hub_all_hint"])}</p>',
+           '<div id="hub-initials" class="inigrid">']
+    # closed groups laid out as a grid of initials (the opened one spans the row): the hub stays short and every
+    # term link is still in the HTML, one click from the hub
     for i in order:
-        out.append(f'<div class="ini"><h3 id="i-{i}">{esc(label(i))}</h3><ul class="grid">'
+        out.append(f'<details class="ini" id="i-{i}"><summary>{esc(label(i))} <span class="sub">{len(groups[i])}</span></summary>'
+                   '<ul class="grid">'
                    + "".join(f'<li><a href="{term_path(e["key"], lang)}">{esc(side(e, lang)["term"])}</a></li>' for e in groups[i])
-                   + "</ul></div>")
+                   + "</ul></details>")
+    out.append(f"</div><script>{hub.FILTER_JS}</script>")
     return out
 
 
-def hub_page(data: dict, by_cat: dict, lang: str, updated: str) -> str:
+def _picks(by_key: dict, L: dict, lang: str) -> str:
+    es = [by_key[k] for k in config.GLOSSARY_HUB_PICKS if k in by_key and has_page(by_key[k])]
+    if not es:
+        return ""
+    return (f'<h2 id="picks">{esc(L["hub_picks"])}</h2><ul class="chips picks">'
+            + "".join(f'<li><a href="{term_path(e["key"], lang)}">{esc(side(e, lang)["term"])}</a></li>' for e in es) + "</ul>")
+
+
+def _cat_tiles(data: dict, by_cat: dict, L: dict, GL: dict, lang: str) -> str:
+    """One tile per category: name, count, a few sample terms; the whole tile opens the category page."""
+    tiles = []
+    for cat in data["cat_order"]:
+        es = by_cat[cat]
+        if not es:
+            continue
+        sample = ", ".join(side(e, lang)["term"] for e in [x for x in es if has_page(x)][:config.GLOSSARY_HUB_CAT_SAMPLE])
+        tiles.append(f'<li><a href="{cat_path(cat, lang)}">{esc(GL["cats"].get(cat, cat))}</a>'
+                     f'<span class="sub mono">{esc(L["hub_cat_count"].format(n=len(es)))}</span>'
+                     f'<span class="r-sub">{esc(sample)}</span></li>')
+    return f'<h2 id="cats">{esc(L["hub_by_cat"])}</h2><ul class="relgrid cattiles">{"".join(tiles)}</ul>'
+
+
+def hub_page(data: dict, by_cat: dict, by_key: dict, lang: str, updated: str) -> str:
+    """Hub (2026-12-05 redesign, short first screen): title + term filter, frequently looked-up terms, category tiles,
+    then the full 가나다/A-Z index in closed groups (jump bar opens one; the filter opens matches)."""
     L, GL = glossary_labels.get(lang), data["labels"][lang]
     n = len(data["entries"])
     path = hub_path(lang)
     title = layout.fit([L["hub_title"].format(n=f"{n:,}")], config.TITLE_MAX)
     desc = layout.fit([L["hub_desc"].format(n=f"{n:,}")], config.DESC_MAX)
     crumbs = [(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], path)]
-    cats = []
-    for cat in data["cat_order"]:
-        es = by_cat[cat]
-        if not es:
-            continue
-        sample = ", ".join(f'<a href="{term_href(e, lang)}">{esc(side(e, lang)["term"])}</a>' for e in [x for x in es if has_page(x)][:8])
-        cats.append(f'<div class="grp"><h3><a href="{cat_path(cat, lang)}">{esc(GL["cats"].get(cat, cat))}</a> '
-                    f'<span class="sub">{esc(L["hub_cat_count"].format(n=len(es)))}</span></h3><p>{sample}</p></div>')
+    filt = (f'<div class="filter" id="hub-filter-box" hidden><label for="hub-filter">{esc(L["hub_filter"])}</label>'
+            f'<input id="hub-filter" type="search" placeholder="{esc(L["hub_filter_ph"])}" autocomplete="off"></div>')
     body = [
         layout.crumbs([(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], None)]),
         components.card(
-            f'<h1>{esc(L["hub_h1"])}</h1><p class="lead">{esc(GL["sub"])}</p><div class="ctas">'
+            f'<h1>{esc(L["hub_h1"])}</h1><p class="lead">{esc(GL["sub"])}</p>{filt}<div class="ctas">'
             f'<a class="cta" href="{esc(urls.with_lang(config.APP_PATH + "?view=" + config.GLOSSARY_VIEW, lang))}">{esc(L["open_app"])}</a>'
-            "</div>", "hero"),
-        components.card(f'<h2>{esc(L["hub_by_cat"])}</h2><div class="lawgrid prose">{"".join(cats)}</div>'),
+            "</div>" + _picks(by_key, L, lang), "hero"),
+        components.card(_cat_tiles(data, by_cat, L, GL, lang)),
         components.card("".join(_all_terms(data["entries"], L, lang))),
         _foot(L, GL, updated, lang),
     ]
@@ -289,14 +331,23 @@ def hub_page(data: dict, by_cat: dict, lang: str, updated: str) -> str:
 
 
 # ---- build ----
-def build(data: dict, updated: str, calc_keys: dict | None = None) -> tuple[list[tuple[str, str]], list[tuple]]:
+def build(data: dict, updated: str, calc_keys: dict | None = None,
+          calc_data: dict | None = None) -> tuple[list[tuple[str, str]], list[tuple]]:
     """Returns ([(path, html)], sitemap entries with ko/en alternates). calc_keys: lang -> calculator keys that have a
-    static page (calc_pages.calc_keys); a term's calculator row links there instead of the SPA."""
+    static page (calc_pages.calc_keys); a term's calculator row links there instead of the SPA. calc_data: the
+    calculator export (calc_pages.load); term pages show the formulas of the calculators that use the term."""
     entries = data["entries"]
     by_key = {e["key"]: e for e in entries}
     by_cat = {lang: {c: sort_entries([e for e in entries if e["cat"] == c], lang) for c in data["cat_order"]} for lang in ("ko", "en")}
     dup = {lang: Counter(side(e, lang)["term"].lower() for e in entries if has_page(e)) for lang in ("ko", "en")}
-    ctx = {"by_key": by_key, "by_cat": by_cat, "dup_names": dup, "calc_keys": calc_keys or {}}
+    calcs = {lang: {c["key"]: c for c in (calc_data or {}).get(lang, {}).get("calcs", [])} for lang in ("ko", "en")}
+    by_term: dict = {lang: {} for lang in ("ko", "en")}
+    for lang in ("ko", "en"):
+        for c in calcs[lang].values():
+            for t in c.get("terms") or []:
+                by_term[lang].setdefault(t, []).append(c["key"])
+    ctx = {"by_key": by_key, "by_cat": by_cat, "dup_names": dup, "calc_keys": calc_keys or {}, "calcs": calcs,
+           "calc_by_term": by_term}
     pages, sm = [], []
 
     def add(ko_path, en_path, make):
@@ -305,7 +356,7 @@ def build(data: dict, updated: str, calc_keys: dict | None = None) -> tuple[list
             pages.append((p, make(lang)))
             sm.append((p, updated, alts))
 
-    add(hub_path("ko"), hub_path("en"), lambda lang: hub_page(data, by_cat[lang], lang, updated))
+    add(hub_path("ko"), hub_path("en"), lambda lang: hub_page(data, by_cat[lang], by_key, lang, updated))
     for c in data["cat_order"]:
         if by_cat["ko"][c]:
             add(cat_path(c, "ko"), cat_path(c, "en"), lambda lang, c=c: cat_page(c, by_cat[lang][c], data, lang, updated))

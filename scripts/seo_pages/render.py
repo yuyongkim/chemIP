@@ -10,6 +10,7 @@ import labels
 import layout
 import localize
 import render_hero
+import structure
 import urls
 from layout import esc
 
@@ -98,6 +99,23 @@ def _h2(sid: str, text: str, count: int | None = None, sub: str = "") -> str:
     dc = f' data-count="{count}"' if count is not None else ""
     s = f' <span class="sub">{esc(sub)}</span>' if sub else ""
     return f'<h2 id="{sid}"{dc}>{esc(text)}{s}</h2>'
+
+
+def _structure(f: dict, L: dict, name: str) -> str:
+    """Drawn structure (file /struct/<CAS>.svg), SMILES, InChIKey and a link into the SPA structure search."""
+    s = f.get("structure")
+    if not s:
+        return ""
+    rows = f'<dt>SMILES</dt><dd class="mono" id="smiles">{esc(s["smiles"])}</dd>'
+    if s["inchikey"]:
+        rows += f'<dt>InChIKey</dt><dd class="mono" id="inchikey">{esc(s["inchikey"])}</dd>'
+    find = (f'<a class="srclink" href="{esc(urls.with_lang(config.app_struct_link(s["smiles"]), f["_lang"]))}" rel="nofollow" '
+            f'title="{esc(L["struct_find_note"])}">{esc(L["struct_find"])}</a>')
+    return (_h2("structure", L["sec_struct"])
+            + f'<div class="struct"><img src="{structure.svg_path(f["cas"])}" width="240" height="200" '
+            f'alt="{esc(L["struct_alt"].format(name=name))}" loading="lazy">'
+            f'<div class="struct-ids"><dl>{rows}</dl><p>{find}</p></div></div>'
+            f'<p class="note">{esc(L["struct_note"])}</p>')
 
 
 def _msds(f: dict, L: dict, lang: str) -> str:
@@ -259,7 +277,8 @@ def _sources(f: dict, L: dict, lang: str, updated: str) -> str:
 def _toc(f: dict, L: dict, related: list[dict]) -> str:
     """Section anchors in page order (only sections that are rendered), with their counts."""
     c = f["counts"]
-    items = [("msds", L["toc_msds"], len(f["hazards"]["h_statements"]) if f["has_msds"] else None),
+    items = [("structure", L["toc_struct"], None)] if f.get("structure") else []
+    items += [("msds", L["toc_msds"], len(f["hazards"]["h_statements"]) if f["has_msds"] else None),
              ("kr", L["toc_kr"], c["kr_lists"])]
     if f["permits"]:
         items.append(("permits", L["toc_permits"], len(f["permits"])))
@@ -284,6 +303,8 @@ def _ld(f: dict, L: dict, lang: str, desc: str, path: str, crumbs: list[tuple[st
             "isPartOf": {"@type": "WebSite", "name": config.SITE_NAME, "url": layout.url(config.APP_PATH)}}
     if f["lastmod"]:
         page["dateModified"] = f["lastmod"]
+    if f.get("structure"):
+        page["image"] = layout.url(structure.svg_path(f["cas"]))
     return [page, layout.breadcrumb_ld(crumbs)]
 
 
@@ -304,7 +325,8 @@ def page(f: dict, *, lang: str, indexable: bool, related: list[dict], list_pages
     href, cta = app_link(f, lang)
     switch = (layout.lang_switch(L["lang_other"], L["lang_other_code"], urls.cas_path(f["cas"], L["lang_other_code"]))
               if has_en else "")
-    sections = [_msds(f, L, lang), _kr(f, L, list_pages, lang), _permits(f, L), _obligations(f, L, lang),
+    f = {**f, "_lang": lang}
+    sections = [_structure(f, L, name), _msds(f, L, lang), _kr(f, L, list_pages, lang), _permits(f, L), _obligations(f, L, lang),
                 _controlled(f, L, lang), _intl(f, L, lang), _hs(f, L, lang), _related(related, L, lang)]
     content = "".join(components.card(s) for s in sections) + _sources(f, L, lang, updated)
     body = [
