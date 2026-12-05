@@ -1,6 +1,8 @@
 {
   "files": {
     "intl_regions.jsx": "Jurisdiction reference data: each entry carries both ko and en names; the screen picks one via jurisdictionName/jurisdictionLabel (tr).",
+    "reg_counts.jsx": "Counting rules shared with the static SEO pages (scripts/seo_pages/config.py parses its JSON block): the one Hangul value is the NCIS category name 기존화학물질 matched against API data, never shown on screen.",
+    "nav_data.jsx": "Site menu data shared with the static SEO pages (scripts/seo_pages/nav_data.py parses its JSON block): each group and item carries label/desc {ko, en}; the screen picks one via navText (nav_core.jsx).",
     "family_sites.jsx": "Family-site list (docs/integration/FAMILY_SITES_v1.md): each entry carries desc {ko, en}; the screen picks one via familySiteDesc (tr).",
     "safety_rules_data.jsx": "Generated rule data (scripts/portal_build/safety_rules/*.json): KOSHA class-name patterns matched against Korean source data, and ko/en name pairs the screen picks with tr.",
     "apl_psm_data.jsx": "Statute transcription for the regulatory applicability checker (law.go.kr source text, not copyrighted): each entry carries ko and en names and the screen picks one with tr; regexes match Korean MSDS section 15 source text.",

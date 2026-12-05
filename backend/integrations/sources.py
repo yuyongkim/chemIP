@@ -13,6 +13,8 @@ DESKTOP = Path.home() / "Desktop"
 CHEMENG_INCIDENTS_DB = Path(os.getenv("CHEMENG_INCIDENTS_DB", DESKTOP / "Chem_Eng" / "Chem_Eng" / "data" / "incidents.db"))
 CHEMENG_EXPERIENCE_URL = os.getenv("CHEMENG_EXPERIENCE_URL", "http://127.0.0.1:8004")
 CHEMENG_PUBLIC_URL = "https://chemeng.yule.pics"
+# Chem_Eng: 하이브리드 RAG 질의 서비스(scripts/hybrid_rag.py, 127.0.0.1 만 받는다). 질문하기(assistant_*)가 검색에만 쓴다.
+CHEMENG_RAG_URL = os.getenv("CHEMENG_RAG_URL", "http://127.0.0.1:8003")
 
 # EPC engineering: 224개국 규제 본문 검색 서비스와 설계 검증 화면
 EPC_QUERY_URL = os.getenv("EPC_QUERY_URL", "http://127.0.0.1:15412")

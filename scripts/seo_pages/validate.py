@@ -41,6 +41,15 @@ def _resolves(href: str) -> bool:
     return os.path.isfile(urls.file_for(parts.path))
 
 
+def _faq_ok(obj: dict) -> bool:
+    """FAQPage (glossary term pages): a non-empty mainEntity of Questions, each with a name and an Answer text."""
+    qs = obj.get("mainEntity")
+    return isinstance(qs, list) and bool(qs) and all(
+        isinstance(q, dict) and q.get("@type") == "Question" and q.get("name")
+        and isinstance(q.get("acceptedAnswer"), dict) and q["acceptedAnswer"].get("@type") == "Answer"
+        and q["acceptedAnswer"].get("text") for q in qs)
+
+
 def run(sel: dict, gen: dict) -> dict:
     files = _html_files()
     titles, descs, problems = Counter(), Counter(), []
@@ -82,6 +91,7 @@ def run(sel: dict, gen: dict) -> dict:
             for blob in s.ld:
                 obj = json.loads(blob)
                 assert obj.get("@context") == "https://schema.org" and obj.get("@type")
+                assert obj["@type"] != "FAQPage" or _faq_ok(obj), "FAQPage without Question/Answer"
             assert s.ld
         except Exception as exc:  # noqa: BLE001
             bad_ld += 1

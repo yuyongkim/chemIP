@@ -166,6 +166,7 @@ function tcControlSummary(data) {
 }
 
 // 탭 맨 위 요약에 쓸 숫자. 자료가 없으면 ready=false 로 "자료 준비 중".
+// obligations.common: 그중 모든 화학물질·모든 기존화학물질 공통 의무 수(regIsGenericRule, reg_counts.jsx) — 물질 머리 집계 줄은 이것을 뺀다.
 function tcSummary(data) {
   const status = data?.sources_status;
   const laws = data?.kr_law_lists || [];
@@ -173,7 +174,7 @@ function tcSummary(data) {
   return {
     laws: { ready: tcSourceReady(status, "krLaw"), n: laws.length, lists: laws.reduce((a, g) => a + (g.lists || []).length, 0) },
     permits: { ready: tcSourceReady(status, "permits"), n: (data?.kr_permits || []).length, kinds: tcKindCounts(data?.kr_permits) },
-    obligations: { ready: tcSourceReady(status, "obligations"), n: rules.length, customs: tcCustomsCount(rules) },
+    obligations: { ready: tcSourceReady(status, "obligations"), n: rules.length, customs: tcCustomsCount(rules), common: rules.filter(regIsGenericRule).length },
     controls: { ready: tcSourceReady(status, "lists"), lists: tcControlSummary(data) },
     hs: (data?.hs || []).map(h => h.hs6).filter(Boolean),
   };

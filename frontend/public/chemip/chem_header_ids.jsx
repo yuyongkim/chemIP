@@ -1,5 +1,6 @@
-// 물질 머리 · 식별번호 칸(CAS·분자량·EC·UN) — 칸 목록은 chemHdrIds(chem_header_core.jsx). CAS 칸에는 복사 단추.
-// 문구: PRODUCT_LABELS.chem.hdr. 스타일: product_detail.css .pd-ids*
+// 물질 머리 · 식별번호 줄(CAS·분자량·EC·UN) — 칸 목록은 chemHdrIds(chem_header_core.jsx). CAS 는 고정폭 칩 + 복사 단추.
+// 2026-12-06 디자인 표준 4.7 #0: 테두리 칸 대신 "CAS 71-43-2 · 분자량 78.11 · EC … · UN …" 한 줄.
+// 문구: PRODUCT_LABELS.chem.hdr. 스타일: product_sheet.css .pd-ids*
 
 function ChemHeaderIds({ ids }) {
   const H = PRODUCT_LABELS.chem.hdr;

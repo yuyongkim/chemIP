@@ -11,15 +11,15 @@ const GLOSSARY_EN = {
   KOTRA:     { kr: "", desc: "Provides overseas market news, market-entry strategy and regulatory information (including REACH Q&A)." },
   MFDS:      { kr: "", desc: "Korea's regulator for drug and quasi-drug approvals and safety information." },
   OPENFDA:   { kr: "", desc: "Public API for US drug labels, adverse event reports and other FDA data." },
-  PUBMED:    { kr: "", desc: "Search over 36 million+ biomedical article abstracts." },
+  PUBMED:    { kr: "", desc: "Search biomedical literature citations and abstracts." },
   USPTO:     { kr: "", desc: "Index of US patent grants and applications." },
   NAVER:     { kr: "", desc: "News search shown in its own \"NAVER search results\" block, never mixed with KOTRA." },
   GHS:       { kr: "", desc: "International standard for hazard classification, pictograms, signal words and precautionary statements." },
   CAS:       { kr: "", desc: "Unique number that identifies a substance worldwide (e.g. 67-64-1)." },
   REACH:     { kr: "", desc: "EU regulation on the registration, evaluation, authorisation and restriction of chemicals." },
   "K-REACH": { kr: "", desc: "Korea's Act on the Registration and Evaluation of Chemicals." },
-  KISCHEM:   { kr: "", desc: "Korea's integrated chemical safety information system." },
-  NCIS:      { kr: "", desc: "Korea Environment Corporation's chemical classification, molecular and regulatory data." },
+  KISCHEM:   { kr: "", desc: "Korean chemical safety management information from the National Institute of Chemical Safety." },
+  NCIS:      { kr: "", desc: "Chemical classification, molecular and regulatory data from the Korea Environment Corporation and the National Institute of Environmental Research." },
   SVHC:      { kr: "", desc: "High-concern substances (carcinogenic, persistent, etc.) on the REACH Candidate List." },
 };
 

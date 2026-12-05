@@ -1,0 +1,32 @@
+/* 2026-12-06 용어사전 개편 전 스타일(product_search.css 에서 옮김). 지금 화면은 glossary.css. 불러오지 않는다. */
+/* 용어사전(glossary_*.jsx, .gl-*, ?view=glossary) — 머리·목록은 위 .ps-*·.us-* 를 함께 쓴다. */
+.ps-box.gl-box { grid-template-columns: auto 1fr auto; }
+.gl-exam { height: 34px; padding: 0 calc(var(--unit) * 2); border: 1px solid var(--border); border-radius: var(--r-2); background: var(--bg-elevated); color: var(--fg); font-size: calc(12px * var(--fs)); max-width: calc(var(--unit) * 44); }
+.gl-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--unit) * 1.5); margin-top: calc(var(--unit) * 4); }
+.gl-cats .chip.gl-cat { font: inherit; font-size: calc(12px * var(--fs)); cursor: pointer; }
+.gl-cat-n { font-family: var(--font-mono); font-size: calc(10px * var(--fs)); color: var(--fg-muted); margin-left: var(--unit); }
+.gl-count { margin-top: calc(var(--unit) * 3); }
+.gl-index { display: flex; flex-wrap: wrap; gap: var(--unit); }
+.gl-letter { min-width: 28px; height: 28px; padding: 0 calc(var(--unit) * 1.5); border: 1px solid var(--border); border-radius: var(--r-2); background: var(--bg-elevated); color: var(--fg); font-size: calc(12px * var(--fs)); cursor: pointer; }
+.gl-letter.on { background: var(--fg); color: var(--bg-elevated); border-color: var(--fg); }
+.gl-letter:disabled { color: var(--fg-subtle); background: var(--bg-sunken); cursor: default; opacity: .6; }
+.gl-entry-title { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; }
+.gl-entry-title:hover, .gl-entry-title:focus-visible { color: var(--accent-ink); text-decoration: underline; }
+.gl-other { font-size: calc(12px * var(--fs)); color: var(--fg-muted); overflow-wrap: anywhere; }
+.gl-entry.open { background: var(--bg-sunken); margin: 0 calc(var(--unit) * -5); padding-left: calc(var(--unit) * 5); padding-right: calc(var(--unit) * 5); }
+.gl-meta { display: grid; gap: calc(var(--unit) * 1.5); margin: calc(var(--unit) * 3) 0 0; font-size: calc(12px * var(--fs)); }
+.gl-meta-row { display: grid; grid-template-columns: calc(var(--unit) * 26) 1fr; gap: calc(var(--unit) * 3); min-width: 0; }
+.gl-meta-row dt { color: var(--fg-muted); }
+.gl-meta-row dd { margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.6; }
+.gl-meta-row dd a { color: var(--accent-ink); }
+.gl-see { display: flex; flex-wrap: wrap; gap: var(--unit); }
+.gl-see .chip.gl-see-chip { font: inherit; font-size: calc(12px * var(--fs)); cursor: pointer; }
+.gl-meta-actions { grid-template-columns: 1fr; }
+.gl-note { font-size: calc(12px * var(--fs)); line-height: 1.6; margin: 0; }
+@media (max-width: 900px) {
+  .ps-box.gl-box { grid-template-columns: auto 1fr; }
+  .ps-box.gl-box .gl-exam { grid-column: 1 / -1; max-width: none; width: 100%; }
+  .gl-entry.open { margin: 0 calc(var(--unit) * -3.5); padding-left: calc(var(--unit) * 3.5); padding-right: calc(var(--unit) * 3.5); }
+  .gl-meta-row { grid-template-columns: 1fr; gap: calc(var(--unit) * 0.5); }
+}
+

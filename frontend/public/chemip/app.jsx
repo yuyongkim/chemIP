@@ -1,4 +1,4 @@
-// 최상위 셸 — 상단 바(화면 전환·소스 코드·화면 설정)와 화면 등록 목록(APP_SCREENS). 문구: app_labels.jsx
+// 최상위 셸 — 화면 등록 목록(APP_SCREENS)과 조립: 건너뛰기 링크 · 머리글(site_header.jsx) · 본문 · 바닥글(site_footer.jsx) · 화면 설정. 문구: app_labels.jsx
 
 // Deep links. The papers cite a URL that opens the exact screen they describe:
 //   ?view=product&pv=chemical&chem=001008&anchor=handlers
@@ -10,9 +10,9 @@
 //   ?view=product&pv=chemical&chem=001008&tab=trade (물질 상세의 그 탭으로)
 //   ?view=reg&jur=US                                (규제 목록, 그 나라만 — reg_helpers.jsx regReadJurParam)
 
-// 화면은 여기에 한 줄씩 등록한다: 본문과 ?view=<k> 딥링크가 이 목록에서 나온다. 상단 바 어디에 보일지는 APP_MENU(app_menu_data.jsx).
+// 화면은 여기에 한 줄씩 등록한다: 본문과 ?view=<k> 딥링크가 이 목록에서 나온다. 메뉴 어느 묶음에 보일지는 NAV_DATA(nav_data.jsx).
 // nav: true 는 메뉴에서 누르면 앱 안에서 바로 바꾸는(그리고 새로고침 때 되살리는) 화면. 이름은 APP_LABELS.screens[k].
-// parent: 메뉴에 바로 없는 화면이 어느 메뉴를 눌린 상태로 보일지(연구·개발 아래 등).
+// parent: 메뉴에 바로 없는 화면이 어느 묶음을 눌린 상태로 보일지(navActiveGroup, nav_core.jsx). icon 은 통합 검색 화면 바로가기가 쓴다.
 const APP_SCREENS = [
   { k: "landing", icon: "layers", nav: true, Component: ({ setView }) => <Landing setView={setView} views={APP_VIEWS} /> },
   { k: "product", icon: "search", nav: true, Component: ({ link }) => <Product initialQuery={link.query} link={link} /> },
@@ -35,6 +35,7 @@ const APP_SCREENS = [
   { k: "law", Component: LawView }, // 국내 법령 보기(?view=law&law=<id|이름>&art=<조번호>&q=, law_view.jsx) — 물질 국내 근거 조문 패널·규제 목록·적용 법규 판정기·통합 검색으로 연다
   { k: "feed", Component: IncidentFeedView }, // 화학사고 소식(?view=feed&sub=<물질|CAS>&country=&src=, feed_view.jsx) — 통합 검색으로 연다
   { k: "search", Component: UnifiedSearchView }, // 통합 검색(?view=search&q=, usearch_view.jsx) — 상단 바 검색창으로 연다
+  { k: "assistant", icon: "spark", nav: true, Component: AssistantView }, // 질문하기(?view=assistant&cas=&name=&q=, assistant_view.jsx) — Chem_Eng RAG, 공개 출처만
 ];
 const APP_VIEWS = APP_SCREENS.map(v => v.k);
 function readDeepLink() {
@@ -86,46 +87,17 @@ function App() {
 
   return (
     <div className="shell" data-screen-label="ChemIP App">
-      <Topbar view={view} setView={setView} tweaksOpen={tweaksOpen} setTweaksOpen={setTweaksOpen} />
-      <main>
+      <SkipLink targetId="main" />
+      <SiteHeader view={view} setView={setView} screens={APP_SCREENS} tweaksOpen={tweaksOpen} setTweaksOpen={setTweaksOpen} />
+      <main id="main" tabIndex={-1}>
         {APP_SCREENS.filter(v => v.k === view).map(({ k, Component }) => <Component key={k} link={link} setView={setView} />)}
       </main>
-      <FamilyFooter />
+      <SiteFooter view={view} setView={setView} screens={APP_SCREENS} />
       {tweaksOpen && <TweaksPanel tweaks={tweaks} setTweak={setTweak} onClose={() => setTweaksOpen(false)} />}
     </div>
   );
 }
 
-// 상단 바: 위 작은 줄(TopbarUtil, 스크롤하면 올라감) + 큰 줄(이름 · TopbarMenu · 통합 검색, 붙어 있음).
-// 어느 화면이 어느 줄·묶음에 보일지는 APP_MENU · APP_UTIL_MENU(app_menu_data.jsx).
-function Topbar({ view, setView, tweaksOpen, setTweaksOpen }) {
-  const L = APP_LABELS;
-  return (
-    <>
-      <TopbarUtil view={view} setView={setView} screens={APP_SCREENS} tweaksOpen={tweaksOpen} setTweaksOpen={setTweaksOpen} />
-      <header className="topbar">
-        <div
-          className="brand is-link"
-          role="button"
-          tabIndex={0}
-          onClick={() => setView("landing")}
-          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setView("landing"); }}
-          aria-label={L.brandAria}
-        >
-          <div className="mark">Ch</div>
-          <span>ChemIP</span>
-          <span className="sub">{L.brandSub}</span>
-        </div>
-        <div className="topbar-nav-wrap">
-          <TopbarMenu view={view} setView={setView} screens={APP_SCREENS} />
-        </div>
-        <div className="right">
-          <TopbarSearch view={view} setView={setView} />
-        </div>
-      </header>
-    </>
-  );
-}
 appApplyDocumentMeta(APP_LABELS.meta);
 const root = ReactDOM.createRoot(document.getElementById("app-root"));
 root.render(<App />);

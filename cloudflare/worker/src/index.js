@@ -8,6 +8,7 @@ import { buildTable, match } from "./lib/router.js";
 import { hostRedirect } from "./routes/host_redirect.js";
 import { pathRedirect } from "./routes/path_redirect.js";
 import { proxyToOrigin } from "./routes/proxy.js";
+import { SLOW_ORIGIN_PATHS } from "./config.js";
 import { ROUTE_GROUPS } from "./routes/registry.js";
 import { scheduledFeed } from "./cron_feed.js";
 import { proxyToSite, siteOrigin } from "./routes/site_proxy.js";
@@ -22,7 +23,10 @@ async function dispatch(request, env, ctx) {
   const hit = match(TABLE, request.method, url.pathname);
   try {
     if (hit) return await hit.route.handler({ request, env, ctx, url, params: hit.params });
-    if (url.pathname.startsWith("/api/")) return await proxyToOrigin(request, env, ctx, url);
+    if (url.pathname.startsWith("/api/")) {
+      const slow = SLOW_ORIGIN_PATHS.find(([prefix]) => url.pathname.startsWith(prefix));
+      return await proxyToOrigin(request, env, ctx, url, slow ? { timeoutMs: slow[1] } : {});
+    }
     if (siteOrigin(env)) return await proxyToSite(request, env, url);
     return json({ detail: "Not Found" }, 404);
   } catch (e) {

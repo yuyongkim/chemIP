@@ -22,7 +22,11 @@ const LANDING_DISCOVER_EN = {
     count: (n) => `${n}`,
     open: "Open",
     terms: { flash_point: "Flash point", lfl: "LFL", designated_quantity: "Designated quantity", hazop: "HAZOP", psm: "PSM", twa: "TWA", msds: "SDS", ghs: "GHS" },
+    groups: { substance: "Substances", reg: "Regulations", knowledge: "Knowledge", tools: "Tools & questions" },
     items: {
+      feed: { title: "Chemical incident news", desc: "Recent chemical incidents in Korea and abroad, newest first." },
+      hazop: { title: "HAZOP worksheet", desc: "Fill in a node-by-node, guideword-by-guideword review sheet and download it." },
+      assistant: { title: "Ask a question", desc: "Answers with citations, drawn only from the public data collected in ChemIP." },
       reg: { title: "Regulatory lists", desc: "Browse listed substances list by list: Korean toxic substances, hazardous substances controlled under the OSH Act, REACH SVHC and more." },
       law: { title: "Korean statutes", desc: "Read articles and annexes of the Chemicals Control Act, the Occupational Safety and Health Act and others." },
       applicability: { title: "Applicability checker", desc: "Enter a CAS number and quantity to see which laws and duties apply." },

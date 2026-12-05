@@ -4,7 +4,12 @@
 Why static: every calculator lives at /?view=calc&calc=<key>, whose canonical is the SPA root, so Google sees one page.
 The data is the SPA's own: calc_export.cjs runs the calculator definitions (calc_registry.jsx) and writes JSON; nothing is
 copied. A calculator missing from one language in the export gets no page in that language (and no hreflang pair).
-Strings of the page shell: calc_tools_labels; shared shell: catalog_kit.
+Strings of the page shell: calc_tools_labels; shared shell: catalog_kit; reading sheet: sheet_kit.
+
+Look (design standard v1, design/CHEMIP_DESIGN_BENCHMARK_v1.md 4.4-4.10, 5.7): one reading sheet per page with flat
+sections in the calculator order description -> inputs -> results -> formula (numbered, mono) -> notes -> references,
+the group as a plain label, one primary button with its note beside it (not inside), text link rows for related pages.
+Hub: a counts line instead of stat tiles, a text link row of groups, hairline lists per group.
 """
 from __future__ import annotations
 
@@ -19,6 +24,7 @@ import config
 import glossary_pages
 import hub
 import layout
+import sheet_kit
 import urls
 from layout import esc
 
@@ -144,17 +150,11 @@ def _list_section(sid: str, heading: str, items: list[str], cls: str, tag: str =
 
 
 def _related(c: dict, ctx: dict, L: dict, lang: str) -> str:
-    parts = []
-    near = same_group(c, ctx, lang)
-    if near:
-        parts.append(f'<h3>{esc(L["rel_same_group"])}</h3>{catalog_kit.link_grid(near)}')
-    tools = ctx["tools"].get(c["key"], {}).get(lang, [])
-    if tools:
-        parts.append(f'<h3>{esc(L["rel_tools"])}</h3>{catalog_kit.link_grid(tools)}')
-    terms = term_links(c, ctx, lang)
-    if terms:
-        parts.append(f'<h3>{esc(L["rel_terms"])}</h3>{catalog_kit.link_grid(terms)}')
-    return (f'<h2 id="related">{esc(L["sec_related"])}</h2>' + "".join(parts)) if parts else ""
+    """Same-group calculators, tools and glossary terms as a summary list of text link rows."""
+    body = sheet_kit.summary([(L["rel_same_group"], sheet_kit.link_row(same_group(c, ctx, lang))),
+                              (L["rel_tools"], sheet_kit.link_row(ctx["tools"].get(c["key"], {}).get(lang, []))),
+                              (L["rel_terms"], sheet_kit.link_row(term_links(c, ctx, lang)))])
+    return f'<h2 id="related">{esc(L["sec_related"])}</h2>{body}' if body else ""
 
 
 def calc_page(c: dict, data: dict, ctx: dict, lang: str, updated: str) -> str:
@@ -164,21 +164,23 @@ def calc_page(c: dict, data: dict, ctx: dict, lang: str, updated: str) -> str:
     t, d = title(c, L), description(c["summary"], L["calc_desc_tail"])
     crumbs = [(L["crumb_home"], urls.app_path(lang)), (L["crumb_calc"], urls.calc_hub_path(lang)), (c["title"], path)]
     href = app_href(c, lang)
-    hero = (f'<p class="eyebrow">{esc(L["calc_eyebrow"])} {components.badge(c["group_name"], accent=True)}</p>'
-            f'<h1>{esc(c["title"])}</h1><p class="lead">{esc(c["summary"])}</p>'
-            f'<div class="ctas">{components.button(href, L["calc_open"], L["calc_open_note"], primary=True)}'
+    head = (f'<h1>{esc(c["title"])}</h1><p class="gx-meta">{esc(c["group_name"])}</p>'
+            f'<p class="gx-lead">{esc(c["summary"])}</p>'
+            f'<div class="ctas">{components.button(href, L["calc_open"], primary=True)}'
+            f'<span class="gx-btnnote">{esc(L["calc_open_note"])}</span>'
             f'{components.button(urls.calc_hub_path(lang) + "#g-" + c["group"], L["calc_all"])}</div>'
             f'<p class="note">{esc(L["calc_how"])}</p>')
+    formula = f'<h2 id="formula">{esc(S["formula"])}</h2>{sheet_kit.fx(c["formula"])}' if c["formula"] else ""
     sections = [("inputs", S["inputs"], _inputs(c, L, S)), ("outputs", S["results"], _outputs(c, L, S)),
-                ("formula", S["formula"], _list_section("formula", S["formula"], c["formula"], "fx mono", "ol")),
+                ("formula", S["formula"], formula),
                 ("notes", S["notes"], _list_section("notes", S["notes"], c["notes"], "bul")),
                 ("refs", S["refs"], _list_section("refs", S["refs"], c["reference"], "refs", "ol")),
                 ("related", L["toc_related"], _related(c, ctx, L, lang))]
     sections = [s for s in sections if s[2]]
-    toc = components.toc([(sid, label, None) for sid, label, _ in sections], L["toc_title"], L["toc_label"])
-    content = "".join(components.card(html) for _, _, html in sections)
-    content += catalog_kit.pagefoot(L, updated, [(L["calc_all"], urls.calc_hub_path(lang))], L["calc_disclaimer"])
-    body = [layout.crumbs(crumbs[:-1] + [(c["title"], None)]), components.card(hero, "hero"),
+    toc = components.toc([(sid, label, None) for sid, label, _ in sections], L["calc_toc_title"], L["toc_label"], sheet=True)
+    content = sheet_kit.sheet(head + "".join(sheet_kit.sec(html) for _, _, html in sections)
+                              + catalog_kit.pagefoot(L, updated, [(L["calc_all"], urls.calc_hub_path(lang))], L["calc_disclaimer"]))
+    body = [layout.crumbs(crumbs[:-1] + [(c["title"], None)]),
             f'<div class="cols">{toc}<div class="content">{content}</div></div>']
     ld = [catalog_kit.app_ld(name=c["title"], desc=d, path=path, app_href=href, lang=lang, category=c["group_name"],
                              keywords=c["keywords"]), layout.breadcrumb_ld(crumbs)]
@@ -206,23 +208,23 @@ def hub_page(data: dict, ctx: dict, tools: list[tuple[str, str]], lang: str, upd
     t = layout.fit([L["calc_hub_title"].format(n=n)], config.TITLE_MAX)
     d = layout.fit([L["calc_hub_desc"].format(n=n)], config.DESC_MAX)
     crumbs = [(L["crumb_home"], urls.app_path(lang)), (L["crumb_calc"], path)]
-    hero = (f'<p class="eyebrow">{esc(L["calc_hub_eyebrow"])}</p><h1>{esc(L["calc_hub_h1"])}</h1>'
-            f'<p class="lead">{esc(AL["lede"])}</p>'
-            + components.stats([([n], L["calc_hub_stat_calcs"], "by-group"), ([len(groups)], L["calc_hub_stat_groups"], "by-group"),
-                                ([len(tools)], L["calc_hub_stat_tools"], "tools")], L["calc_hub_h1"])
-            + f'<div class="ctas">{components.button(urls.with_lang(config.app_view_link("calc"), lang), L["calc_hub_open"], primary=True)}</div>')
-    jump = "".join(f'<a href="#g-{g}">{esc(AL["groups"].get(g, g))}</a>' for g, _ in groups)
+    hero = (f'<h1>{esc(L["calc_hub_h1"])}</h1><p class="gx-lead">{esc(AL["lede"])}</p>'
+            f'<p class="gx-counts">{esc(L["calc_hub_counts"].format(calcs=n, groups=len(groups), tools=len(tools)))}</p>'
+            f'<div class="ctas">{components.button(urls.with_lang(config.app_view_link("calc"), lang), L["calc_hub_open"], primary=True)}</div>')
+    jump = sheet_kit.link_row([(AL["groups"].get(g, g), f"#g-{g}") for g, _ in groups])
     filt = (f'<div class="filter" id="hub-filter-box" hidden><label for="hub-filter">{esc(L["calc_hub_filter"])}</label>'
             f'<input id="hub-filter" type="search" placeholder="{esc(L["calc_hub_filter_ph"])}" autocomplete="off"></div>')
     blocks = "".join(_group_block(g, cs, AL["groups"].get(g, g), L, lang) for g, cs in groups)
     body = [
         layout.crumbs([(L["crumb_home"], urls.app_path(lang)), (L["crumb_calc"], None)]),
-        components.card(hero, "hero"),
-        components.card(f'<h2 id="by-group">{esc(L["calc_hub_by_group"])}</h2>{filt}<nav class="jump glabels">{jump}</nav>'
-                        f'<div id="hub-initials">{blocks}</div><script>{hub.FILTER_JS}</script>'),
-        components.card(f'<h2 id="tools">{esc(L["calc_hub_tools"])}</h2>{catalog_kit.link_grid(tools)}'
-                        f'<p class="note"><a href="{urls.tools_hub_path(lang)}">{esc(L["calc_hub_tools_all"])}</a></p>'),
-        catalog_kit.pagefoot(L, updated, [(L["crumb_tools"], urls.tools_hub_path(lang))], L["calc_disclaimer"]),
+        sheet_kit.sheet(
+            hero
+            + sheet_kit.sec(f'<h2 id="by-group">{esc(L["calc_hub_by_group"])}</h2>{filt}'
+                            f'<nav class="jump gx-jump" aria-label="{esc(L["calc_groups_nav"])}">{jump}</nav>'
+                            f'<div id="hub-initials">{blocks}</div><script>{hub.FILTER_JS}</script>')
+            + sheet_kit.sec(f'<h2 id="tools">{esc(L["calc_hub_tools"])}</h2>{sheet_kit.link_row(tools)}'
+                            f'<p class="note">{sheet_kit.go(urls.tools_hub_path(lang), L["calc_hub_tools_all"])}</p>')
+            + catalog_kit.pagefoot(L, updated, [(L["crumb_tools"], urls.tools_hub_path(lang))], L["calc_disclaimer"])),
     ]
     items = [(c["title"], urls.calc_path(c["key"], lang)) for _, cs in groups for c in cs]
     ld = [catalog_kit.collection_ld(name=L["calc_hub_h1"], desc=d, path=path, lang=lang, items=items), layout.breadcrumb_ld(crumbs)]

@@ -132,7 +132,7 @@ def hub_page(facts: list[dict], meta: dict[str, dict], members: dict[str, list[d
             init_html.append(f'<div class="ini"><h3 id="i-{i}">{esc(label)}</h3>'
                              f'<ul class="grid">{"".join(_sub_link(f, lang) for f in by_initial[i])}</ul></div>')
     n_lists = sum(len(v) for v in laws.values())
-    hero = (f'<p class="eyebrow">{esc(L["hub_eyebrow"])}</p><h1>{esc(L["hub_h1"])}</h1>'
+    hero = (f'<h1>{esc(L["hub_h1"])}</h1>'  # 2026-12-06: no English uppercase eyebrow (design standard 4.1)
             f'<p class="lead">{esc(L["hub_intro"].format(n=f"{n:,}"))}</p>'
             + components.stats([([n], L["hub_stat_subs"], "by-initial"), ([n_lists], L["hub_stat_lists"], "by-law"),
                                 ([len(laws)], L["hub_stat_laws"], "by-law")], L["hub_h1"])

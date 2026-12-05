@@ -23,7 +23,7 @@ const TERM_GLOSSARY_KO = {
   additive_effect: { term: "상가작용", def: "여러 물질이 같은 장기에 같은 방식으로 작용해 영향이 더해지는 경우입니다. 이때만 노출지수로 더해 판정합니다." },
   generation_rate: { term: "증기 발생량", def: "작업 공간 공기 중으로 새로 나오는 증기의 질량 유량입니다. 증발한 액체 양과 같습니다.", unit: "kg/h, g/min" },
   ventilation_rate: { term: "환기량", def: "실내로 들어오고 나가는 공기의 부피 유량입니다.", unit: "m³/min" },
-  mixing_factor: { term: "혼합 계수 K", def: "실내 공기가 고르게 섞이지 않는 정도를 보정하는 안전 계수입니다. 1 은 완전 혼합이고 보통 3–10 을 씁니다.", ref: "ACGIH Industrial Ventilation" },
+  mixing_factor: { term: "혼합 계수 K", def: "실내 공기가 고르게 섞이지 않는 정도를 보정하는 안전 계수입니다. 1 은 완전 혼합이고 ACGIH 는 보통 3–10 을 씁니다. KOSHA E-G-21-2026 은 작업장 공기혼합이 원활하면 1, 보통이면 2, 불완전하면 3 을 씁니다.", ref: "ACGIH Industrial Ventilation; KOSHA E-G-21-2026" },
   ach: { term: "시간당 환기 횟수 (ACH)", def: "한 시간에 실내 공기가 몇 번 바뀌는지 나타냅니다. 환기량 × 60 ÷ 실내 부피입니다.", unit: "회/h" },
 
   // ── 화재·폭발 ──
@@ -296,7 +296,7 @@ const TERM_GLOSSARY_KO = {
   isentropic_efficiency: { term: "등엔트로피 효율 ηs", def: "같은 압력비에서 가역 단열(등엔트로피) 압축에 드는 일을 실제 압축 일로 나눈 값입니다. 실제 토출 온도가 더 높아집니다.", unit: "%" },
   polytropic_efficiency: { term: "폴리트로픽 효율 ηp·지수 n", def: "미소 단계마다의 압축 효율입니다. (n−1)/n = (k−1)/(k·ηp) 로 폴리트로픽 지수 n 과 이어지며 압력비와 거의 무관해 원심 압축기에 씁니다.", unit: "%, —" },
   intercooling: { term: "중간 냉각", def: "다단 압축에서 단 사이에 기체를 식혀 다음 단 입구 온도를 낮추는 것입니다. 단마다 같은 압력비로 나누고 흡입 온도까지 식히면 일이 가장 작습니다." },
-  discharge_temperature: { term: "토출 온도", def: "압축기 단 출구의 기체 온도입니다. 윤활유 열화·밀봉재·자연발화 한계 때문에 보통 150–180 °C 아래로 둡니다.", unit: "°C" },
+  discharge_temperature: { term: "토출 온도", def: "압축기 단 출구의 기체 온도입니다. 윤활유 열화·밀봉재·자연발화 위험 때문에 상한을 둡니다. KOSHA D-37-2012 는 수소가스 승압용 압축기의 토출 온도가 150 °C 를 넘지 않도록 압축비를 고르게 하며, 그 밖의 상한은 설계 기준과 제작사 사양을 따릅니다.", unit: "°C", ref: "KOSHA D-37-2012" },
   compression_ratio: { term: "압력비", def: "토출 절대압을 흡입 절대압으로 나눈 값입니다. 다단 압축의 단당 압력비는 전체 압력비의 N 제곱근입니다.", unit: "—" },
   hx_effectiveness: { term: "유효도 ε", def: "실제 열량을 이론 최대 열량 C_min·(T_h,i − T_c,i) 로 나눈 값입니다. 0–1 이며 흐름 배치·NTU·C_r 로 정해집니다.", unit: "—", ref: "Incropera 11장" },
   ntu: { term: "NTU (전달 단위 수)", def: "UA/C_min 으로 열교환기의 열적 크기를 나타내는 무차원 수입니다. 클수록 유효도가 최대값에 가까워집니다.", unit: "—", ref: "Incropera 11장" },

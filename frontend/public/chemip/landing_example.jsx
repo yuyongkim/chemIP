@@ -78,7 +78,7 @@ function LandingExample() {
       </div>
 
       {allFailed && <p className="ld-ex-error">{E.unavailable}</p>}
-      <a className="ld-ex-open" href={landingExampleHref(ex)}>{E.open(names.primary)} <Icon name="chev" size={12} /></a>
+      <a className="ld-ex-open" href={landingExampleHref(ex)}>{E.open(names.primary)} →</a>
       <p className="ld-ex-note">{E.note}</p>
     </aside>
   );

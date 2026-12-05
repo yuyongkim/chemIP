@@ -1,0 +1,128 @@
+/* 용어사전 화면(glossary_*.jsx, ?view=glossary) — .gls-* (GHS 경고표지의 .gl-* 와 겹치지 않게). 모드: .gls-page[data-mode=home|list|detail]
+   디자인 표준 v1(design/CHEMIP_DESIGN_BENCHMARK_v1.md 4장·5.5·5.6): 글자 --t-*, 간격 --s-*, 모서리 --r-1~3, 링크 --link 만 쓴다.
+   알약(999px)·그라디언트·내용 그림자·12px 미만 글자 없음. 모양: 종이 바탕 위 왼쪽 정렬 머리 + 흰 읽는 면 한 장, 절은 제목 + 1px 선. */
+
+/* ── 틀 ── */
+.gls-page { --gls-w: 960px; max-width: var(--gls-w); margin: 0 auto; padding: var(--s-6) var(--s-6) var(--s-8); min-width: 0; }
+.gls-sheet { display: grid; align-content: start; min-width: 0; padding: var(--s-6); border: 1px solid var(--border); border-radius: var(--r-3); background: var(--bg-elevated); }
+.gls-sec { display: grid; gap: var(--s-4); align-content: start; min-width: 0; }
+.gls-sec + .gls-sec { margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--border); }
+.gls-h2 { margin: 0; font-family: var(--font-display); font-size: var(--t-xl); font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; color: var(--fg); }
+.gls-h2-meta { margin-left: var(--s-2); font-family: var(--font-body); font-size: var(--t-sm); font-weight: 500; letter-spacing: 0; color: var(--fg-muted); }
+.gls-h3 { margin: 0; font-size: var(--t-lg); font-weight: 600; line-height: 1.4; }
+.gls-note { margin: 0; font-size: var(--t-md); line-height: 1.55; color: var(--fg-muted); }
+.gls-notfound { margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-3); border-radius: var(--r-2); background: var(--warn-soft); color: var(--warn-ink); font-size: var(--t-sm); }
+.gls-foot { margin: var(--s-6) 0 0; padding-top: var(--s-4); border-top: 1px solid var(--border); font-size: var(--t-xs); line-height: 1.5; color: var(--fg-muted); }
+.gls-srcline { margin: 0; font-size: var(--t-xs); line-height: 1.5; color: var(--fg-muted); overflow-wrap: anywhere; }
+.gls-page a:focus-visible, .gls-page button:focus-visible, .gls-page summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── 머리(왼쪽 정렬, 찾기 칸 + 시험) ── */
+.gls-hero { display: grid; gap: var(--s-3); margin: 0 0 var(--s-5); min-width: 0; }
+.gls-title { margin: 0; font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.gls-sub { margin: 0; max-width: 68ch; font-size: var(--t-md); line-height: 1.55; color: var(--fg-muted); word-break: keep-all; }
+.gls-search { display: flex; flex-wrap: wrap; gap: var(--s-2); max-width: 720px; margin-top: var(--s-2); }
+.gls-box { flex: 1 1 320px; display: flex; align-items: center; gap: var(--s-2); min-width: 0; height: 44px; padding: 0 var(--s-3); border: 1px solid var(--border-strong); border-radius: var(--r-2); background: var(--bg-elevated); }
+.gls-box:focus-within { border-color: var(--accent); box-shadow: var(--focus-ring); }
+.gls-box-icon { flex: none; color: var(--fg-muted); }
+.gls-input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: var(--t-md); color: var(--fg); }
+.gls-exam { flex: 0 1 auto; min-width: 0; max-width: 100%; height: 44px; padding: 0 var(--s-3); border: 1px solid var(--border-strong); border-radius: var(--r-2); background: var(--bg-elevated); color: var(--fg); font-size: var(--t-sm); }
+
+/* ── 글자 링크 줄(자주 찾는 용어·분류 고르기·관련 용어, glossary_nav_link_row.jsx) — 고른 것은 밑줄 ── */
+.gls-linkrow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; row-gap: var(--s-2); font-size: var(--t-md); line-height: 1.5; }
+.gls-linkrow > li { display: inline-flex; align-items: baseline; min-width: 0; }
+.gls-linkrow > li + li::before { content: "\00B7"; margin: 0 var(--s-2); color: var(--fg-muted); }
+.gls-link { color: var(--link); text-decoration: none; overflow-wrap: anywhere; }
+.gls-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.gls-link.on { color: var(--fg); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.gls-link-n { margin-left: var(--s-1); font-size: var(--t-sm); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+
+/* ── 처음 화면: 분류 목록(이름 + 수, 2~3단) ── */
+.gls-catlist { list-style: none; margin: 0; padding: 0; columns: 3 220px; column-gap: var(--s-6); }
+.gls-catlist > li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--border); break-inside: avoid; font-size: var(--t-md); }
+
+/* ── 첫 글자 색인(글자 링크 줄, 처음 화면은 글자 옆에 수) ── */
+.gls-letters { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+.gls-letters.compact { gap: var(--s-1) var(--s-3); }
+.gls-letter { display: inline-flex; align-items: baseline; gap: var(--s-1); min-height: 32px; padding: var(--s-1) 0; color: var(--link); text-decoration: none; font-size: var(--t-md); line-height: 1.5; }
+.gls-letter-ch { font-weight: 600; }
+.gls-letter-n { font-size: var(--t-xs); font-weight: 400; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+a.gls-letter:hover .gls-letter-ch { text-decoration: underline; text-underline-offset: 2px; }
+.gls-letter.on { color: var(--fg); }
+.gls-letter.on .gls-letter-ch { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.gls-letter.off { color: var(--fg-subtle); }
+
+/* ── 목록 ── */
+.gls-list { display: grid; gap: var(--s-4); min-width: 0; }
+.gls-list-bar { display: grid; gap: var(--s-3); padding-bottom: var(--s-4); border-bottom: 1px solid var(--border-strong); }
+.gls-list-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-4); }
+.gls-list-count { font-size: var(--t-sm); font-weight: 600; color: var(--fg); }
+.gls-filter { font-size: var(--t-sm); color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.gls-reset { margin-left: auto; font-size: var(--t-sm); color: var(--link); }
+.gls-cats-row { font-size: var(--t-sm); }
+.gls-rows { list-style: none; margin: 0; padding: 0; }
+.gls-row-item + .gls-row-item { border-top: 1px solid var(--border); }
+.gls-row { display: grid; gap: var(--s-1); margin: 0 calc(var(--s-3) * -1); padding: var(--s-3); border-radius: var(--r-2); color: var(--fg); text-decoration: none; min-width: 0; }
+.gls-row:hover { background: var(--bg-sunken); }
+.gls-row:focus-visible { outline-offset: -2px; }
+.gls-row-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-2); min-width: 0; }
+.gls-row-term { font-size: var(--t-md); font-weight: 600; color: var(--link); overflow-wrap: anywhere; }
+.gls-row:hover .gls-row-term { text-decoration: underline; text-underline-offset: 2px; }
+.gls-row .gl-other { font-size: var(--t-sm); color: var(--fg-muted); overflow-wrap: anywhere; }
+.gls-row-cat { font-size: var(--t-xs); color: var(--fg-muted); }
+.gls-row-def { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: var(--t-sm); line-height: 1.6; color: var(--fg-muted); overflow-wrap: anywhere; word-break: keep-all; }
+.gls-more { justify-self: start; padding: var(--s-2) 0; border: 0; background: none; font: inherit; font-size: var(--t-md); color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* ── 자세한 화면 ── */
+.gls-detail { display: grid; gap: var(--s-4); min-width: 0; }
+.gls-back { justify-self: start; font-size: var(--t-sm); color: var(--link); text-decoration: none; }
+.gls-back:hover { text-decoration: underline; text-underline-offset: 2px; }
+.gls-head { display: grid; gap: var(--s-2); min-width: 0; }
+.gls-head + .gls-sec { margin-top: var(--s-4); }
+.gls-head-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-4); }
+.gls-crumb { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); min-width: 0; font-size: var(--t-sm); color: var(--fg-muted); }
+.gls-crumb-link { color: var(--fg-muted); text-decoration: none; }
+.gls-crumb-link:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
+.gls-textbtn { padding: 0; border: 0; background: none; font: inherit; font-size: var(--t-sm); color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.gls-term { margin: var(--s-2) 0 0; font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.gls-term:focus { outline: none; }
+.gls-head-other { margin: 0; font-size: var(--t-lg); line-height: 1.4; color: var(--fg-muted); overflow-wrap: anywhere; }
+.gls-def { margin: 0; max-width: 68ch; font-size: var(--t-lg); font-weight: 400; line-height: 1.6; overflow-wrap: anywhere; word-break: keep-all; }
+
+/* 요약 목록(glossary_detail_summary.jsx) — 왼쪽 이름, 오른쪽 값, 줄 사이 1px 선 */
+.gls-summary { margin: 0; border-top: 1px solid var(--border); }
+.gls-summary-row { display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: var(--s-4); padding: var(--s-2) 0; border-bottom: 1px solid var(--border); }
+.gls-summary dt { font-size: var(--t-sm); font-weight: 500; line-height: 1.7; color: var(--fg-muted); }
+.gls-summary dd { margin: 0; min-width: 0; font-size: var(--t-md); line-height: 1.55; overflow-wrap: anywhere; }
+.gls-summary dd > a, .gls-ext { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.gls-ext::after { content: " \2197"; }
+
+/* 계산식: 번호 붙은 식 블록(모노, 오목 면) + "계산기에서 열기 →" */
+.gls-calc { display: grid; gap: var(--s-3); min-width: 0; }
+.gls-calc + .gls-calc { margin-top: var(--s-4); }
+.gls-fx { display: grid; gap: var(--s-1); margin: 0; padding: var(--s-3) var(--s-3) var(--s-3) calc(var(--s-3) + 2em); border-radius: var(--r-2); background: var(--bg-sunken); font-family: var(--font-mono); font-size: var(--t-sm); line-height: 1.6; overflow-wrap: anywhere; }
+.gls-fx li::marker { color: var(--fg-muted); }
+.gls-go { justify-self: start; font-size: var(--t-sm); color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.gls-go::after { content: " \2192"; }
+
+/* 실무 활용·자주 묻는 질문 */
+.gls-use { display: grid; gap: var(--s-2); max-width: 68ch; margin: 0; padding-left: var(--s-5); font-size: var(--t-base); line-height: 1.6; overflow-wrap: anywhere; word-break: keep-all; }
+.gls-faq { border-top: 1px solid var(--border); }
+.gls-faq-item { border-bottom: 1px solid var(--border); }
+.gls-faq-q { display: flex; gap: var(--s-3); padding: var(--s-3) 0; font-size: var(--t-md); font-weight: 600; line-height: 1.5; cursor: pointer; list-style: none; overflow-wrap: anywhere; }
+.gls-faq-q::-webkit-details-marker { display: none; }
+.gls-faq-q::after { content: "+"; margin-left: auto; padding-left: var(--s-3); font-family: var(--font-mono); font-weight: 400; color: var(--fg-muted); }
+.gls-faq-item[open] > .gls-faq-q::after { content: "\2212"; }
+.gls-faq-q:hover { color: var(--link); }
+.gls-faq-n { flex: none; min-width: 2.5em; font-family: var(--font-mono); font-weight: 500; color: var(--fg-muted); }
+.gls-faq-a { max-width: 68ch; margin: 0; padding: 0 0 var(--s-4) calc(2.5em + var(--s-3)); font-size: var(--t-base); line-height: 1.6; overflow-wrap: anywhere; word-break: keep-all; }
+
+/* ── 좁은 화면(휴대폰 390px: 좌우 16px, 가로 넘침 없음, 누르는 곳 44px) ── */
+@media (max-width: 720px) {
+  .gls-page { padding: var(--s-5) var(--s-4) var(--s-7); }
+  .gls-sheet { padding: var(--s-5) var(--s-4); }
+  .gls-title, .gls-term { font-size: var(--t-xl); }
+  .gls-exam { flex: 1 1 100%; }
+  .gls-summary-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .gls-letter { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
+  .gls-faq-a { padding-left: 0; }
+}

@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "nedrug.mfds.go.kr" },
     ],
   },
+  // /api 되넘김(rewrites) 대기 시간. 기본 30 s 면 질문하기(/api/assistant/ask, 백엔드 최대 약 75 s)가 중간에 끊긴다.
+  // 백엔드(assistant_policy.py) < 85 s < Worker ASSISTANT.ORIGIN_TIMEOUT_MS 90 s < Cloudflare 100 s.
+  experimental: { proxyTimeout: 85000 },
   // 고정 사본(vendor)과 화면 묶음(dist/app.js?v=해시)은 브라우저·Cloudflare 가 오래 들고 있게 한다.
   // 묶음은 내용이 바뀌면 ?v= 가 바뀌므로 오래 둬도 옛 화면이 남지 않는다.
   // 예전 Next 화면들(/home, /chemical …)은 지금 화면(/)과 내용이 겹친다. 그대로 열리되 검색엔진 색인에서는 뺀다.

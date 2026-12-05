@@ -22,6 +22,7 @@ This Worker serves the dynamic `/api/*` endpoints that have to keep working whil
 | `src/routes/feedback.js` | `/api/feedback` (meta, list, detail, create, admin list/PATCH/DELETE) |
 | `src/routes/usage.js` | `/api/usage/summary` (same as backend), plus the Worker-only `POST /api/usage/hit` |
 | `src/routes/ai.js` | `/api/ai/analyze`, `/api/ai/summarize`, `/api/ai/llm-status` |
+| `src/routes/assistant.js` · `src/assistant/limits.js` | `POST /api/assistant/ask` (질문하기, Q&A over the Chem_Eng RAG answered on the PC: `backend/api/routes/assistant.py`): body ≤ `ASSISTANT.MAX_BODY_BYTES` (else 413) → per-client limits in D1 `rate_events` (10 per hour, 30 per day per anonymous client, 400 per day in total; 429 `{error:"rate_limited", retry_after}`; fail-open on a D1 error) → proxy to ORIGIN with `ASSISTANT.ORIGIN_TIMEOUT_MS` (90 s; answers take 10–60 s). `GET /api/assistant/status` is a plain proxy. The PC sees every Worker request as one client (no client IP is forwarded), so per-client limits live here. Tests: `node scripts/assistant_check.mjs` |
 | `src/routes/drugs.js` | `/api/drugs/{search,approval,easy,openfda,pubmed,unified}` |
 | `src/routes/trade.js` | `/api/trade/{news,naver-news,import-regulations,overseas-market-news,national-info,enterprise-success,strategy,prices,fraud}` |
 | `src/routes/regulations_kotra.js` | `/api/regulations/kotra/reach` |
@@ -31,7 +32,7 @@ This Worker serves the dynamic `/api/*` endpoints that have to keep working whil
 | `src/upstreams/echa.js` · `src/lib/cas.js` | ECHA CHEM client (user agent names ChemIP, 12 s timeout) / CAS check digit |
 | `src/routes/static_data.js` | `GET`/`HEAD /data/<v>/{p,g}/<file>.json` from R2 binding `STATIC_DATA` (bucket `chemip-data`, key `<v>/<area>/<decoded file>`), and `GET`/`HEAD /data/<v>/pat/<CAS>/{index,<JUR>}.json` (key `<v>/pat/<CAS>/<file>`; CAS and file name are validated, anything else → 404; format `scripts/patent_export/README.md`; `index.json` is plain JSON, `<JUR>.json` gzip). Stored gzip bytes pass through with `Content-Encoding: gzip` (`encodeBody: "manual"`), ETag + `If-None-Match` → 304, miss → 404 JSON. Settings: `STATIC_DATA` in `src/config.js`. Used by the Pages site (`deploy/cloudflare/README.md`) |
 | `src/routes/diag.js` | `GET /diag`: upstream reachability check. Answers only when `DIAG_ENABLED="true"` |
-| `src/routes/proxy.js` | Fallback proxy to ORIGIN, the offline 503, and usage counting for proxied 200 responses |
+| `src/routes/proxy.js` | Fallback proxy to ORIGIN, the offline 503, and usage counting for proxied 200 responses. Optional per-route timeout (`opts.timeoutMs`, used by `assistant.js`) |
 | `src/feedback/schema.js` | Board values, limits and validation (port of `backend/feedback/schema.py`) |
 | `src/feedback/store.js` | Board D1 queries. The public view leaves out `contact` |
 | `src/feedback/guard.js` | Post rate limit (5 posts per 10 min per salted client hash) and the admin token check |

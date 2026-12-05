@@ -61,6 +61,7 @@ const TRADE_LABELS_KO = {
       label: { import: "수입 시 의무", export: "수출 시 의무" },
       value: n => `${n}건`,
       customs: n => `세관장확인 ${n}건`,
+      common: n => `모든 화학물질 공통 ${n}건 포함`,
       none: "해당 의무 없음",
     },
     controls: {

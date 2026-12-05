@@ -88,11 +88,27 @@ const PRODUCT_LABELS_KO = {
       structureSrc: "구조식: PubChem",
       kosha: "KOSHA MSDS 원문",
       newWin: "새 창",
-      msds: (n) => `MSDS ${n}개 항목 보기·내려받기`,
+      msds: (n) => `MSDS ${n}항목 보기`,
       source: (s) => `자료원: ${s}`,
       regs: "해당 규제",
       regsNote: "MSDS 15항(법적 규제 현황)과 2항에서 찾은 표시입니다.",
       regsAll: "규제 전체 보기",
+      // 2026-12-06 디자인 표준(design/CHEMIP_DESIGN_BENCHMARK_v1.md 4.7): 머리 → 출처 줄 → 집계 줄 → 단추 → 유해성 절
+      koshaOpen: "KOSHA 원문 열기",
+      onPage: "이 페이지",
+      hazardTitle: "유해성",
+      hazardSource: "출처: 안전보건공단 MSDS 2항(유해성·위험성)",
+      structTitle: "구조·식별자",
+      tally: {
+        aria: "규제 요약 — 누르면 해당 절로 갑니다",
+        laws: "국내 법령", lists: "목록", permits: "인허가·신고", oblig: "수입·수출 의무",
+        foreign: (j) => `해외 ${j}개국 목록`, hs: "HS",
+        // 숫자 정의(reg_counts.jsx, 정적 물질 페이지와 같다) — 항목 위에 올리면 보이는 도움말
+        notes: {
+          oblig: "이 물질에 해당하는 수입·수출 의무(두 방향 합). 모든 화학물질·모든 기존화학물질 공통 의무는 세지 않습니다.",
+          foreign: "상대국 법령 목록(수출입 통제 자료) 중 등재된 목록 수(수입·수출 합). 재고 목록(TSCA·DSL·AIIC)과 국가별 규제 DB는 세지 않습니다.",
+        },
+      },
     },
   },
   tabs: {

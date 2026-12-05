@@ -61,6 +61,7 @@ const TRADE_LABELS_EN = {
       label: { import: "Obligations on import", export: "Obligations on export" },
       value: n => tcEnCount(n, "item"),
       customs: n => `${n} subject to customs confirmation`,
+      common: n => `incl. ${n} common to all chemicals`,
       none: "No obligations",
     },
     controls: {

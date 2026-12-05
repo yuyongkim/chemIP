@@ -1,36 +1,27 @@
-// 물질 머리 오른쪽 — 구조식(ChemStructure), 큰 단추 셋(KOSHA MSDS 원문 새 창 · MSDS 16항목 탭 · 경고표지 만들기), 자료원 한 줄.
-// KOSHA 원문은 MSDS 탭 머리 단추(msds_kosha_link.jsx)와 같은 POST 양식(msdsKoshaOriginal). KOSHA 물질이 아니면 그 단추는 없다.
-// 문구: PRODUCT_LABELS.chem.hdr · PRODUCT_LABELS.msds.kosha. 스타일: product_detail.css .pd-side*
+// 물질 머리 오른쪽(2026-12-06 디자인 표준 4.7 #0) — 신호어 상태 배지 + GHS 그림문자(작게, 이름은 alt·title) + 구조식 작은 그림(120px).
+// 물질을 알아보게만 한다. 자세한 유해성은 아래 유해성 절(chem_header_hazard.jsx), 큰 구조식은 MSDS 탭의 구조·식별자 절(product_structure.jsx).
+// 예전 큰 단추(KOSHA 원문·MSDS·경고표지·질문)는 동작 줄(chem_header_actions.jsx)로, 자료원 글은 출처 줄(chem_header_source.jsx)로 옮겼다.
+// 자료: MSDS 2항(ghsSection2). 문구: GHS_LABELS. 스타일: product_sheet.css .pd-side*
 
-function ChemHeaderSide({ selected, sections, struct, name, goTab }) {
-  const H = PRODUCT_LABELS.chem.hdr;
-  const K = PRODUCT_LABELS.msds.kosha;
-  const kosha = msdsKoshaOriginal(selected, sections);
+function ChemHeaderSide({ sections, struct, name }) {
+  const G = GHS_LABELS;
+  const g = React.useMemo(() => ghsSection2(sections || []), [sections]);
+  const hasHz = g.has && (g.signal || g.pictograms.length > 0);
   return (
     <aside className="pd-side">
-      <ChemStructure struct={struct} name={name} />
-      <div className="pd-side-actions">
-        {kosha && (
-          <form method="post" action={kosha.action} target="_blank" rel="noopener noreferrer">
-            {Object.entries(kosha.fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-            <button type="submit" className="btn primary pd-side-btn pd-side-kosha" title={K.hint}>
-              <span>{H.kosha}</span><span className="pd-side-sub">{H.newWin} <Icon name="ext" size={12} /></span>
-            </button>
-          </form>
-        )}
-        {sections?.length > 0 && (
-          <button type="button" className="btn pd-side-btn" onClick={() => goTab("msds")}>
-            <Icon name="doc" size={15} /> {H.msds(sections.length)}
-          </button>
-        )}
-        {selected?.chem_id && (
-          <a className="btn pd-side-btn" href={ghsLabelHref({ chem: selected.chem_id })} title={GHS_LABELS.link.hint}>
-            <Icon name="shield" size={15} /> {GHS_LABELS.link.make}
-          </a>
-        )}
-      </div>
-      {kosha?.revised && <p className="pd-side-note">{K.revised(kosha.revised)}</p>}
-      {selected?.source && <p className="pd-side-note">{H.source(selected.source)}</p>}
+      {hasHz && (
+        <div className="pd-side-hz">
+          {g.signal && <span className={`pd-badge is-${g.signal}`}>{G.signal[g.signal]}</span>}
+          {g.pictograms.length > 0 && (
+            <ul className="pd-side-picts">
+              {g.pictograms.map(code => (
+                <li key={code}><img src={chemipAsset(ghsPictogramSrc(code))} alt={G.pictograms[code] || code} title={G.pictograms[code] || code} /></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      <ChemStructure struct={struct} name={name} small />
     </aside>
   );
 }

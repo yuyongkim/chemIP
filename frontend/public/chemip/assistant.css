@@ -1,0 +1,37 @@
+/* 질문하기(?view=assistant, assistant_*.jsx, .assistant-*) — 2026-12-06. 색·간격은 tokens.css 변수, 글자 크기는 calc(Npx * var(--fs)). */
+.assistant-page { max-width: calc(var(--unit) * 200); margin: 0 auto; padding: calc(var(--unit) * 6) calc(var(--unit) * 4) calc(var(--unit) * 16); }
+.assistant-intro { font-size: calc(13px * var(--fs)); line-height: var(--lh-body); margin: 0 0 calc(var(--unit) * 4); }
+.assistant-mini { font-size: calc(12px * var(--fs)); }
+.assistant-form { display: grid; gap: calc(var(--unit) * 2); margin-bottom: calc(var(--unit) * 4); }
+.assistant-label { font-size: calc(12px * var(--fs)); color: var(--fg-muted); }
+.assistant-subject { display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 2); align-items: center; }
+.assistant-input { width: 100%; min-width: 0; box-sizing: border-box; padding: calc(var(--unit) * 2.5); border: 1px solid var(--border-strong); border-radius: var(--r-2); background: var(--bg-elevated); color: var(--fg); font: inherit; font-size: calc(15px * var(--fs)); line-height: var(--lh-body); resize: vertical; }
+.assistant-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.assistant-form-row { display: flex; justify-content: space-between; align-items: center; gap: calc(var(--unit) * 3); }
+.assistant-examples { display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 2); align-items: center; }
+.assistant-example { white-space: normal; text-align: left; }
+.assistant-notice { display: flex; gap: calc(var(--unit) * 2); align-items: center; padding: calc(var(--unit) * 3); margin-bottom: calc(var(--unit) * 4); border-radius: var(--r-3); border: 1px solid var(--border); background: var(--bg-sunken); color: var(--fg); font-size: calc(13px * var(--fs)); line-height: var(--lh-body); }
+.assistant-notice.loading { background: var(--info-soft); color: var(--info-ink); border-color: transparent; }
+.assistant-notice.warn { background: var(--warn-soft); color: var(--warn-ink); border-color: transparent; }
+.assistant-spinner { flex: none; width: calc(var(--unit) * 3.5); height: calc(var(--unit) * 3.5); border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: assistant-spin 0.9s linear infinite; }
+@keyframes assistant-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .assistant-spinner { animation: none; } }
+.assistant-answer { padding: calc(var(--unit) * 4); margin-bottom: calc(var(--unit) * 4); }
+.assistant-answer-head { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--unit) * 3); }
+.assistant-subtitle { margin: 0 0 calc(var(--unit) * 2); font-size: calc(14px * var(--fs)); }
+.assistant-answer-text { margin: 0 0 calc(var(--unit) * 3); font-size: calc(15px * var(--fs)); line-height: var(--lh-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-cite-ref { font-size: calc(11px * var(--fs)); vertical-align: super; margin: 0 1px; color: var(--accent-ink); text-decoration: none; }
+.assistant-cite-ref:hover { text-decoration: underline; }
+.assistant-disclaimer { margin: 0 0 calc(var(--unit) * 4); padding: calc(var(--unit) * 2.5) calc(var(--unit) * 3); border-left: 3px solid var(--warn); background: var(--warn-soft); color: var(--warn-ink); font-size: calc(12px * var(--fs)); line-height: var(--lh-body); }
+.assistant-citations { border-top: 1px solid var(--border); padding-top: calc(var(--unit) * 3); }
+.assistant-cite-list { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--unit) * 3); }
+.assistant-cite { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--unit) * 2); scroll-margin-top: calc(var(--unit) * 20); }
+.assistant-cite-n { font-family: var(--font-mono); font-size: calc(12px * var(--fs)); color: var(--fg-muted); }
+.assistant-cite.cited .assistant-cite-n { color: var(--accent-ink); font-weight: 600; }
+.assistant-cite-head { display: flex; flex-wrap: wrap; gap: var(--unit); margin-bottom: var(--unit); }
+.assistant-cite-title { font-size: calc(13px * var(--fs)); overflow-wrap: anywhere; }
+.assistant-limits { margin-top: calc(var(--unit) * 6); }
+@media (max-width: 640px) {
+  .assistant-page { padding: calc(var(--unit) * 4) calc(var(--unit) * 4) calc(var(--unit) * 12); }
+  .assistant-answer { padding: calc(var(--unit) * 3); }
+}

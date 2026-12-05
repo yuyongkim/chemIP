@@ -12,7 +12,7 @@ const GLOSSARY_LABELS_KO = {
   indexAll: "전체",
   count: (n, all) => (n === all ? `${n.toLocaleString("ko-KR")}개 용어` : `${n.toLocaleString("ko-KR")}개 / 전체 ${all.toLocaleString("ko-KR")}개`),
   empty: "조건에 맞는 용어가 없습니다. 분류·첫 글자를 '전체'로 바꾸거나 다른 말로 찾아 보세요.",
-  notFound: (key) => `'${key}' 용어를 찾지 못했습니다. 아래 목록에서 찾아 보세요.`,
+  notFound: (key) => `'${key}' 용어를 찾지 못했습니다. 찾기 칸이나 아래 분류에서 찾아 보세요.`,
   cats: {
     psm: "공정안전",
     fire: "화재·폭발",
@@ -53,8 +53,26 @@ const GLOSSARY_LABELS_KO = {
   lawOpen: "국가법령정보센터에서 보기",
   copyLink: "주소 복사",
   copied: "복사했습니다",
-  close: "닫기",
-  showDetail: (term) => `${term} 자세히 보기`,
+  // 처음 화면(glossary_home.jsx)
+  home: { popular: "자주 찾는 용어", cats: "분류별로 보기", index: "첫 글자로 찾기 (가나다·ABC)" },
+  homeTotal: (n) => `전체 용어 ${n.toLocaleString("ko-KR")}개`,
+  catOpen: (name, n) => `${name} 용어 ${n.toLocaleString("ko-KR")}개 보기`,
+  letterAria: (ch, n) => (n ? `${ch}(으)로 시작하는 용어 ${n}개` : `${ch}(으)로 시작하는 용어 없음`),
+  // 목록(glossary_list.jsx)
+  listAria: "용어 목록",
+  more: (n) => `더 보기 (남은 ${n.toLocaleString("ko-KR")}개)`,
+  reset: "전체 용어사전으로",
+  catSelect: "분류로 거르기",
+  filterLetter: (ch) => `첫 글자 ${ch}`,
+  filterRemove: (name) => `${name} 거르기 풀기`,
+  // 자세한 화면(glossary_detail*.jsx)
+  back: { list: "목록으로", home: "용어사전 처음으로" },
+  sec: { def: "정의", formula: "계산식", use: "실무 활용", faq: "자주 묻는 질문 (FAQ)", related: "관련 항목", sameCat: (cat) => `같은 분류의 다른 용어 · ${cat}` },
+  crumbAria: "경로",
+  faqNo: (n) => `Q${n}`,
+  guideSrc: "근거",
+  openCalc: "계산기에서 열기",
+  formulaMore: "계산기에서 전체 식 보기",
   screens: { sources: "자료 출처", product: "물질 검색", calc: "공학 계산기", search: "통합 검색", applicability: "적용 법규 판정기" },
   note: "정의는 학습·실무 참고용입니다. 법적 판단은 국가법령정보센터의 현행 법령 원문으로 확인하세요.",
 };

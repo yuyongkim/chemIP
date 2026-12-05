@@ -17,21 +17,25 @@ const LANDING_TODAY_CAS = [
   "56-23-5", "127-18-4", "75-15-0", "106-99-0", "91-20-3", "68-12-2", "75-07-0",
 ];
 
-// 바로 가기 칸(시안 04) — 화면이 등록돼 있을 때만 보인다(views 중 APP_SCREENS 에 있는 첫 key 로 연다). 이름·설명은 LANDING_DISCOVER.tools.items[k].
-// count: 개수를 셀 등록 목록 이름(전역). 없으면 개수 없이. big: 큰 칸(두 줄 높이, 용어 단추 LANDING_GLOSSARY_PICKS 를 붙인다).
-// 2026-12-05: 용어사전을 큰 칸으로 맨 앞에, 규제 목록·법령 보기·적용 법규 판정기를 더했다.
+// 바로 가기 카드 — 화면이 등록돼 있을 때만 보인다(views 중 APP_SCREENS 에 있는 첫 key 로 연다). 이름·설명은 LANDING_DISCOVER.tools.items[k].
+// count: 개수를 셀 등록 목록 이름(전역). 없으면 개수 없이. group: 묶음(LANDING_TOOL_GROUPS, 메뉴 4묶음 순서) — 목록도 묶음 순서로 둔다.
+// 2026-12-06 디자인 표준 5.3: 아이콘·큰 칸 없이 4묶음(물질/규제/지식/도구·질문) 순서의 카드. 화학사고 소식·HAZOP·질문하기를 더했다.
+const LANDING_TOOL_GROUPS = ["substance", "reg", "knowledge", "tools"];
 const LANDING_TOOLS = [
-  { k: "glossary", icon: "book", views: ["glossary"], count: "GLOSSARY_ENTRIES", big: true },
-  { k: "reg", icon: "layers", views: ["reg"] },
-  { k: "law", icon: "doc", views: ["law"] },
-  { k: "calc", icon: "flask", views: ["calc"], count: "CALC_REGISTRY" },
-  { k: "struct", icon: "hexagon", views: ["struct"] }, // 2026-12-05 구조식 검색
-  { k: "applicability", icon: "check", views: ["applicability"] },
-  { k: "label", icon: "shield", views: ["ghslabel"] },
-  { k: "compat", icon: "bolt", views: ["compat"] },
-  { k: "mixghs", icon: "atom", views: ["mixghs"] },
+  { k: "struct", views: ["struct"], group: "substance" }, // 2026-12-05 구조식 검색
+  { k: "reg", views: ["reg"], group: "reg" },
+  { k: "law", views: ["law"], group: "reg" },
+  { k: "glossary", views: ["glossary"], count: "GLOSSARY_ENTRIES", group: "knowledge" },
+  { k: "feed", views: ["feed"], group: "knowledge" },
+  { k: "calc", views: ["calc"], count: "CALC_REGISTRY", group: "tools" },
+  { k: "applicability", views: ["applicability"], group: "tools" },
+  { k: "label", views: ["ghslabel"], group: "tools" },
+  { k: "compat", views: ["compat"], group: "tools" },
+  { k: "mixghs", views: ["mixghs"], group: "tools" },
+  { k: "hazop", views: ["hazop"], group: "tools" },
+  { k: "assistant", views: ["assistant"], group: "tools" },
 ];
 
 const LANDING_POPULAR_LIMIT = 12;
 
-Object.assign(window, { LANDING_POPULAR_CAS, LANDING_TODAY_CAS, LANDING_TOOLS, LANDING_POPULAR_LIMIT });
+Object.assign(window, { LANDING_POPULAR_CAS, LANDING_TODAY_CAS, LANDING_TOOL_GROUPS, LANDING_TOOLS, LANDING_POPULAR_LIMIT });

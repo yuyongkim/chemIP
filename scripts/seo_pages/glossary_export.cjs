@@ -1,6 +1,8 @@
 // Glossary data export for the static glossary pages (glossary_pages.py). Read-only on the SPA files.
 // Loads the same pure glossary modules the SPA loads (index.html order, the filter of frontend/scripts/tests/test_glossary.cjs),
 // runs them in a vm sandbox once per language and writes the built entries + labels as JSON. No term is copied here.
+// The practice notes (glossary_guide_*.jsx, registry glossary_guide_registry.jsx) pass the same file filter; each entry gets
+// guide: { ko: {use, faq: [{q, a}], src} | null, en: … | null } (glossaryGuide(key, lang), both languages read from one run).
 //
 //   node scripts/seo_pages/glossary_export.cjs <out.json>
 "use strict";
@@ -36,10 +38,26 @@ function load(babel, lang) {
   return sandbox;
 }
 
-function entry(e) {
+// "실무 활용 / FAQ" notes (glossary_guide_<cat>.jsx + _en.jsx, glossaryGuide() of glossary_guide_registry.jsx).
+// Normalised: trimmed non-empty strings only, FAQ items need both q and a; nothing usable -> null.
+function text(v) {
+  return typeof v === "string" ? v.trim() : "";
+}
+
+function guide(W, key, lang) {
+  const g = typeof W.glossaryGuide === "function" ? W.glossaryGuide(key, lang) : null;
+  if (!g) return null;
+  const use = (Array.isArray(g.use) ? g.use : []).map(text).filter(Boolean);
+  const faq = (Array.isArray(g.faq) ? g.faq : []).map(x => ({ q: text(x && x.q), a: text(x && x.a) })).filter(x => x.q && x.a);
+  const src = (Array.isArray(g.src) ? g.src : []).map(text).filter(Boolean);
+  return use.length || faq.length ? { use, faq, src } : null;
+}
+
+function entry(W, e) {
   return {
     key: e.key, cat: e.cat, src: e.src, abbr: e.abbr || "", ko: e.ko, en: e.en,
     exams: e.exams || [], calc: e.calc || "", view: e.view || "", see: e.see || [], lawUrl: e.lawUrl || "",
+    guide: { ko: guide(W, e.key, "ko"), en: guide(W, e.key, "en") },
   };
 }
 
@@ -55,14 +73,16 @@ function main() {
   const ko = load(babel, "ko");
   const en = load(babel, "en");
   const data = {
-    entries: ko.GLOSSARY_ENTRIES.map(entry),
+    entries: ko.GLOSSARY_ENTRIES.map(e => entry(ko, e)),
     cat_order: ko.GLOSSARY_CAT_ORDER,
     labels: { ko: labels(ko.GLOSSARY_LABELS), en: labels(en.GLOSSARY_LABELS) },
     calc_names: Object.fromEntries((ko.CALC_REGISTRY || []).map(d => [d.key, { ko: d.title || d.name || d.key, en: ((en.CALC_REGISTRY || []).find(x => x.key === d.key) || {}).title || "" }])),
   };
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(data), "utf8");
-  console.log(`glossary export: ${data.entries.length} entries, ${data.cat_order.length} categories -> ${out}`);
+  const guides = lang => data.entries.filter(e => e.guide[lang]).length;
+  console.log(`glossary export: ${data.entries.length} entries, ${data.cat_order.length} categories, `
+    + `guides ko ${guides("ko")} / en ${guides("en")}${typeof ko.glossaryGuide === "function" ? "" : " (registry not loaded)"} -> ${out}`);
 }
 
 main();

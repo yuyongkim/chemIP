@@ -18,6 +18,7 @@ import styles
 import layout
 import localize
 import names
+import nav_data
 import related
 import render
 import seeds
@@ -103,6 +104,7 @@ def _clean_output() -> None:
 
 
 def generate(sel: dict, src: dict, log) -> dict:
+    nav_data.nav_check()  # header/footer menu (app nav_data.jsx): every view an app screen, every static path a built hub
     tiers = sel["tiers"]
     gen = sorted(c for c, t in tiers.items() if t in config.GENERATE_TIERS)
     indexable = {c for c in gen if tiers[c] in config.INDEX_TIERS}

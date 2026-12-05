@@ -10,6 +10,7 @@ const APP_MENU = [
   { k: "tools", icon: "flask", items: ["calc", "struct", "ghslabel", "compat", "mixghs", "hazop"] },
   { k: "glossary", icon: "book" },
   { k: "feed", icon: "bolt" },
+  { k: "assistant", icon: "spark" },
 ];
 
 const APP_UTIL_MENU = [{ k: "board" }, { k: "sources" }, { k: "dev" }];

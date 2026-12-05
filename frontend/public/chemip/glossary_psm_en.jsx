@@ -96,8 +96,8 @@ const GLOSSARY_PSM_EN = {
   },
   fmea: {
     term: "Failure modes and effects analysis (FMEA)",
-    alias: ["FMEA", "failure modes and effects analysis", "FMECA", "failure mode effects analysis"],
-    def: "An inductive technique that lists the failure modes of each item of equipment or component (fails open, leaks, ruptures, etc.) and tabulates the effect of each on the system and how it is detected. Ranking by criticality makes it an FMECA. It handles human error and combined failures poorly.",
+    alias: ["FMEA", "failure modes and effects analysis", "FMECA", "failure mode effects analysis", "abnormality risk analysis"],
+    def: "An inductive technique that lists the failure modes of each item of equipment or component (fails open, leaks, ruptures, etc.) and tabulates the effect of each on the system and how it is detected. Ranking by criticality makes it an FMECA; the list of process risk assessment techniques in Article 50 of the Enforcement Rule of the Occupational Safety and Health Act names this FMECA ‘abnormality risk analysis’. It handles human error and combined failures poorly.",
   },
   fta: {
     term: "Fault tree analysis (FTA)",
@@ -258,7 +258,7 @@ const GLOSSARY_PSM_EN = {
     term: "Safety valve vs relief valve",
     alias: ["safety valve", "relief valve", "safety relief valve", "PSV", "PRV"],
     def: "Spring-loaded pressure relief valves are classed by service. A safety valve is for gas or vapor and opens fully at once (pops) at set pressure; a relief valve is for liquid and opens gradually in proportion to the overpressure; a safety relief valve can be used for either.",
-    law: "Occupational Safety and Health Standards Rules",
+    law: "Occupational Safety and Health Standards Rules, Articles 261 and 264",
   },
   prv_conventional: {
     term: "Conventional pressure relief valve",

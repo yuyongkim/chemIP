@@ -25,7 +25,12 @@ const LANDING_DISCOVER_KO = {
     open: "열기",
     // 용어사전 칸 용어 단추 글(key = LANDING_GLOSSARY_PICKS)
     terms: { flash_point: "인화점", lfl: "폭발 하한", designated_quantity: "지정수량", hazop: "HAZOP", psm: "PSM", twa: "TWA", msds: "MSDS", ghs: "GHS" },
+    // 묶음 이름(메뉴 4묶음, 디자인 표준 4.8)
+    groups: { substance: "물질", reg: "규제", knowledge: "지식", tools: "도구·질문" },
     items: {
+      feed: { title: "화학사고 소식", desc: "국내외 화학사고 소식을 날짜순으로 모아 봅니다." },
+      hazop: { title: "HAZOP 워크시트", desc: "노드·가이드워드별 위험성 검토표를 작성하고 내려받습니다." },
+      assistant: { title: "질문하기", desc: "ChemIP에 모은 공공 자료 안에서 근거와 함께 답합니다." },
       reg: { title: "규제 목록", desc: "유독물질·관리대상 유해물질·REACH SVHC 처럼 목록별로 등재 물질을 봅니다." },
       law: { title: "국내 법령 보기", desc: "화학물질관리법·산업안전보건법 등 조문과 별표를 물질과 엮어 읽습니다." },
       applicability: { title: "적용 법규 판정기", desc: "CAS 번호와 취급량을 넣으면 해당 법과 의무를 판정합니다." },

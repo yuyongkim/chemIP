@@ -3,7 +3,6 @@
 // the Korean SEO default).
 
 const APP_LABELS_EN = {
-  brandSub: "Free · Open source",
   brandAria: "Go to the ChemIP home screen",
   screens: {
     landing: "Home",
@@ -27,22 +26,7 @@ const APP_LABELS_EN = {
     hazop: "HAZOP worksheet",
     applicability: "Regulatory applicability checker",
     law: "Korean law texts",
-  },
-  menu: {
-    mainAria: "Main menu",
-    utilAria: "Secondary menu",
-    groups: { regs: "Regulations", tools: "Tools" },
-    desc: {
-      reg: "Korean and foreign regulatory lists, recent changes",
-      law: "Find and read Korean law articles",
-      applicability: "Which laws apply, by substance and quantity",
-      calc: "Unit conversion, properties, process calculations",
-      struct: "Draw a structure to find the same or similar substances",
-      ghslabel: "Print a GHS label from MSDS section 2",
-      compat: "Check dangerous storage combinations",
-      mixghs: "GHS classification of a mixture by composition",
-      hazop: "Write and download a HAZOP worksheet",
-    },
+    assistant: "Ask",
   },
   langAria: "Display language",
   sourceCode: "Source code",
@@ -64,8 +48,8 @@ const APP_LABELS_EN = {
     },
     options: {
       light: "Light", dark: "Dark",
-      blue: "Blue", indigo: "Indigo", teal: "Teal", copper: "Copper", mono: "Mono",
-      default: "Default", serif: "Serif", monoType: "Monospace", korean: "Pretendard",
+      blue: "Blue", teal: "Teal", copper: "Copper", mono: "Mono",
+      default: "Default", korean: "Pretendard",
       compact: "Compact", comfy: "Comfortable", sm: "Small", lg: "Large",
       "2col": "2 columns", "3col": "3 columns", wide: "Wide",
       spark: "Line", heat: "Heatmap", bar: "Bar",

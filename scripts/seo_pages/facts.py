@@ -3,6 +3,8 @@
 The page shows exactly what GET /api/regulations/trade-controls/{cas} returns, reshaped for HTML. No HTML here.
 Foreign-jurisdiction counts come ONLY from the trade-controls intl_lists collection (51 lists, union of both
 directions), not from /api/regulations/international (intl_regulatory codes), which uses a different list set.
+The app's substance-header tally counts the same way (frontend/public/chemip/reg_counts.jsx regCounts; shared rules in
+config.REG_COUNT_RULES) — change both together.
 """
 from __future__ import annotations
 

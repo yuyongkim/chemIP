@@ -155,6 +155,17 @@ export const FEED = {
 // KOTRA answer cache key base (Cache API key, never fetched; on the zone the Worker serves). Lifetime: DEFAULTS.KOTRA_CACHE_SEC.
 export const KOTRA_CACHE_KEY_BASE = `https://${PUBLIC_HOST}/__cache/kotra/v1?`;
 
+// Q&A assistant (routes/assistant.js): POST /api/assistant/ask is proxied to the PC (Chem_Eng RAG + local LLM, 10–60 s) with a
+// long timeout, after per-client limits here — the PC sees every Worker request as one client (backend twin and its own
+// limits: backend/integrations/assistant_policy.py). Timeout chain: backend ≤ 75 s < Next proxyTimeout 85 s
+// (frontend/next.config.ts) < ORIGIN_TIMEOUT_MS < Cloudflare's 100 s origin limit.
+export const ASSISTANT = {
+  ORIGIN_TIMEOUT_MS: 90000,
+  MAX_BODY_BYTES: 4096,
+  CLIENT_HOUR_MAX: 10, CLIENT_DAY_MAX: 30, GLOBAL_DAY_MAX: 400,
+  RETRY_HOUR_S: 600, RETRY_DAY_S: 3600,
+};
+
 export const REACH = {
   LIST_ID: "EU_REACH_REGISTERED",
   BASE: "https://chem.echa.europa.eu",
@@ -212,3 +223,7 @@ export const NAVER = {
   PROVIDER_URL: "https://developers.naver.com/products/service-api/search/search.md",
   PASS_THROUGH_FIELDS: ["title", "originallink", "link", "description", "pubDate"],
 };
+
+// Slow PC answers proxied by the generic /api fallback (index.js): path prefix → timeout. Live provisions search (EPC
+// query service, several indexes) waits up to 40 s in the backend and 45 s in the UI (2026-12-06; was cut at 8 s).
+export const SLOW_ORIGIN_PATHS = [["/api/integrations/provisions/", 44000]];

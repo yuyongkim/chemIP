@@ -26,6 +26,8 @@ const CALC_LABELS_EN = {
   },
   sections: { inputs: "Inputs", results: "Results", formula: "Formula", notes: "Notes", refs: "References" },
   waiting: "Results appear once the inputs are valid.",
+  help: { more: "Term definition" },
+  sourceLine: (n) => (n ? `Source: written by ChemIP from the ${n} references above · computed in this browser only` : "Source: written by ChemIP · computed in this browser only"),
   prefill: (from) => (from ? `Values from the link — ${from}` : "Values from the link"),
   unitAria: (label) => `${label} unit`,
   errors: {

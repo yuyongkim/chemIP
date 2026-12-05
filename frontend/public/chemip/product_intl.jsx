@@ -51,13 +51,11 @@ function IntlRegulationPanel({ selected }) {
   const [active, setActive] = useState(null);
 
   const jurisdictions = data?.jurisdictions || {};
-  const counts = Object.fromEntries(Object.keys(jurisdictions).map(c => [c, intlListingCount(jurisdictions[c])]));
-  const codes = Object.keys(jurisdictions).sort((a, b) => counts[b] - counts[a]);
-  const listedCodes = codes.filter(c => counts[c] > 0); // a jurisdiction with only a status line (REACH checking / none) is not "listed"
+  // a jurisdiction with only a status line (REACH checking / none) is not "listed" — intlTally (product_intl_helpers.jsx)
+  const { counts, codes, listed: listedCodes, lists: listCount, listings: listingCount } = intlTally(data);
   const byIso = React.useMemo(() => isoIndex(listedCodes), [listedCodes.join(",")]);
   const current = active && jurisdictions[active] ? active : codes[0];
   const groups = groupByRegulation(jurisdictions[current] || []);
-  const listCount = new Set(codes.flatMap(c => jurisdictions[c].filter(x => !x.status_only).map(x => x.regulation))).size;
 
   React.useEffect(() => { setActive(null); }, [cas]);
 
@@ -66,7 +64,7 @@ function IntlRegulationPanel({ selected }) {
   const statusText = !cas ? ST.noCas
     : loading ? ST.loading
     : error ? ST.error(error)
-    : IL.status(data?.count || 0, listedCodes.length);
+    : IL.status(listingCount, listedCodes.length);
 
   return (
     <section id="intl-regulation" className="pd-lower">
@@ -82,7 +80,7 @@ function IntlRegulationPanel({ selected }) {
             <div className="stats-mini pd-full">
               <IntlStat label={IL.stats.jurisdictions.m} value={listedCodes.length} sub={IL.stats.jurisdictions.sub} />
               <IntlStat label={IL.stats.lists.m} value={listCount} sub={IL.stats.lists.sub} />
-              <IntlStat label={IL.stats.listings.m} value={data?.count || 0} sub={IL.stats.listings.sub} />
+              <IntlStat label={IL.stats.listings.m} value={listingCount} sub={IL.stats.listings.sub} />
               <IntlStat label={IL.stats.top.m} value={jurisdictionName(codes[0])} sub={IL.stats.top.sub(counts[codes[0]])} />
             </div>
           </div>

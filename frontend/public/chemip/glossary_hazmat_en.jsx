@@ -68,7 +68,7 @@ const GLOSSARY_HAZMAT_EN = {
   hazmat_class5: {
     term: "Class 5 dangerous substance (self-reactive substance)",
     alias: ["self-reactive substance", "Class 5"],
-    def: "A solid or liquid that shows specified behaviour in tests of explosive hazard or violence of thermal decomposition. Because the molecule carries its own oxygen, it decomposes and burns without external oxygen, so smothering is ineffective. Items include organic peroxides, nitrate esters, nitro compounds, nitroso compounds, azo compounds, diazo compounds and hydrazine derivatives; the designated quantity depends on the type (Type 1 or Type 2) assigned from test results.",
+    def: "A solid or liquid that shows specified behaviour in tests of explosive hazard or violence of thermal decomposition. Because the molecule carries its own oxygen, it decomposes and burns without external oxygen, so smothering is ineffective. Items include organic peroxides, nitrate esters, nitro compounds, nitroso compounds, azo compounds, diazo compounds, hydrazine derivatives, hydroxylamine and hydroxylamine salts; the designated quantity depends on the type (Type 1 or Type 2) assigned from test results.",
     law: HM_LAW_NAMES.decree + ", Annex 1",
   },
   hazmat_class6: {
@@ -296,7 +296,7 @@ const GLOSSARY_HAZMAT_EN = {
   hazmat_safety_distance: {
     term: "Safety distance",
     alias: ["separation distance"],
-    def: "The horizontal distance to be kept between a facility and nearby protected objects. For a manufacturing facility: at least 10 m to residential buildings, 20 m to high-pressure gas facilities, 30 m to schools, hospitals, theatres and similar places of assembly, 50 m to designated cultural heritage, 3 m to overhead lines above 7,000 V up to 35,000 V and 5 m to lines above 35,000 V. It does not apply to Class 6 manufacturing facilities.",
+    def: "The horizontal distance to be kept between a facility and nearby protected objects. For a manufacturing facility: at least 10 m to residential buildings, 20 m to high-pressure gas facilities, 30 m to schools, hospitals, theatres and similar places of assembly, 50 m to designated cultural heritage and natural monuments, 3 m to overhead lines above 7,000 V up to 35,000 V and 5 m to lines above 35,000 V. It does not apply to Class 6 manufacturing facilities.",
     law: HM_LAW_NAMES.rule + ", Annex 4",
   },
   hazmat_open_space: {
@@ -308,7 +308,7 @@ const GLOSSARY_HAZMAT_EN = {
   hazmat_dike: {
     term: "Dike (bund)",
     alias: ["bund", "oil retaining wall"],
-    def: "An embankment built around outdoor tanks of liquid dangerous substances to keep spills from spreading. For flammable liquid tanks, its capacity is at least 110% of the tank volume for one tank, or 110% of the largest tank for two or more, and its height is between 0.5 m and 3 m.",
+    def: "An embankment built around outdoor tanks of liquid dangerous substances to keep spills from spreading. It is required around outdoor storage tanks of liquids with flammability among Class 3, 4 and 5 substances (except carbon disulfide); its capacity is at least 110% of the tank volume for one tank, or 110% of the largest tank for two or more, and its height is between 0.5 m and 3 m.",
     law: HM_LAW_NAMES.rule + ", Annex 6",
   },
   hazmat_lightning: {
@@ -372,7 +372,7 @@ const GLOSSARY_HAZMAT_EN = {
   hazmat_self_fire_brigade: {
     term: "In-house fire brigade",
     alias: ["chemical fire engine", "plant fire brigade"],
-    def: "A fire brigade kept on site by the responsible party of manufacturing or general handling facilities, among others, that handle 3,000 times the designated quantity or more of Class 4 substances. Below 120,000 times: 1 chemical fire engine and 5 persons; below 240,000 times: 2 and 10; below 480,000 times: 3 and 15; 480,000 times or more: 4 and 20.",
+    def: "A fire brigade kept on site by the responsible party of a workplace whose manufacturing or general handling facilities handle Class 4 substances totalling 3,000 times the designated quantity or more, or whose outdoor tank storage holds Class 4 substances of 500,000 times the designated quantity or more. For manufacturing/general handling: below 120,000 times, 1 chemical fire engine and 5 persons; below 240,000 times, 2 and 10; below 480,000 times, 3 and 15; 480,000 times or more, 4 and 20. Outdoor tank storage of 500,000 times or more: 2 and 10.",
     law: HM_LAW_NAMES.act + ", Article 19; " + HM_LAW_NAMES.decree + ", Article 18",
   },
 

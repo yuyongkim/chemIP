@@ -1,4 +1,5 @@
-// 처음 화면 · "무엇을 알려 주나요" 8칸. 항목 추가는 LANDING_LABELS.outputs.items 에 한 건.
+// 처음 화면 · "무엇을 알려 주나요" 8가지. 항목 추가는 LANDING_LABELS.outputs.items 에 한 건.
+// 2026-12-06 디자인 표준 2.1·4.4: 아이콘 + 제목 + 설명 카드 격자 대신 헤어라인으로 나눈 2열 글 목록(아이콘 없음).
 
 function LandingOutputs() {
   const O = LANDING_LABELS.outputs;
@@ -10,7 +11,6 @@ function LandingOutputs() {
         <div className="ld-outputs">
           {O.items.map(it => (
             <div key={it.title} className="ld-output">
-              <span className="ld-icon-box"><Icon name={it.icon} size={16} /></span>
               <h3>{landingFill(it.title, catalog) || it.titleFallback}</h3>
               <p>{it.desc}</p>
             </div>

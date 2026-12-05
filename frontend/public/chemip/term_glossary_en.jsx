@@ -22,7 +22,7 @@ const TERM_GLOSSARY_EN = {
   additive_effect: { term: "Additive effect", def: "When several substances act on the same organ by the same mechanism, their effects add. Only then are they summed in the exposure index." },
   generation_rate: { term: "Vapor generation rate", def: "Mass flow rate of vapor newly released into the workroom air. Equals the amount of liquid evaporated." },
   ventilation_rate: { term: "Ventilation rate", def: "Volumetric flow rate of air supplied to and exhausted from the room." },
-  mixing_factor: { term: "Mixing factor K", def: "Safety factor for incomplete mixing of room air. K = 1 is perfect mixing; values of 3–10 are typical." },
+  mixing_factor: { term: "Mixing factor K", def: "Safety factor for incomplete room-air mixing (1 = perfect). ACGIH typically uses 3–10; KOSHA uses 1 (good), 2 (average) or 3 (poor).", ref: "ACGIH Industrial Ventilation; KOSHA E-G-21-2026" },
   ach: { term: "Air changes per hour (ACH)", def: "Number of times the room air is replaced in one hour: ventilation rate × 60 ÷ room volume.", unit: "1/h (air changes)" },
 
   // ── Fire & explosion ──
@@ -294,7 +294,7 @@ const TERM_GLOSSARY_EN = {
   isentropic_efficiency: { term: "Isentropic efficiency ηs", def: "Work of reversible adiabatic (isentropic) compression divided by the actual work at the same pressure ratio. The actual discharge temperature is higher." },
   polytropic_efficiency: { term: "Polytropic efficiency ηp and exponent n", def: "Small-stage efficiency, linked to the exponent by (n−1)/n = (k−1)/(k·ηp). Nearly independent of pressure ratio; used for centrifugal machines.", unit: "%, —" },
   intercooling: { term: "Intercooling", def: "Cooling the gas between compression stages. Work is lowest with equal stage ratios and cooling back to the suction temperature." },
-  discharge_temperature: { term: "Discharge temperature", def: "Gas temperature at a compressor stage outlet. Usually kept below about 150–180 °C for lubricant, seal and autoignition limits." },
+  discharge_temperature: { term: "Discharge temperature", def: "Gas temperature at a compressor stage outlet, capped for lubricant, seal and autoignition limits. KOSHA D-37 caps hydrogen boosters at 150 °C.", ref: "KOSHA D-37-2012; design standard and vendor data" },
   compression_ratio: { term: "Pressure ratio", def: "Absolute discharge pressure divided by absolute suction pressure. In N equal stages each stage ratio is the N-th root of the overall ratio." },
   hx_effectiveness: { term: "Effectiveness ε", def: "Actual heat duty divided by the maximum possible C_min·(T_h,i − T_c,i). Between 0 and 1; set by the flow arrangement, NTU and C_r.", ref: "Incropera, Ch. 11" },
   ntu: { term: "NTU (number of transfer units)", def: "Dimensionless thermal size UA/C_min of a heat exchanger. The larger it is, the closer the effectiveness gets to its maximum.", ref: "Incropera, Ch. 11" },

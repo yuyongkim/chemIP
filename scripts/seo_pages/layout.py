@@ -65,7 +65,7 @@ def document(*, lang: str, head_html: str, body_html: str, switch_html: str = ""
     narrow: one reading column (list and glossary pages) instead of the full layout width."""
     cls = "wrap narrow" if narrow else "wrap"
     return (f'<!doctype html><html lang="{lang}">{head_html}<body>{layout_header.header(lang, switch_html)}'
-            f'<main class="{cls}">{body_html}</main>{layout_footer.footer(lang)}</body></html>\n')
+            f'<main id="{layout_header.MAIN_ID}" class="{cls}">{body_html}</main>{layout_footer.footer(lang)}</body></html>\n')
 
 
 def crumbs(items: list[tuple[str, str | None]]) -> str:
@@ -77,26 +77,39 @@ def crumbs(items: list[tuple[str, str | None]]) -> str:
 
 
 def lang_switch(label: str, code: str, href: str) -> str:
-    """Link to the same page in the other language (the toggle on static pages). On a Korean page (link to English)
-    it also carries the overseas-visitor notice script."""
-    link = f'<p class="langsw"><a hreflang="{code}" lang="{code}" href="{esc(href)}">{esc(label)}</a></p>'
-    return link + (geo_en_banner(href) if code == "en" else "")
+    """Two-option language toggle 한 | EN (design standard 4.3: square, --r-2): this page's language marked current, the
+    other a link to the same page in that language (label = its full name, as the title), followed by the language
+    script, which binds to the link (first <a> of the toggle): a click records an explicit choice; on a Korean page (link
+    to English) overseas visitors are sent to English."""
+    cur = "ko" if code == "en" else "en"
+    link = (f'<p class="langsw"><span lang="{cur}" aria-current="true">{esc(labels.LANG_SHORT[cur])}</span>'
+            f'<a hreflang="{code}" lang="{code}" href="{esc(href)}" title="{esc(label)}">{esc(labels.LANG_SHORT[code])}</a></p>')
+    return link + geo_lang_script(code, href)
 
 
-# Overseas visitors on a Korean page get a notice bar linking to the English page. Never a redirect: Google crawls from
-# US IPs and must keep seeing the Korean page. Skipped for bots, Korean-language browsers and after the visitor closed or
-# used it once. The bar is built by the script, so crawlers see no extra text.
-GEO_JS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geo_en_banner.js")
-with open(GEO_JS_FILE, encoding="utf-8") as _fh:
-    # header comment and indentation dropped; every line of the script ends a statement or a block
-    GEO_JS = "".join(line.strip() for line in _fh.read().split("*/", 1)[1].splitlines())
+# 2026-12-06: overseas visitors (Cloudflare country not KR) on a Korean page go to its English pair with location.replace,
+# unless they are a bot (Googlebot crawls from US IPs and must keep seeing the Korean page), their browser lists Korean,
+# they chose a language before (the switch link records it) or storage is blocked. Rules: geo_lang_core.jsx of the app,
+# inlined as is so the app and these pages share one definition; page part: geo_lang_switch.js. Replaces the notice bar
+# geo_en_banner.js (moved to _legacy_geo_banner/).
+GEO_CORE_FILE = os.path.join(config.CHEMIP_UI, "geo_lang_core.jsx")
+GEO_JS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geo_lang_switch.js")
 
 
-def geo_en_banner(en_href: str) -> str:
-    """<script> that shows the English notice bar to visitors outside config.GEO_HOME (geo_en_banner.js)."""
-    cfg = {**labels.GEO_EN_BANNER, "href": en_href, "key": config.GEO_DISMISS_KEY, "cookie": config.GEO_COOKIE,
-           "trace": config.GEO_TRACE_URL, "home": config.GEO_HOME}
-    return "<script>" + GEO_JS.replace("__CFG__", json.dumps(cfg).replace("</", "<\\/")) + "</script>"
+def _inline_js(path: str) -> str:
+    """Script text without full-line // comments, indentation and blank lines (both files keep comments on own lines)."""
+    with open(path, encoding="utf-8") as fh:
+        lines = (ln.strip() for ln in fh.read().splitlines())
+        return "\n".join(ln for ln in lines if ln and not ln.startswith("//"))
+
+
+GEO_JS = "(function(){\n" + _inline_js(GEO_CORE_FILE) + "\n" + _inline_js(GEO_JS_FILE) + "\n})();"
+
+
+def geo_lang_script(to_code: str, href: str) -> str:
+    """<script> after the language link: geo_lang_core.jsx + geo_lang_switch.js with the linked page's language and path."""
+    cfg = json.dumps({"to": to_code, "href": href}).replace("</", "<\\/")
+    return "<script>" + GEO_JS.replace("__CFG__", cfg) + "</script>"
 
 
 def alternates(ko_path: str, en_path: str) -> dict[str, str]:

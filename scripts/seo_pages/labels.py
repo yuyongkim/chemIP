@@ -12,9 +12,6 @@ PICTOGRAMS = {
 }
 
 # intl list directions are the foreign country's own perspective (lists.py docstring)
-# 2026-11-22: notice bar on Korean pages for visitors from outside Korea (layout.geo_en_banner). English on purpose:
-# the reader is the overseas visitor. Shown by script only, never redirects (Googlebot crawls from US IPs).
-GEO_EN_BANNER = {"text": "This page is also available in English.", "go": "View in English", "close": "Close"}
 
 INTL_DIRECTION = {
     "ko": {"import": "해당국 수입 시(한국에서 수출)", "export": "해당국 수출 시(한국으로 수입)"},
@@ -25,17 +22,21 @@ KR_DIRECTION = {"ko": {"import": "수입", "export": "수출", "both": "수출�
 
 # fixed site-level sources (per-list source URLs come from the data itself)
 SOURCES = [
-    {"ko": "안전보건공단 물질안전보건자료(MSDS) — 공공데이터포털", "en": "KOSHA MSDS — Korea Public Data Portal",
+    {"id": "kosha", "ko": "안전보건공단 물질안전보건자료(MSDS) — 공공데이터포털", "en": "KOSHA MSDS — Korea Public Data Portal",
      "short": {"ko": "KOSHA MSDS", "en": "KOSHA MSDS"}, "url": "https://www.data.go.kr/"},
-    {"ko": "국가법령정보센터(법령 원문)", "en": "Korea Law Information Center (statutes)",
+    {"id": "law", "ko": "국가법령정보센터(법령 원문)", "en": "Korea Law Information Center (statutes)",
      "short": {"ko": "국가법령정보센터", "en": "Korea Law Information Center"}, "url": "https://www.law.go.kr/"},
-    {"ko": "국립환경과학원 화학물질정보시스템(NCIS)", "en": "NIER Chemical Information System (NCIS)",
+    {"id": "ncis", "ko": "국립환경과학원 화학물질정보시스템(NCIS)", "en": "NIER Chemical Information System (NCIS)",
      "short": {"ko": "NCIS 화학물질 정보", "en": "NCIS chemical data"},
      "url": "https://ncis.nier.go.kr/"},
-    {"ko": "EU ECICS·관세청 HS 부호(품목번호)", "en": "EU ECICS / Korea Customs Service HS codes",
+    {"id": "hs", "ko": "EU ECICS·관세청 HS 부호(품목번호)", "en": "EU ECICS / Korea Customs Service HS codes",
      "short": {"ko": "EU ECICS·HS 부호", "en": "EU ECICS / HS codes"},
      "url": "https://taxation-customs.ec.europa.eu/online-services/online-services-and-databases-customs/ecics-european-customs-inventory-chemical-substances_en"},
 ]
+
+# substance page: which SOURCES (by id) each section's source line names (2026-12-06 design standard 4.5 "출처·갱신 줄").
+# Sections not listed (intl, controlled, structure, incidents) carry their own per-row or per-section source text.
+SECTION_SOURCES = {"msds": ("kosha",), "kr": ("law", "ncis"), "permits": ("law",), "obligations": ("law",), "hs": ("hs",)}
 
 # incident record sources (render._incidents): short name on each case, credit + licence in the section note.
 # Links go to the source's homepage from the incident DB's own source table; licence links from config.INCIDENT_LICENCE_URL.
@@ -59,6 +60,10 @@ INCIDENT_SOURCES = {
             "licence": {"ko": "퍼블릭 도메인", "en": "public domain"}},
 }
 
+# short names of the two-option language toggle (each language in its own script; layout.lang_switch), same as the app's
+# APP_LANG_NAMES (app_labels.jsx)
+LANG_SHORT = {"ko": "한", "en": "EN"}
+
 # signal word (Korean or localized English) -> badge colour of the hero and the MSDS section
 SIGNAL_KIND = {"위험": "danger", "Danger": "danger", "경고": "warn", "Warning": "warn"}
 
@@ -78,23 +83,25 @@ KO = {
     "title_min_nomsds": "CAS {cas} 규제·수출입 조회 | ChemIP",
     # language switch shown on every page that has the other language (label = the other language's own name)
     "lang_other": "English", "lang_other_code": "en",
-    "cta": "ChemIP에서 전체 보기", "cta_note": "MSDS 16개 항목·상대국별 수출입 조회",
-    "cta_search": "ChemIP에서 이 물질 검색", "cta_search_note": "규제·상대국별 수출입 조회",
+    # one primary + one secondary button; the description sits beside the button, not inside (design standard 4.10)
+    "cta": "MSDS 16항목 보기", "cta_note": "ChemIP 물질 화면에서 MSDS 16개 항목과 상대국별 수출입 조회를 함께 봅니다.",
+    "cta_search": "ChemIP에서 이 물질 검색", "cta_search_note": "ChemIP에서 규제와 상대국별 수출입 조회를 봅니다.",
     "cta2_label": "GHS 경고표지 만들기", "cta2_search": "통합 검색에서 찾기",
     # site header / footer (layout_header.py, layout_footer.py)
-    "brand_sub": "REG · MSDS", "nav_label": "사이트 메뉴",
+    # menu groups and items come from the app's nav_data.jsx (nav_data.py); these are the header/footer frame strings
+    "nav_label": "사이트 메뉴", "nav_related": "관련", "nav_menu": "메뉴", "nav_close": "닫기", "skip": "본문으로 건너뛰기",
     "search_label": "물질 검색", "search_ph": "물질명 또는 CAS 번호 (예: 벤젠, 71-43-2)", "search_btn": "검색",
-    "nav_search": "물질 검색", "nav_glossary": "용어사전", "nav_tools": "계산기·도구", "nav_home": "ChemIP 처음 화면",
+    "nav_home": "ChemIP 처음 화면",
     "foot_about": "화학물질 실무자를 위한 무료 화학물질 규제 안내 도구입니다. 소스 코드는 GNU AGPL-3.0 으로 공개되어 있습니다.",
-    "foot_use": "이용", "foot_sources": "주요 자료 출처", "foot_open": "오픈소스",
+    "foot_sources": "자료 출처", "foot_util": "보조 링크", "foot_aria": "사이트 정보",
     "foot_repo": "GitHub 저장소", "foot_license": "라이선스(AGPL-3.0)", "foot_readme": "설치 안내(README)",
     "foot_bottom": "© 2026 ChemIP 기여자 · AGPL-3.0", "foot_cite": "인용: Kim, ACS Chemical Health & Safety (2026), DOI",
     "foot_not_advice": "법적 자문이 아닙니다 · 원문을 확인하세요",
-    # substance page hero + table of contents (render_hero.py, render.py)
-    "eyebrow": "SUBSTANCE PROFILE",
-    "stat_kr": "국내 법령 · 목록", "stat_permits": "인허가·신고", "stat_oblig": "수입·수출 의무",
-    "stat_foreign": "해외 국가 · 목록", "stat_hs": "HS 품목번호", "stats_label": "규제 요약 수치",
-    "toc_title": "On this page", "toc_label": "이 페이지 목차",
+    # substance page head + table of contents (render_hero.py, render.py). 2026-12-06: no English eyebrow, one-line tally
+    "tally_laws": "국내 법령", "tally_lists": "목록", "tally_permits": "인허가·신고", "tally_oblig": "수입·수출 의무",
+    "tally_foreign": "해외 {juris}개국 목록", "tally_hs": "HS", "tally_label": "규제 요약 — 누르면 해당 절로 갑니다",
+    "toc_title": "이 페이지", "toc_label": "이 페이지 목차",
+    "src": "출처",
     "toc_msds": "MSDS 유해성", "toc_kr": "국내 법령 목록", "toc_permits": "인허가·신고", "toc_oblig": "수입·수출 의무",
     "toc_controlled": "수출입 통제", "toc_intl": "상대국 규제", "toc_hs": "HS 품목번호", "toc_related": "관련 물질",
     "toc_sources": "출처",
@@ -158,7 +165,7 @@ KO = {
     "hub_by_law": "법령 목록별", "hub_by_initial": "이름 첫 글자별", "hub_other_initial": "기타",
     "hub_list_count": "{n}종",
     "hub_search": "ChemIP에서 물질 검색",
-    "hub_eyebrow": "INDEX", "hub_filter": "이름 또는 CAS 번호로 거르기", "hub_filter_ph": "예: 벤젠, 71-43-2",
+    "hub_filter": "이름 또는 CAS 번호로 거르기", "hub_filter_ph": "예: 벤젠, 71-43-2",
     "hub_stat_subs": "요약 물질", "hub_stat_lists": "법령 목록", "hub_stat_laws": "법령",
     # per-list hub
     "list_title": "{title} 해당 물질 {n}종 | ChemIP",
@@ -182,21 +189,21 @@ EN = {
     "title_short_nomsds": "{name} CAS {cas} regulations, trade | ChemIP",
     "title_min_nomsds": "CAS {cas} regulations & trade | ChemIP",
     "lang_other": "한국어", "lang_other_code": "ko",
-    "cta": "Open the full record in ChemIP", "cta_note": "MSDS, trade checks by country",
-    "cta_search": "Search this substance in ChemIP", "cta_search_note": "regulations, trade checks by country",
+    "cta": "View MSDS (16 sections)", "cta_note": "The ChemIP substance view has all 16 MSDS sections and trade checks by country.",
+    "cta_search": "Search this substance in ChemIP", "cta_search_note": "ChemIP shows the regulations and trade checks by country.",
     "cta2_label": "Make a GHS label", "cta2_search": "Find in unified search",
-    "brand_sub": "REG · MSDS", "nav_label": "Site menu",
+    "nav_label": "Site menu", "nav_related": "Related", "nav_menu": "Menu", "nav_close": "Close", "skip": "Skip to content",
     "search_label": "Search substances", "search_ph": "Name or CAS number (e.g. benzene, 71-43-2)", "search_btn": "Search",
-    "nav_search": "Substance search", "nav_glossary": "Glossary", "nav_tools": "Calculators & tools", "nav_home": "ChemIP home",
+    "nav_home": "ChemIP home",
     "foot_about": "A free chemical regulation guide for people who handle chemicals at work. The source code is published under the GNU AGPL-3.0.",
-    "foot_use": "Use", "foot_sources": "Key data sources", "foot_open": "Open source",
+    "foot_sources": "Data sources", "foot_util": "Secondary links", "foot_aria": "Site information",
     "foot_repo": "GitHub repository", "foot_license": "Licence (AGPL-3.0)", "foot_readme": "Installation guide (README)",
     "foot_bottom": "© 2026 ChemIP contributors · AGPL-3.0", "foot_cite": "Cite: Kim, ACS Chemical Health & Safety (2026), DOI",
     "foot_not_advice": "Not legal advice · Check the original sources",
-    "eyebrow": "SUBSTANCE PROFILE",
-    "stat_kr": "Korean laws · lists", "stat_permits": "Permits & notifications", "stat_oblig": "Import/export duties",
-    "stat_foreign": "Jurisdictions · lists", "stat_hs": "HS codes", "stats_label": "Regulatory summary figures",
+    "tally_laws": "Korean laws", "tally_lists": "Lists", "tally_permits": "Permits & notifications", "tally_oblig": "Import/export duties",
+    "tally_foreign": "Foreign lists ({juris} jurisdictions)", "tally_hs": "HS", "tally_label": "Regulatory summary — each item opens its section",
     "toc_title": "On this page", "toc_label": "Contents of this page",
+    "src": "Sources",
     "toc_msds": "MSDS hazards", "toc_kr": "Korean lists", "toc_permits": "Permits", "toc_oblig": "Import/export duties",
     "toc_controlled": "Trade controls", "toc_intl": "Foreign lists", "toc_hs": "HS code", "toc_related": "Related",
     "toc_sources": "Sources",
@@ -251,7 +258,7 @@ EN = {
     "hub_by_law": "By statutory list", "hub_by_initial": "By first letter", "hub_other_initial": "Other",
     "hub_list_count": "{n} substances",
     "hub_search": "Search substances in ChemIP",
-    "hub_eyebrow": "INDEX", "hub_filter": "Filter by name or CAS number", "hub_filter_ph": "e.g. benzene, 71-43-2",
+    "hub_filter": "Filter by name or CAS number", "hub_filter_ph": "e.g. benzene, 71-43-2",
     "hub_stat_subs": "Substances", "hub_stat_lists": "Statutory lists", "hub_stat_laws": "Laws",
     # per-list hub
     "list_title": "{title}: {n} substances | ChemIP",

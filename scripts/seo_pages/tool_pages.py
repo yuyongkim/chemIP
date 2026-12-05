@@ -86,7 +86,7 @@ def tool_page(view: str, calc_names: dict[str, dict[str, str]], lang: str, updat
     sections = [("what", L["tool_what"], _ul(C["what"])), ("steps", L["tool_steps"], _ul(C["steps"], "steps", "ol")),
                 ("data", L["tool_data"], _ul(C["data"])), ("limits", L["tool_limits"], _ul(C["limits"])),
                 ("related", L["tool_related"], rel)]
-    toc = components.toc([(sid, label, None) for sid, label, _ in sections], L["toc_title"], L["toc_label"])
+    toc = components.toc([(sid, label, None) for sid, label, _ in sections], L["toc_title"], L["toc_label"], sheet=True)
     content = "".join(components.card(f'<h2 id="{sid}">{esc(label)}</h2>{html}') for sid, label, html in sections)
     content += catalog_kit.pagefoot(L, updated, [(L["crumb_tools"], urls.tools_hub_path(lang)),
                                                  (L["crumb_calc"], urls.calc_hub_path(lang))])

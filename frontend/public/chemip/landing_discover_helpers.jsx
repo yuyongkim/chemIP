@@ -37,6 +37,11 @@ function landingAvailableTools(tools, views, globals) {
   return out;
 }
 
+// 고른 도구 → 묶음 순서대로 [{ k: 묶음, items }] (빈 묶음은 뺀다, 묶음 안 순서는 목록 순서). groups: LANDING_TOOL_GROUPS
+function landingToolGroups(tools, groups) {
+  return (groups || []).map(k => ({ k, items: (tools || []).filter(t => t.group === k) })).filter(g => g.items.length);
+}
+
 // feed/latest.json → 날짜순 최신 n 건 { id, date, title, url, source(이름) }. 모양이 다르거나 비면 [].
 function landingFeedItems(body, n) {
   const items = body && Array.isArray(body.items) ? body.items : [];
@@ -56,5 +61,5 @@ function landingFeedItems(body, n) {
 }
 
 Object.assign(window, {
-  landingDayNumber, landingTodayCas, landingSubstanceHref, landingViewHref, landingAvailableTools, landingFeedItems,
+  landingDayNumber, landingTodayCas, landingSubstanceHref, landingViewHref, landingAvailableTools, landingToolGroups, landingFeedItems,
 });

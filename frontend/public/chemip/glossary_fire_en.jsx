@@ -167,7 +167,7 @@ const GLOSSARY_FIRE_EN = {
   gas_group: {
     term: "Gas groups (IIA, IIB, IIC)",
     alias: ["explosion group", "gas group", "IIA", "IIB", "IIC"],
-    def: "Groups of explosive gases by how hard it is to stop flame transmission. By MESG, IIA is above 0.9 mm (e.g. propane), IIB is 0.5 to 0.9 mm (e.g. ethylene) and IIC is below 0.5 mm (e.g. hydrogen, acetylene). IIC equipment may also be used for IIA and IIB. Firedamp (methane) in mines is Group I.",
+    def: "Groups of explosive gases by how hard it is to stop flame transmission. By MESG, IIA is 0.9 mm or more (e.g. propane), IIB is above 0.5 mm and below 0.9 mm (e.g. ethylene) and IIC is 0.5 mm or less (e.g. hydrogen, acetylene). KOSHA C-C-32-2026 writes IIB as ‘0.5 mm or more and below 0.9 mm’, so its 0.5 mm boundary differs from IEC. IIC equipment may also be used for IIA and IIB. Firedamp (methane) in mines is Group I.",
   },
   temp_class: {
     term: "Temperature class (T1-T6)",
@@ -227,7 +227,7 @@ const GLOSSARY_FIRE_EN = {
   burgess_wheeler: {
     term: "Burgess-Wheeler law",
     alias: ["Burgess-Wheeler", "Burgess-Wheeler"],
-    def: "An empirical rule that for saturated hydrocarbons the product of the lower flammable limit L (vol%) and the molar heat of combustion Q (kcal/mol) is nearly constant, L × Q ≈ 1,050. The temperature corrections LFL_T = LFL₂₅ − 0.75(T − 25)/ΔHc and UFL_T = UFL₂₅ + 0.75(T − 25)/ΔHc are also known by this name.",
+    def: "An empirical rule that for saturated hydrocarbons the product of the lower flammable limit L (vol%) and the molar heat of combustion Q (kcal/mol) is nearly constant, L × Q ≈ 1,050. The temperature corrections LFL_T = LFL₂₅ − 0.75(T − 25)/ΔHc and UFL_T = UFL₂₅ + 0.75(T − 25)/ΔHc are also known by this name. KOSHA D-46-2013 writes them in multiplicative form, LFL_T = LFL₂₅[1 − 0.75(T − 25)/ΔHc] and UFL_T = UFL₂₅[1 + 0.75(T − 25)/ΔHc].",
   },
   jones_eq: {
     term: "Jones equations",

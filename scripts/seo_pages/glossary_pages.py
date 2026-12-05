@@ -5,6 +5,12 @@ Why static: the SPA's term URLs (/?view=glossary&term=<key>) all carry the SPA c
 The data is the SPA's own (glossary_export.cjs runs the SPA's pure glossary modules and writes JSON); nothing is copied.
 Every term is on its category page; a term gets its own page only if its Korean definition is long enough
 (config.GLOSSARY_TERM_MIN_DEF), so there are no near-empty pages. English pages use only the English side of each entry.
+
+Look (design standard v1, design/CHEMIP_DESIGN_BENCHMARK_v1.md 4.7, 5.5, 5.6): one reading sheet per page with flat
+sections (sheet_kit.py). Term page order = the app's term screen: head (path line with a text link to the app, h1,
+other-language name) -> definition + summary list -> practice -> FAQ -> formulas -> KOSHA guides -> related -> same category.
+Hub: counts labelled (terms with a page / all terms), text link rows, category list "name + count", sticky first-letter
+bar over per-letter multi-column lists.
 """
 from __future__ import annotations
 
@@ -14,12 +20,13 @@ import re
 import subprocess
 from collections import Counter
 
-import components
 import config
+import glossary_guide
 import glossary_labels
 import hub
 import layout
 import names
+import sheet_kit
 import urls
 from layout import esc
 
@@ -104,6 +111,11 @@ def _doc(L: dict, head_html: str, body: list[str], other_path: str, narrow: bool
                            switch_html=_switch(L, other_path), narrow=narrow)
 
 
+def _top(crumbs_html: str, app_href: str, app_label: str) -> str:
+    """Path line: breadcrumb on the left, a text link into the app screen on the right (no primary button, standard 4.7)."""
+    return f'<div class="gx-top">{crumbs_html}{sheet_kit.go(app_href, app_label)}</div>'
+
+
 def _head(L, title, desc, path, ld, other_path):
     return layout.head(lang=L["lang"], locale=L["locale"], title=title, description=desc, path=path, robots="index,follow",
                        ld=ld, alternates=layout.alternates(_ko(path, other_path), _en(path, other_path)))
@@ -125,30 +137,34 @@ def _calc_href(key: str, lang: str, calc_keys: dict) -> str:
     return urls.with_lang(config.APP_PATH + "?view=calc&calc=" + key, lang)
 
 
-def _rows(e: dict, s: dict, GL: dict, by_key: dict, calc_names: dict, lang: str, calc_keys: dict) -> str:
+def _summary(e: dict, s: dict, GL: dict) -> str:
+    """Summary list under the definition: other names, unit, legal basis (external), reference, exams, definition source."""
     F = GL["field"]
-    rows = []
-
-    def row(label, value_html):
-        if value_html:
-            rows.append(f"<tr><th>{esc(label)}</th><td>{value_html}</td></tr>")
-
-    row(F["alias"], esc(", ".join(a for a in (s.get("alias") or []) if a)))
+    law = ""
     if s.get("law"):
-        law = esc(s["law"])
-        row(F["law"], f'<a href="{esc(e["lawUrl"])}" rel="nofollow noopener">{law}</a>' if e.get("lawUrl") else law)
-    row(F["ref"], esc(s.get("ref") or ""))
-    row(F["unit"], f'<span class="mono">{esc(s["unit"])}</span>' if s.get("unit") else "")
-    row(F["exams"], esc(", ".join(GL["exams"].get(x, x) for x in e.get("exams") or [])))
-    see = [by_key[k] for k in e.get("see") or [] if k in by_key]
-    row(F["see"], ", ".join(f'<a href="{term_href(x, lang)}">{esc(side(x, lang)["term"])}</a>' for x in see))
+        law = (f'<a class="ext" href="{esc(e["lawUrl"])}" rel="nofollow noopener">{esc(s["law"])}</a>' if e.get("lawUrl")
+               else esc(s["law"]))
+    return sheet_kit.summary([
+        (F["alias"], esc(" · ".join(a for a in (s.get("alias") or []) if a))),
+        (F["unit"], f'<span class="mono">{esc(s["unit"])}</span>' if s.get("unit") else ""),
+        (F["law"], law),
+        (F["ref"], esc(s.get("ref") or "")),
+        (F["exams"], esc(" · ".join(GL["exams"].get(x, x) for x in e.get("exams") or []))),
+        (F["src"], esc(GL["src"].get(e.get("src") or "", ""))),
+    ])
+
+
+def _related(e: dict, GL: dict, L: dict, by_key: dict, calc_names: dict, lang: str, calc_keys: dict) -> str:
+    """'관련 항목' section: related terms, the term's calculator, the related app screen, each a text link row."""
+    F = GL["field"]
+    see = [(side(x, lang)["term"], term_href(x, lang)) for x in (by_key[k] for k in e.get("see") or [] if k in by_key)]
     calc = calc_names.get(e.get("calc") or "")
-    if calc and calc.get(lang):
-        row(F["calc"], f'<a href="{esc(_calc_href(e["calc"], lang, calc_keys))}">{esc(calc[lang])}</a>')
-    if e.get("view") and GL["screens"].get(e["view"]):
-        row(F["view"], f'<a href="{urls.with_lang(config.APP_PATH + "?view=" + e["view"], lang)}">{esc(GL["screens"][e["view"]])}</a>')
-    row(F["src"], esc(GL["src"].get(e.get("src") or "", "")))
-    return f'<table><tbody>{"".join(rows)}</tbody></table>' if rows else ""
+    calcs = [(calc[lang], _calc_href(e["calc"], lang, calc_keys))] if calc and calc.get(lang) else []
+    view = e.get("view") if e.get("view") and GL["screens"].get(e["view"]) else ""
+    views = [(GL["screens"][view], urls.with_lang(config.APP_PATH + "?view=" + view, lang))] if view else []
+    body = sheet_kit.summary([(F["see"], sheet_kit.link_row(see)), (F["calc"], sheet_kit.link_row(calcs)),
+                              (F["view"], sheet_kit.link_row(views))])
+    return f'<h2 id="related">{esc(L["related"])}</h2>{body}' if body else ""
 
 
 def _formulas(e: dict, ctx: dict, L: dict, lang: str) -> str:
@@ -159,9 +175,9 @@ def _formulas(e: dict, ctx: dict, L: dict, lang: str) -> str:
     keys = [k for i, k in enumerate(keys) if k in calcs and calcs[k]["formula"] and k not in keys[:i]]
     blocks = []
     for k in keys[:config.GLOSSARY_TERM_CALCS]:
-        c = calcs[k]
-        blocks.append(f'<div class="grp"><h3><a href="{esc(_calc_href(k, lang, ctx["calc_keys"]))}">{esc(c["title"])}</a></h3>'
-                      '<ol class="fx">' + "".join(f"<li>{esc(x)}</li>" for x in c["formula"]) + "</ol></div>")
+        c, href = calcs[k], _calc_href(k, lang, ctx["calc_keys"])
+        blocks.append(f'<div class="gx-calc"><h3><a href="{esc(href)}">{esc(c["title"])}</a></h3>'
+                      + sheet_kit.fx(c["formula"]) + sheet_kit.go(href, L["formula_open"]) + "</div>")
     if not blocks:
         return ""
     return f'<h2 id="formulas">{esc(L["formulas"])}</h2><p class="note">{esc(L["formulas_intro"])}</p>' + "".join(blocks)
@@ -193,8 +209,8 @@ def _kosha_guides(e: dict, ctx: dict, L: dict, lang: str) -> str:
     if not items:
         return ""
     return (f'<h2 id="kosha-guides">{esc(L["kosha"])}</h2><p class="note">{esc(L["kosha_intro"])}</p>'
-            f'<ul class="rows">{"".join(items)}</ul><p class="note">{esc(L["kosha_note"])} '
-            f'<a href="{esc(config.KOSHA_PORTAL_URL)}" rel="nofollow noopener">{esc(L["kosha_portal"])}</a></p>')
+            f'<ul class="rows">{"".join(items)}</ul><p class="gx-src">{esc(L["kosha_note"])} '
+            f'<a class="ext" href="{esc(config.KOSHA_PORTAL_URL)}" rel="nofollow noopener">{esc(L["kosha_portal"])}</a></p>')
 
 
 def _neighbours(e: dict, cat_sorted: list[dict], n: int) -> list[dict]:
@@ -222,30 +238,31 @@ def term_page(e: dict, data: dict, ctx: dict, lang: str, updated: str) -> str:
     desc = layout.fit([L["term_desc_prefix"].format(term=term) + (s.get("def") or "")], config.DESC_MAX)
     crumbs = [(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], hub_path(lang)), (cat, cat_path(e["cat"], lang)), (term, path)]
     near = _neighbours(e, ctx["by_cat"][lang][e["cat"]], config.GLOSSARY_SAME_CAT_LINKS)
+    g = glossary_guide.get(e, lang)  # this language's notes only; empty -> no sections
+    same = (f'<h2 id="same-cat">{esc(L["same_cat"])}</h2>'
+            + sheet_kit.link_row([(side(x, lang)["term"], term_path(x["key"], lang)) for x in near])) if near else ""
+    head = (f'<h1>{esc(term)}' + (f'<span class="en">{esc(other)}</span>' if other else "") + "</h1>"
+            f'<p class="gx-lead">{esc(s.get("def") or "")}</p>' + _summary(e, s, GL))
     body = [
-        layout.crumbs([(a, b) for a, b in crumbs[:-1]] + [(term, None)]),
-        components.card(
-            f'<p class="meta"><a href="{cat_path(e["cat"], lang)}">{esc(cat)}</a></p>'
-            f'<h1>{esc(term)}' + (f'<span class="en">{esc(other)}</span>' if other else "") + "</h1>"
-            f'<p class="lead">{esc(s.get("def") or "")}</p>'
-            + _rows(e, s, GL, ctx["by_key"], data.get("calc_names", {}), lang, ctx["calc_keys"])
-            + f'<div class="ctas"><a class="cta" href="{esc(app_term(e["key"], lang))}">{esc(L["open_app"])}</a></div>', "hero"),
+        _top(layout.crumbs([(a, b) for a, b in crumbs[:-1]] + [(term, None)]), app_term(e["key"], lang), L["open_app"]),
+        sheet_kit.sheet(
+            head
+            + sheet_kit.sec(glossary_guide.practice_html(g, L))
+            + sheet_kit.sec(glossary_guide.faq_html(g, L), "gx-faq")
+            + sheet_kit.sec(_formulas(e, ctx, L, lang))
+            + sheet_kit.sec(_kosha_guides(e, ctx, L, lang))
+            + sheet_kit.sec(_related(e, GL, L, ctx["by_key"], data.get("calc_names", {}), lang, ctx["calc_keys"]))
+            + sheet_kit.sec(same)
+            + _foot(L, GL, updated, lang)),
     ]
-    fx = _formulas(e, ctx, L, lang)
-    if fx:
-        body.append(components.card(fx))
-    body.append(components.card(_kosha_guides(e, ctx, L, lang)))  # empty -> no card
-    if near:
-        body.append(components.card(
-            f'<h2>{esc(L["same_cat"])}</h2><ul class="grid">'
-            + "".join(f'<li><a href="{term_path(x["key"], lang)}">{esc(side(x, lang)["term"])}</a></li>' for x in near)
-            + "</ul>"))
-    body.append(_foot(L, GL, updated, lang))
     alt = [a for a in (s.get("alias") or []) if a] + ([other] if other and lang == "ko" else [])
     ld = [{"@context": "https://schema.org", "@type": "DefinedTerm", "name": term, "description": s.get("def") or "",
            "termCode": e["key"], "url": layout.url(path), "inLanguage": lang, "inDefinedTermSet": _set_ld(L, lang),
            **({"alternateName": alt} if alt else {})},
           layout.breadcrumb_ld(crumbs)]
+    faq = glossary_guide.faq_ld(g, lang, path)
+    if faq:
+        ld.append(faq)
     head = _head(L, title, desc, path, ld, term_path(e["key"], L["lang_other_code"]))
     return _doc(L, head, body, term_path(e["key"], L["lang_other_code"]))
 
@@ -265,14 +282,14 @@ def cat_page(cat: str, entries: list[dict], data: dict, lang: str, updated: str)
         s = side(e, lang)
         other = other_name(e, lang) if lang == "ko" else ""  # English pages carry Korean only in the h1 cue
         head = (f'<a href="{term_path(e["key"], lang)}">{esc(s["term"])}</a>' if has_page(e) else esc(s["term"]))
-        items.append(f'<h3 id="t-{slug(e["key"])}">{head}' + (f' <span class="sub">{esc(other)}</span>' if other else "")
-                     + f'</h3><p>{esc(s.get("def") or "")}</p>')
+        items.append(f'<li><h3 id="t-{slug(e["key"])}">{head}' + (f' <span class="sub">{esc(other)}</span>' if other else "")
+                     + f'</h3><p>{esc(s.get("def") or "")}</p></li>')
     body = [
-        layout.crumbs([(a, b) for a, b in crumbs[:-1]] + [(name, None)]),
-        components.card(f'<h1>{esc(L["cat_h1"].format(cat=name))}</h1>'
-                        f'<p class="lead">{esc(L["cat_intro"].format(cat=name, n=n))}</p>', "hero"),
-        components.card("".join(items), "prose"),
-        _foot(L, GL, updated, lang),
+        _top(layout.crumbs([(a, b) for a, b in crumbs[:-1]] + [(name, None)]),
+             urls.with_lang(f"{config.APP_PATH}?view={config.GLOSSARY_VIEW}&cat={cat}", lang), L["open_app"]),
+        sheet_kit.sheet(f'<h1>{esc(L["cat_h1"].format(cat=name))}</h1>'
+                        f'<p class="gx-lead">{esc(L["cat_intro"].format(cat=name, n=n))}</p>'
+                        f'<ul class="gx-entries">{"".join(items)}</ul>' + _foot(L, GL, updated, lang)),
     ]
     ld = [{"@context": "https://schema.org", "@type": "DefinedTermSet", "name": L["cat_h1"].format(cat=name),
            "description": desc, "url": layout.url(path), "inLanguage": lang,
@@ -292,52 +309,45 @@ def _initial_order(lang: str) -> list[str]:
     return names.LATIN_INITIALS + [names.OTHER_INITIAL] if lang == "en" else names.leading_initial_order()
 
 
-def _all_terms(entries: list[dict], L: dict, lang: str) -> list[str]:
-    """A-Z / 가나다 index of every term page, so each one is a single click from the hub."""
+def _all_terms(entries: list[dict], L: dict, lang: str) -> str:
+    """가나다 / A-Z index of every term page, so each one is a single click from the hub: a sticky first-letter bar
+    (jump links) over per-letter multi-column lists (no boxes). hub_filter.js hides non-matching items and empty letters."""
     groups: dict[str, list[dict]] = {}
     for e in sort_entries([x for x in entries if has_page(x)], lang):
         groups.setdefault(_initial(side(e, lang)["term"], lang), []).append(e)
     order = [i for i in _initial_order(lang) if i in groups]
     label = lambda i: L["other_initial"] if i == names.OTHER_INITIAL else i
-    out = [f'<h2 id="all">{esc(L["hub_all"])}</h2>',
-           f'<p class="note">{esc(L["hub_all_intro"].format(n=sum(len(g) for g in groups.values())))} {esc(L["hub_all_hint"])}</p>',
-           '<div id="hub-initials" class="inigrid">']
-    # closed groups laid out as a grid of initials (the opened one spans the row): the hub stays short and every
-    # term link is still in the HTML, one click from the hub
-    for i in order:
-        out.append(f'<details class="ini" id="i-{i}"><summary>{esc(label(i))} <span class="sub">{len(groups[i])}</span></summary>'
-                   '<ul class="grid">'
-                   + "".join(f'<li><a href="{term_path(e["key"], lang)}">{esc(side(e, lang)["term"])}</a></li>' for e in groups[i])
-                   + "</ul></details>")
-    out.append(f"</div><script>{hub.FILTER_JS}</script>")
-    return out
+    bar = "".join(f'<a href="#i-{i}">{esc(label(i))}</a>' for i in order)
+    blocks = "".join(
+        f'<div class="ini gx-ini"><h3 id="i-{i}">{esc(label(i))} <span class="sub">{len(groups[i])}</span></h3><ul class="gx-cols">'
+        + "".join(f'<li><a href="{term_path(e["key"], lang)}">{esc(side(e, lang)["term"])}</a></li>' for e in groups[i])
+        + "</ul></div>" for i in order)
+    return (f'<h2 id="all">{esc(L["hub_all"])}</h2>'
+            f'<p class="note">{esc(L["hub_all_intro"].format(n=sum(len(g) for g in groups.values())))} {esc(L["hub_all_hint"])}</p>'
+            f'<nav class="jump gx-inibar" aria-label="{esc(L["hub_initials"])}">{bar}</nav>'
+            f'<div id="hub-initials">{blocks}</div><script>{hub.FILTER_JS}</script>')
 
 
 def _picks(by_key: dict, L: dict, lang: str) -> str:
+    """'자주 찾는 용어' as a text link row."""
     es = [by_key[k] for k in config.GLOSSARY_HUB_PICKS if k in by_key and has_page(by_key[k])]
     if not es:
         return ""
-    return (f'<h2 id="picks">{esc(L["hub_picks"])}</h2><ul class="chips picks">'
-            + "".join(f'<li><a href="{term_path(e["key"], lang)}">{esc(side(e, lang)["term"])}</a></li>' for e in es) + "</ul>")
+    return (f'<h2 id="picks">{esc(L["hub_picks"])}</h2>'
+            + sheet_kit.link_row([(side(e, lang)["term"], term_path(e["key"], lang)) for e in es]))
 
 
-def _cat_tiles(data: dict, by_cat: dict, L: dict, GL: dict, lang: str) -> str:
-    """One tile per category: name, count, a few sample terms; the whole tile opens the category page."""
-    tiles = []
-    for cat in data["cat_order"]:
-        es = by_cat[cat]
-        if not es:
-            continue
-        sample = ", ".join(side(e, lang)["term"] for e in [x for x in es if has_page(x)][:config.GLOSSARY_HUB_CAT_SAMPLE])
-        tiles.append(f'<li><a href="{cat_path(cat, lang)}">{esc(GL["cats"].get(cat, cat))}</a>'
-                     f'<span class="sub mono">{esc(L["hub_cat_count"].format(n=len(es)))}</span>'
-                     f'<span class="r-sub">{esc(sample)}</span></li>')
-    return f'<h2 id="cats">{esc(L["hub_by_cat"])}</h2><ul class="relgrid cattiles">{"".join(tiles)}</ul>'
+def _cat_list(data: dict, by_cat: dict, L: dict, GL: dict, lang: str) -> str:
+    """Category list, 2-3 columns of 'name + count' (count = all terms in the category, as in the app)."""
+    items = "".join(f'<li><a href="{cat_path(cat, lang)}">{esc(GL["cats"].get(cat, cat))}</a>'
+                    f'<span class="n">{len(by_cat[cat]):,}</span></li>' for cat in data["cat_order"] if by_cat[cat])
+    return (f'<h2 id="cats">{esc(L["hub_by_cat"])}</h2><ul class="gx-cats">{items}</ul>'
+            f'<p class="note">{esc(L["hub_cat_note"])}</p>')
 
 
 def hub_page(data: dict, by_cat: dict, by_key: dict, lang: str, updated: str) -> str:
-    """Hub (2026-12-05 redesign, short first screen): title + term filter, frequently looked-up terms, category tiles,
-    then the full 가나다/A-Z index in closed groups (jump bar opens one; the filter opens matches)."""
+    """Hub (design standard v1, 5.5): one sheet with title, labelled counts and the term filter, frequently looked-up
+    terms (text link row), category list (name + count), then the full 가나다/A-Z index (sticky letter bar + lists)."""
     L, GL = glossary_labels.get(lang), data["labels"][lang]
     n = len(data["entries"])
     path = hub_path(lang)
@@ -346,15 +356,17 @@ def hub_page(data: dict, by_cat: dict, by_key: dict, lang: str, updated: str) ->
     crumbs = [(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], path)]
     filt = (f'<div class="filter" id="hub-filter-box" hidden><label for="hub-filter">{esc(L["hub_filter"])}</label>'
             f'<input id="hub-filter" type="search" placeholder="{esc(L["hub_filter_ph"])}" autocomplete="off"></div>')
+    pages = sum(has_page(e) for e in data["entries"])
     body = [
-        layout.crumbs([(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], None)]),
-        components.card(
-            f'<h1>{esc(L["hub_h1"])}</h1><p class="lead">{esc(GL["sub"])}</p>{filt}<div class="ctas">'
-            f'<a class="cta" href="{esc(urls.with_lang(config.APP_PATH + "?view=" + config.GLOSSARY_VIEW, lang))}">{esc(L["open_app"])}</a>'
-            "</div>" + _picks(by_key, L, lang), "hero"),
-        components.card(_cat_tiles(data, by_cat, L, GL, lang)),
-        components.card("".join(_all_terms(data["entries"], L, lang))),
-        _foot(L, GL, updated, lang),
+        _top(layout.crumbs([(L["crumb_home"], urls.app_path(lang)), (L["crumb_hub"], None)]),
+             urls.with_lang(config.APP_PATH + "?view=" + config.GLOSSARY_VIEW, lang), L["open_app"]),
+        sheet_kit.sheet(
+            f'<h1>{esc(L["hub_h1"])}</h1><p class="gx-lead">{esc(GL["sub"])}</p>'
+            f'<p class="gx-counts">{esc(L["hub_counts"].format(pages=f"{pages:,}", n=f"{n:,}"))}</p>{filt}'
+            + sheet_kit.sec(_picks(by_key, L, lang))
+            + sheet_kit.sec(_cat_list(data, by_cat, L, GL, lang))
+            + sheet_kit.sec(_all_terms(data["entries"], L, lang))
+            + _foot(L, GL, updated, lang)),
     ]
     ld = [{"@context": "https://schema.org", **_set_ld(L, lang), "description": desc, "inLanguage": lang},
           layout.breadcrumb_ld(crumbs)]

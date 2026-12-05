@@ -11,11 +11,14 @@
 //   (LandingJurisdictions)를 새로 넣었다. 포털 순서(머리 → 둘러보기 → 사고 소식 → 도구)와 FAQ → 논문 순서는 그대로다. 내용·링크는 빠짐없이 남겼다.
 // 2026-12-05(시안 04): 머리를 가운데 큰 검색칸으로 바꾸고, 바로 가기(LandingTools: 용어사전·규제 목록·법령·계산기·안전 도구)를
 //   숫자 띠 바로 아래로 올렸다. 머리 오른쪽 예시 판은 사고 소식 다음 절(LandingExampleSection)로 옮겼다.
+// 2026-12-06(디자인 표준 5.3): 절 순서는 그대로. 머리 왼쪽 정렬·점 격자 없음·H1 한 번(--t-3xl), 숫자 띠 → 자료 규모 한 줄,
+//   바로 가기 → 메뉴 4묶음 카드(아이콘 없음), 안내 절의 카드 격자 → 헤어라인 글 목록, 블록 사이 --s-8.
 const LANDING_SECTIONS = [
   LandingHero, LandingStats, LandingTools, LandingDiscover, LandingFeedSlot, LandingExampleSection,
   LandingOutputs, LandingJurisdictions, LandingSteps,
-  LandingFaq, LandingPaper, LandingSmeNotice, LandingDisclaimer, LandingFooter,
+  LandingFaq, LandingPaper, LandingSmeNotice, LandingDisclaimer,
 ];
+// 2026-12-06: 바닥글은 모든 화면 공통 SiteFooter(site_footer.jsx, app.jsx)가 그린다 — LandingFooter(landing_footer.jsx)는 더 쓰지 않는다.
 
 // views: 등록된 화면 key(app.jsx APP_VIEWS) — 도구·소식 "모두 보기"·범위 단추는 그 화면이 있을 때만 보인다.
 function Landing({ setView, views }) {

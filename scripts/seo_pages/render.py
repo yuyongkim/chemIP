@@ -1,6 +1,11 @@
 """Substance page template: facts (facts.build) + labels -> one static HTML document. Korean default, English optional.
 
 Each section's <h2> carries data-count so validators can compare the rendered numbers with the live API.
+
+2026-12-06 design standard (design/CHEMIP_DESIGN_BENCHMARK_v1.md 4.4-4.7): one reading surface (<div class="sp">) holding the
+head block (render_hero.py), the table of contents and the sections; sections are title + 1px rule (components.section), not
+cards, in the order hazards -> Korean lists -> permits -> import/export duties -> foreign lists -> trade controls -> HS ->
+structure -> incidents -> related -> sources. Sections with a fixed source end with a source line (labels.SECTION_SOURCES).
 """
 from __future__ import annotations
 
@@ -95,6 +100,21 @@ def _summary(f: dict, L: dict, name: str) -> str:
     return f'<p class="lead" id="summary">{esc(text)}</p>'
 
 
+def _srcline(f: dict, L: dict, lang: str, ids: tuple[str, ...]) -> str:
+    """'출처: KOSHA MSDS ↗ · 국가법령정보센터 ↗ · 자료 기준일 …' for the given labels.SOURCES ids."""
+    by_id = {s.get("id"): s for s in labels.SOURCES}
+    links = [(by_id[i]["short"][lang], by_id[i]["url"]) for i in ids if i in by_id]
+    date = L["data_date"].format(date=f["lastmod"]) if f["lastmod"] else ""
+    return components.srcline(L["src"], links, date)
+
+
+def _section_src(f: dict, L: dict, lang: str, key: str) -> str:
+    ids = labels.SECTION_SOURCES.get(key, ())
+    if key == "kr" and not (f["ncis_categories"] or f["ncis_inventory"]):
+        ids = tuple(i for i in ids if i != "ncis")  # name NCIS only when its data is on the page
+    return _srcline(f, L, lang, ids)
+
+
 def _h2(sid: str, text: str, count: int | None = None, sub: str = "") -> str:
     dc = f' data-count="{count}"' if count is not None else ""
     s = f' <span class="sub">{esc(sub)}</span>' if sub else ""
@@ -115,7 +135,7 @@ def _structure(f: dict, L: dict, name: str) -> str:
             + f'<div class="struct"><img src="{structure.svg_path(f["cas"])}" width="240" height="200" '
             f'alt="{esc(L["struct_alt"].format(name=name))}" loading="lazy">'
             f'<div class="struct-ids"><dl>{rows}</dl><p>{find}</p></div></div>'
-            f'<p class="note">{esc(L["struct_note"])}</p>')
+            f'<p class="sp-src">{esc(L["struct_note"])}</p>')
 
 
 def _msds(f: dict, L: dict, lang: str) -> str:
@@ -141,6 +161,7 @@ def _msds(f: dict, L: dict, lang: str) -> str:
     if hz["classes"]:
         out.append(f'<h3>{esc(L["hazard_classes"])}</h3><ul class="chips">'
                    + "".join(f"<li>{esc(c)}</li>" for c in hz["classes"]) + "</ul>")
+    out.append(_section_src(f, L, lang, "msds"))
     return "".join(out)
 
 
@@ -194,7 +215,7 @@ def _incidents(f: dict, L: dict, lang: str) -> str:
     items = "".join(_incident_item(c, L, lang) for c in inc["items"])
     used = sorted({c["source"] for c in inc["items"]})
     out = [_h2("incidents", L["sec_incidents"], total, sub), f'<ul class="rows incidents">{items}</ul>',
-           f'<p class="note">{esc(L["inc_sources"])}: {_incident_credits(used, f["incidents"].get("sources", {}), lang)}</p>',
+           f'<p class="sp-src">{esc(L["inc_sources"])}: {_incident_credits(used, f["incidents"].get("sources", {}), lang)}</p>',
            f'<p class="note">{esc(L["inc_order"])} {esc(L["inc_note"])}</p>']
     ko_total = (f["incidents"].get("ko") or {}).get("total", 0)
     if lang == "en" and ko_total > total and L["inc_en_only"]:
@@ -232,10 +253,11 @@ def _kr(f: dict, L: dict, list_pages: set[str], lang: str) -> str:
                    + "".join(f"<li>{esc(x)}</li>" for x in f["ncis_categories"]) + "</ul>")
     if f["ncis_inventory"]:
         out.append(f'<p class="note">{esc(L["ncis_inventory"])}: {esc(", ".join(f["ncis_inventory"]))}</p>')
+    out.append(_section_src(f, L, lang, "kr"))
     return "".join(out)
 
 
-def _permits(f: dict, L: dict) -> str:
+def _permits(f: dict, L: dict, lang: str) -> str:
     if not f["permits"]:
         return ""
     rows = "".join(
@@ -245,7 +267,7 @@ def _permits(f: dict, L: dict) -> str:
         + (f' · {esc(p["authority"])}' if p["authority"] else "") + "</span></span></li>"
         for p in f["permits"])
     return (_h2("permits", L["sec_permits"], len(f["permits"])) + f'<ul class="rows">{rows}</ul>'
-            + f'<p class="note">{esc(L["permits_note"])}</p>')
+            + f'<p class="note">{esc(L["permits_note"])}</p>' + _section_src(f, L, lang, "permits"))
 
 
 def _obligations(f: dict, L: dict, lang: str) -> str:
@@ -264,6 +286,8 @@ def _obligations(f: dict, L: dict, lang: str) -> str:
     if f["obligations_generic"]:
         gen = "; ".join(o["obligation"].split("(")[0].split(".")[0].strip() for o in f["obligations_generic"])
         out.append(f'<p class="note">{esc(L["oblig_generic"].format(items=gen))}</p>')
+    if f["obligations"] or f["obligations_generic"]:
+        out.append(_section_src(f, L, lang, "obligations"))
     return "".join(out)
 
 
@@ -311,7 +335,8 @@ def _hs(f: dict, L: dict, lang: str) -> str:
     items = "".join(f'<li><span class="r-main"><span class="mono">{esc(h["hs6"])}</span> {esc(pick(h))}'
                     + (f' <span class="sub">({esc(h["description"])})</span>' if h["description"] else "") + "</span></li>"
                     for h in f["hs"])
-    return "".join(out) + f'<ul class="rows hs">{items}</ul><p class="note">{esc(L["hs_note"])}</p>'
+    return ("".join(out) + f'<ul class="rows hs">{items}</ul><p class="note">{esc(L["hs_note"])}</p>'
+            + _section_src(f, L, lang, "hs"))
 
 
 def _related(rel: list[dict], L: dict, lang: str) -> str:
@@ -325,7 +350,7 @@ def _related(rel: list[dict], L: dict, lang: str) -> str:
 def _sources(f: dict, L: dict, lang: str, updated: str) -> str:
     """Quiet block at the end of the content: sources, data date, disclaimer, update date."""
     items = "".join(f'<li><a href="{esc(s["url"])}" rel="nofollow noopener">{esc(s[lang])}</a></li>' for s in labels.SOURCES)
-    return ('<section class="quiet">' + _h2("sources", L["sec_sources"]) + f'<ul>{items}</ul>'
+    return ('<section class="sec sp-sources">' + _h2("sources", L["sec_sources"]) + f'<ul>{items}</ul>'
             + (f'<p class="note">{esc(L["data_date"].format(date=f["lastmod"]))}</p>' if f["lastmod"] else "")
             + f'<footer class="pagefoot"><p>{esc(L["disclaimer"])}</p><p>{esc(L["updated"].format(date=updated))} · '
             f'<a href="{urls.app_path(lang)}">ChemIP</a> · <a href="{urls.hub_path(lang)}">{esc(L["crumb_hub"])}</a></p></footer>'
@@ -335,19 +360,20 @@ def _sources(f: dict, L: dict, lang: str, updated: str) -> str:
 def _toc(f: dict, L: dict, related: list[dict]) -> str:
     """Section anchors in page order (only sections that are rendered), with their counts."""
     c = f["counts"]
-    items = [("structure", L["toc_struct"], None)] if f.get("structure") else []
-    items += [("msds", L["toc_msds"], len(f["hazards"]["h_statements"]) if f["has_msds"] else None),
+    items = [("msds", L["toc_msds"], len(f["hazards"]["h_statements"]) if f["has_msds"] else None),
              ("kr", L["toc_kr"], c["kr_lists"])]
-    if _incident_cases(f):
-        items.insert(-1, ("incidents", L["toc_incidents"], _incident_cases(f)["total"]))
     if f["permits"]:
         items.append(("permits", L["toc_permits"], len(f["permits"])))
-    items += [("obligations", L["toc_oblig"], len(f["obligations"])), ("controlled", L["toc_controlled"], len(f["controlled"])),
-              ("intl", L["toc_intl"], c["foreign_lists"]), ("hs", L["toc_hs"], len(f["hs"]))]
+    items += [("obligations", L["toc_oblig"], len(f["obligations"])), ("intl", L["toc_intl"], c["foreign_lists"]),
+              ("controlled", L["toc_controlled"], len(f["controlled"])), ("hs", L["toc_hs"], len(f["hs"]))]
+    if f.get("structure"):
+        items.append(("structure", L["toc_struct"], None))
+    if _incident_cases(f):
+        items.append(("incidents", L["toc_incidents"], _incident_cases(f)["total"]))
     if related:
         items.append(("related", L["toc_related"], None))
     items.append(("sources", L["toc_sources"], None))
-    return components.toc(items, L["toc_title"], L["toc_label"])
+    return components.toc(items, L["toc_title"], L["toc_label"], sheet=True)
 
 
 def _ld(f: dict, L: dict, lang: str, desc: str, path: str, crumbs: list[tuple[str, str]]) -> list[dict]:
@@ -386,12 +412,17 @@ def page(f: dict, *, lang: str, indexable: bool, related: list[dict], list_pages
     switch = (layout.lang_switch(L["lang_other"], L["lang_other_code"], urls.cas_path(f["cas"], L["lang_other_code"]))
               if has_en else "")
     f = {**f, "_lang": lang}
-    sections = [_structure(f, L, name), _msds(f, L, lang), _incidents(f, L, lang), _kr(f, L, list_pages, lang), _permits(f, L), _obligations(f, L, lang),
-                _controlled(f, L, lang), _intl(f, L, lang), _hs(f, L, lang), _related(related, L, lang)]
-    content = "".join(components.card(s) for s in sections) + _sources(f, L, lang, updated)
+    # design standard 4.7 order: hazards, Korean regulation (lists -> permits -> duties), foreign, trade controls + HS,
+    # structure and identifiers, incidents, related, sources
+    sections = [_msds(f, L, lang), _kr(f, L, list_pages, lang), _permits(f, L, lang), _obligations(f, L, lang),
+                _intl(f, L, lang), _controlled(f, L, lang), _hs(f, L, lang), _structure(f, L, name), _incidents(f, L, lang),
+                _related(related, L, lang)]
+    content = "".join(components.section(s) for s in sections) + _sources(f, L, lang, updated)
+    summary_src = _srcline(f, L, lang, ("kosha", "law") if f["has_msds"] else ("law",))
+    head_html = render_hero.hero(f, L, lang, name=name, other=other, summary_html=_summary(f, L, name), href=href,
+                                 cta_key=cta, source_html=summary_src)
     body = [
         layout.crumbs([(a, b) for a, b in crumbs[:-1]] + [(crumbs[-1][0], None)]),
-        render_hero.hero(f, L, lang, name=name, other=other, summary_html=_summary(f, L, name), href=href, cta_key=cta),
-        f'<div class="cols">{_toc(f, L, related)}<div class="content">{content}</div></div>',
+        f'<div class="sp">{head_html}<div class="cols">{_toc(f, L, related)}<div class="content">{content}</div></div></div>',
     ]
     return layout.document(lang=L["lang"], head_html=head, body_html="".join(body), switch_html=switch)

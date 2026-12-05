@@ -28,6 +28,12 @@ const GLOSSARY_CALC_TERM_CAT = {
   stability_class: "tox", dispersion_sigma: "tox", effective_height: "tox", wind_speed: "tox", emission_rate: "tox",
   vessel_head: "unitop", tangent_line: "unitop", liquid_level: "unitop", dry_bulb: "unitop", relative_humidity: "unitop",
   humidity_ratio: "unitop", dew_point: "unitop", moist_enthalpy: "unitop", specific_volume: "unitop",
+  // 2026-12-06: 제어기 튜닝 용어는 공정제어, 적용 법규 판정기 용어는 공정안전·규제로(계산기 묶음 process·chem 이 열역학으로 보내던 것)
+  tuning_rules: "control", ultimate_gain: "control", ultimate_period: "control", closed_loop_tc: "control", two_point_fit: "control",
+  iae: "control", rhp_roots: "control", crossover_freq: "control", oscillation_period: "control",
+  apl_psm_r: "psm", apl_psm_quantity: "psm",
+  apl_cca_tier: "reg", apl_cca_quantity: "reg", apl_dike_capacity: "reg", apl_physical_state: "reg", apl_facility_type: "reg",
+  apl_multiple: "reg", apl_max_holding: "reg",
 };
 
 // 시험 key(자료 파일의 exams) — 이름은 GLOSSARY_LABELS.exams

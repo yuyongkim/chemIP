@@ -4,6 +4,8 @@
 // - chemHdrStructureSrc: PubChem CID → 구조식 그림 주소(CID 없으면 "")
 // - chemHdrStructure: 물성 파일의 미리 그린 구조식(structure.svg, 2026-12-05) 먼저, 없으면 PubChem 그림 → { img, smiles, own }
 // - chemHdrRegFlags: MSDS 15항·2항에서 찾은 규제 표시(regChips 그대로)
+// - chemHdrTally: 집계 줄(2026-12-06 디자인 표준 4.7 #2) — 수출입 통제 자료 수입·수출(regCounts, 정적 페이지와 같은 정의) → 항목 [{ k, n, j, tab, anchor }]
+// - chemAskHref: "이 물질에 대해 질문 →" 주소(질문 화면이 등록돼 있고 CHEM_ASK.enabled 일 때만, 아니면 "")
 
 const CHEM_HDR_H_MAX = 6;
 const CHEM_HDR_STRUCT_URL = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/PNG?image_size=300x300";
@@ -68,4 +70,40 @@ function chemHdrRegFlags(sections) {
   return regChips([rows(15), rows(2)]);
 }
 
-Object.assign(window, { CHEM_HDR_H_MAX, chemHdrCleanText, chemHdrIds, chemHdrHazards, chemHdrStructureSrc, chemHdrStructure, chemHdrRegFlags });
+// 집계 줄 항목. 숫자 정의는 regCounts(reg_counts.jsx) — 정적 물질 페이지 요약과 같은 정의다
+// (의무 = 수입·수출 합에서 공통 의무 뺌, 해외 = 상대국 법령 목록 두 방향 합에서 재고 목록 뺌).
+// imp·exp: 수출입 통제 응답(상대국 없음, 수입·수출). 자료원이 아직 준비되지 않은 항목(sources_status)은 뺀다(0 으로 보이면 "없음"으로 읽힌다).
+// 의무·해외는 두 방향이 다 와야 그린다(한 방향만으로 세면 정적 페이지와 숫자가 달라진다).
+// tab·anchor: 누르면 열 탭과 그 안의 절 id(TRADE_ANCHORS · 국가별 규제 #intl-regulation).
+function chemHdrTally(imp, exp) {
+  const ok = (d) => !!d && !d.error;
+  if (!ok(imp) || typeof regCounts !== "function") return [];
+  const both = ok(exp);
+  const c = regCounts(imp, both ? exp : null);
+  const A = typeof TRADE_ANCHORS !== "undefined" ? TRADE_ANCHORS : {};
+  const ready = (g) => typeof tcSourceReady !== "function" || tcSourceReady(imp.sources_status, g);
+  const out = [];
+  if (ready("krLaw")) {
+    out.push({ k: "laws", n: c.laws, tab: "trade", anchor: A.krLaw });
+    out.push({ k: "lists", n: c.lists, tab: "trade", anchor: A.krLaw });
+  }
+  if (ready("permits")) out.push({ k: "permits", n: c.permits, tab: "trade", anchor: A.permits });
+  if (both && ready("obligations")) out.push({ k: "oblig", n: c.obligations, tab: "trade", anchor: A.obligations });
+  if (both && ready("intlLists")) out.push({ k: "foreign", n: c.foreign, j: c.juris, tab: "regulation", anchor: "intl-regulation" });
+  out.push({ k: "hs", n: c.hs, tab: "trade", anchor: A.hs });
+  return out;
+}
+
+// 질문 화면 연결(2026-12-06). enabled 를 끄면 링크 자리는 남고 보이지 않는다. 화면이 등록돼 있지 않아도 보이지 않는다.
+const CHEM_ASK = { enabled: true, view: "assistant" };
+function chemAskHref(selected, name, screens) {
+  const cas = (selected && selected.cas_no) || "";
+  const has = (screens || []).some(v => v && v.k === CHEM_ASK.view);
+  if (!CHEM_ASK.enabled || !has || !cas || typeof assistantHref !== "function") return "";
+  return assistantHref({ cas, name });
+}
+
+Object.assign(window, {
+  CHEM_HDR_H_MAX, chemHdrCleanText, chemHdrIds, chemHdrHazards, chemHdrStructureSrc, chemHdrStructure, chemHdrRegFlags,
+  chemHdrTally, CHEM_ASK, chemAskHref,
+});

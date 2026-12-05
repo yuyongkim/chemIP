@@ -22,8 +22,8 @@ const babel = require(path.join(CHEMIP, "vendor", "babel.min.js"));
 // index.html 순서대로, React 화면이 아닌 모듈만(계산기 정의·용어집·문구·통합 검색 순수 모듈).
 const CALC_PURE = /^calc_(?!view|nav|form|field|table_field|table_out|results|notes|unit_select|substance_link)[a-z0-9_]+\.jsx$/;
 const US_PURE = /^usearch_(labels|labels_en|core|link|provider_[a-z]+|providers)\.jsx$/;
-// 용어사전 자료·순수 모듈(화면 컴포넌트 glossary_view·toolbar·index_bar·entry·entry_meta 는 뺀다) — 용어 묶음이 GLOSSARY_ENTRIES 를 읽는다.
-const GL_PURE = /^glossary_(?!view|toolbar|index_bar|entry\.|entry_meta)[a-z_]+\.jsx$/;
+// 용어사전 자료·순수 모듈(화면 컴포넌트 glossary_view·search_box·home·list*·detail* 등은 뺀다) — 용어 묶음이 GLOSSARY_ENTRIES 를 읽는다.
+const GL_PURE = /^glossary_(?!view|search_box|popular|cat_tiles|initial_grid|home|list|detail|nav_link|term_chips|section|copy_link)[a-z_]+\.jsx$/;
 const EXTRA = [
   "lang.jsx", "data.jsx", "data_en.jsx", "app_labels.jsx", "app_labels_en.jsx", "product_labels.jsx", "product_labels_en.jsx",
   "chem_name_core.jsx", "product_msds_helpers.jsx", "term_glossary.jsx", "term_glossary_en.jsx",

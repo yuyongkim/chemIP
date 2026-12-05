@@ -1,6 +1,6 @@
-// 물질 머리 · 위험 표시 줄 — 그림문자(이름 붙임) | 신호어 | H 문구(앞 6개, 나머지는 MSDS 탭으로).
+// 물질 상세 · 유해성 절(2026-12-06 디자인 표준 4.7 #4) — 신호어 배지 | 그림문자(이름 붙임) | H 문구(코드 고정폭 + 문장, 앞 6개, 나머지는 MSDS 탭으로).
 // 자료: MSDS 2항(ghsSection2), 영어 화면은 GHS 문구표(fetchGhsPhrases). 줄 모양: chemHdrHazards. 2항이 없으면 그리지 않는다.
-// 문구: PRODUCT_LABELS.chem.hdr, 그림문자 이름·신호어 GHS_LABELS. 스타일: product_detail.css .pd-hz*
+// 틀: PdSection(product_section.jsx). 문구: PRODUCT_LABELS.chem.hdr, 그림문자 이름·신호어 GHS_LABELS. 스타일: product_sheet.css .pd-hz*
 
 function ChemHeaderHazard({ sections, goTab }) {
   const H = PRODUCT_LABELS.chem.hdr;
@@ -10,7 +10,11 @@ function ChemHeaderHazard({ sections, goTab }) {
   if (!g.has || (!g.pictograms.length && !g.signal && !g.hazards.length)) return null;
   const hz = chemHdrHazards(g, phrases, CHEMIP_LANG);
   return (
-    <section className="pd-hz" aria-label={H.hazardAria}>
+    <PdSection id="pd-hazard" title={H.hazardTitle} aria={H.hazardAria} source={H.hazardSource}>
+      <p className="pd-hz-signal">
+        <span className="pd-hz-k">{H.signal}</span>
+        <span className={`pd-badge is-${g.signal || "none"}`}>{G.signal[g.signal || "none"]}</span>
+      </p>
       {g.pictograms.length > 0 && (
         <ul className="pd-hz-picts">
           {g.pictograms.map(code => (
@@ -21,19 +25,15 @@ function ChemHeaderHazard({ sections, goTab }) {
           ))}
         </ul>
       )}
-      <div className={`pd-hz-signal is-${g.signal || "none"}`}>
-        <small>{H.signal}</small>
-        <b>{G.signal[g.signal || "none"]}</b>
-      </div>
       {hz.shown.length > 0 && (
         <ul className="pd-hz-codes">
           {hz.shown.map(h => <li key={h.code}><code>{h.code}</code><span>{h.text}</span></li>)}
-          {hz.more > 0 && (
-            <li className="pd-hz-more"><button type="button" onClick={() => goTab("msds")}>{H.moreH(hz.more)}</button></li>
-          )}
         </ul>
       )}
-    </section>
+      {hz.more > 0 && (
+        <button type="button" className="pd-textbtn pd-hz-more" onClick={() => goTab("msds")}>{H.moreH(hz.more)} →</button>
+      )}
+    </PdSection>
   );
 }
 

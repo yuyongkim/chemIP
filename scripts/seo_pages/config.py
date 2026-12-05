@@ -4,7 +4,10 @@ Other modules import from here. Nothing else hard-codes a path, tier size, URL o
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import re
 from urllib.parse import quote
 
 # ---- source (read-only) ----
@@ -12,6 +15,10 @@ PROJECT = r"G:\MSDS"
 TERM_DB = os.path.join(PROJECT, "data", "terminology.db")
 # country names: the SPA's single source (parsed read-only, never imported as code)
 INTL_REGIONS_JSX = os.path.join(PROJECT, "frontend", "public", "chemip", "intl_regions.jsx")
+# site menu of the header and footer (2026-12-06, design standard 4.8): the SPA's single source, JSON block parsed by nav_data.py
+NAV_DATA_JSX = os.path.join(PROJECT, "frontend", "public", "chemip", "nav_data.jsx")
+# counting rules shared with the app's substance-header tally (2026-12-06): JSON block parsed below (REG_COUNT_RULES)
+REG_COUNTS_JSX = os.path.join(PROJECT, "frontend", "public", "chemip", "reg_counts.jsx")
 # live SEO seed list (Next route /chemip/cas/[cas] + live sitemap). Parsed at build time (seeds.py), never copied.
 SEED_TS = os.path.join(PROJECT, "frontend", "lib", "chemip-seed.ts")
 # search-console verification file that must ship at the site root on Pages
@@ -122,7 +129,21 @@ APP_ASSET_BASE = "/chemip/"
 # the pages' own stylesheet (styles.py → out/<SITE_CSS_DIR>/site.<hash>.css, linked by every page; cached long by
 # deploy/cloudflare/site_rules.mjs because the hash changes with the content)
 SITE_CSS_DIR = "seo-assets"
-TOKENS_CSS = APP_ASSET_BASE + "tokens.css"       # the app's design tokens (frontend/public/chemip/tokens.css)
+TOKENS_CSS_FILE = os.path.join(PROJECT, "frontend", "public", "chemip", "tokens.css")
+
+
+def _file_version(path: str) -> str:
+    """First 10 hex digits of the file's SHA-256 ("" if missing): a cache-busting ?v= that changes with the content."""
+    try:
+        with open(path, "rb") as fh:
+            return hashlib.sha256(fh.read()).hexdigest()[:10]
+    except OSError:
+        return ""
+
+
+# 2026-12-06: versioned, because Pages caches /chemip/* long and the pages must pick up token changes (header/footer redesign)
+TOKENS_CSS_VERSION = _file_version(TOKENS_CSS_FILE)
+TOKENS_CSS = APP_ASSET_BASE + "tokens.css" + (f"?v={TOKENS_CSS_VERSION}" if TOKENS_CSS_VERSION else "")  # the app's design tokens
 FONT_CSS = APP_ASSET_BASE + "vendor/fonts/pretendard-gov/pretendardvariable-gov-dynamic-subset.css"  # loaded async
 GHS_PICTOGRAM = APP_ASSET_BASE + "assets/ghs/{code}.svg"  # GHS01…GHS09 pictograms shipped with the app
 
@@ -167,13 +188,27 @@ THRESHOLD_GRID = {
     "foreign_lists_min": (1, 2, 3, 5),
 }
 
+# Counting rules, defined once in the app's frontend/public/chemip/reg_counts.jsx (strict JSON between the
+# REG-COUNT-JSON markers, parsed read-only) so the app's substance-header tally and these pages count the same way.
+def _reg_count_rules() -> dict:
+    with open(REG_COUNTS_JSX, encoding="utf-8") as fh:
+        m = re.search(r"/\*REG-COUNT-JSON-BEGIN\*/(.*?)/\*REG-COUNT-JSON-END\*/", fh.read(), re.S)
+    if not m:
+        raise SystemExit(f"config: no REG-COUNT-JSON block in {REG_COUNTS_JSX}")
+    return json.loads(m.group(1))
+
+
+REG_COUNT_RULES = _reg_count_rules()
 # Inventory-style lists say "this substance exists in commerce", not "this substance is regulated".
 # They are shown on the page but never counted toward the quality bar or score.
-INVENTORY_LIST_IDS = frozenset({"US_TSCA_INVENTORY", "CA_DSL", "CA_NDSL", "AU_AIIC_INVENTORY"})
-INVENTORY_NCIS_CATEGORIES = frozenset({"기존화학물질"})
+INVENTORY_LIST_IDS = frozenset(REG_COUNT_RULES["inventory_list_ids"])
+INVENTORY_NCIS_CATEGORIES = frozenset(REG_COUNT_RULES["inventory_ncis_categories"])
+_KR_SKIP = REG_COUNT_RULES["kr_list_skip"]
+
+
 # kr_lists files that are not statutory lists (summaries / unverified bundles)
 def is_real_kr_list(list_id: str) -> bool:
-    return bool(list_id) and "unverified" not in list_id.lower() and not list_id.startswith("_")
+    return bool(list_id) and _KR_SKIP["contains"] not in list_id.lower() and not list_id.startswith(_KR_SKIP["prefix"])
 
 
 # ---- SPA language alternates + glossary section of the sitemap (added 2026-10-31) ----
@@ -193,10 +228,8 @@ GLOSSARY_VIEW = "glossary"
 # 2026-11-03: the SPA term URLs all carry the SPA canonical (one page to Google), so the sitemap lists the static glossary
 # pages below instead. Set True only if the SPA ever serves its own canonical per term.
 GLOSSARY_IN_SITEMAP = False
-GEO_COOKIE = "chemip-geo"                   # ISO country set by the Worker (cloudflare/worker/src/lib/geo_lang.js)
-GEO_TRACE_URL = "/cdn-cgi/trace"            # Cloudflare's own "loc=XX" answer, used when the cookie is missing
-GEO_HOME = "KR"
-GEO_DISMISS_KEY = "chemip-geo-en-dismissed"  # localStorage: the visitor closed or used the English notice
+# Language auto-switch (2026-12-06): cookie / storage names, home country and trace URL live in one place,
+# frontend/public/chemip/geo_lang_core.jsx (GEO_LANG), inlined by layout.geo_lang_script.
 SITEMAP_DIR = "sitemaps"  # sitemap.xml = index of <OUT>/sitemaps/<group>.xml (sitemap.py GROUPS, 2026-11-22)
 # 2026-11-22 priority sitemap: Google left 4,361 URLs "Discovered - currently not indexed" (new domain, no links). Only
 # these groups are listed in sitemap.xml; the other group files are still written (IndexNow, later expansion) and every
@@ -225,6 +258,8 @@ GLOSSARY_HUB_PICKS = ("psm", "hazop", "lopa", "sif", "sil", "bleve", "flash_poin
                       "twa", "stel", "ld50", "msds", "ghs", "reach", "ppm")
 GLOSSARY_HUB_CAT_SAMPLE = 4  # sample terms on each category tile of the hub
 GLOSSARY_TERM_CALCS = 2      # calculators whose formulas are shown on a term page (its own calculator first)
+# 2026-12-06 "실무 활용" / "자주 묻는 질문" cards on term pages (glossary_guide.py; notes from the SPA's glossary_guide_*.jsx).
+GLOSSARY_FAQ_LD_MIN = 2      # FAQPage JSON-LD only when the term has at least this many FAQ items in that language
 # 2026-12-06 "관련 KOSHA 기술지침" on term pages (kosha_match.py rules, kosha_guides_export.py writes, kosha_guides.py loads).
 # Source = the EPC project's KOSHA Guide full-text DB and API index, read-only (mode=ro); never written. Licence (공공누리
 # type) unconfirmed: pages show code, title, year, the KOSHA link and at most a short excerpt, never full text.

@@ -16,6 +16,22 @@ ChemIP 를 허브로 두고, 같은 PC 의 다른 프로젝트 자료를 CAS 로
 | `tceq_event_store.py` | CAS → 텍사스 TCEQ 배출사고 보고(건수·연도·파운드 신고값 합계·배출점 종류 분포·EPC 분야·카운티·최근 보고) | `data/tceq_event_cas_index.db` (`scripts/build_tceq_event_index.py` 가 Environment `data/processed/track_11_events`·`p1p/cache` CSV 에서 만듦. 이름 → CAS 는 `scripts/tceq_event_mapping.py`) |
 | `kr_permit_context_store.py` | CAS → 한국 통합허가 실제 사례(배출기준 분포·업종·처리기간·CleanSYS 배출량), 물질군은 family_parent·related 로 함께 | `data/kr_permit_context.db` (`scripts/build_kr_permit_context.py` 가 Environment `data/processed/intl/kr/` CSV 에서 만듦. 이름 → CAS 검토표 `scripts/kr_permit_context_names.json`) |
 
+### 질문하기(`/api/assistant`, 라우트 `backend/api/routes/assistant.py`) — Chem_Eng 하이브리드 RAG
+
+| 파일 | 책임 |
+|---|---|
+| `assistant_policy.py` | 데이터만: 허용 출처 표(`ALLOWED_SOURCES`, (source, source_type) 쌍·화면 이름·출처 표기·라이선스), Chem_Eng 검색 요청값(금지 출처 k=0), 모델, 입력·출력 크기, 시간 제한, 동시 처리·캐시, 요청 한도 |
+| `assistant_filter.py` | 순수: Chem_Eng 응답의 모든 근거 항목 → 허용 표에 있는 것만(응답 키가 아니라 항목의 source·source_type 으로), 표 순서·중복 제거·주소 검사 → 인용 목록 |
+| `assistant_prompt.py` | 순수: 고정 문구(못 찾음·고지), 답 언어, 검색어(물질 이름 붙이기), 시스템 지시 + `<sources>`·`<question>` 구분 메시지, 답 정리(지시문 유출이면 버림), `[n]` 읽기 |
+| `assistant_client.py` | 바깥 호출: Chem_Eng `POST /api/hybrid/query`(검색만 쓰고 그쪽 답 문장은 버림)·`HEAD /api/hybrid/health`, Ollama `POST /api/chat`(think=false). 실패 → `AssistantUnavailable` |
+| `assistant_errors.py` | 오류 종류: Unavailable(503 offline)·Busy(429)·Rejected(400) |
+| `assistant_service.py` | 한 건 처리: 캐시 → 동시 처리 칸 → 검색 → 허용 근거 없으면 "근거 자료에서 찾지 못했습니다"(LLM 안 부름) → 합성 → 인용·고지 |
+
+- 공개 답변에 쓰지 않는 Chem_Eng 자료: chemeng.co.kr 게시글과 그 파생(팩트 카드·관계 그래프), StackExchange(CC BY-SA), Reddit, LibreTexts(책마다 라이선스가 다르고 행별 기록 없음), substance_chain. 이유는 `assistant_policy.py` 머리말. 출처를 더하려면 표에 한 줄(라이선스·출처 표기 확인 후).
+- 한도: 접속 주소별 시간당 10·하루 30, 전체 시간당 150·하루 500. 공개 사이트 요청은 Worker 가 이용자별로 먼저 세고(PC 는 Worker 를 한 묶음 `worker` 로 본다), 동시 처리는 2건.
+- 시간: Chem_Eng 45 s + 합성 30 s ≤ Next `proxyTimeout` 85 s(`frontend/next.config.ts`) < Worker 90 s < 화면 95 s. Chem_Eng 서비스는 `Chem_Eng/start_all.bat`(포트 8003, Ollama `gemma3:4b`)로 띄운다.
+- 질문 글은 로그에 남기지 않는다(근거 수·시간만). 같은 질문의 답은 메모리에 1시간 둔다.
+
 나라별 임계량 kg 환산은 연동이 아니라 ChemIP 자체 데이터라 `backend/core/intl_quantity.py` 에 있다.
 
 - eMARS 사례는 CC BY 4.0 이라 화면에 출처 문구를 붙인다(`incident_store.ATTRIBUTION`).
