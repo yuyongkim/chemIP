@@ -27,6 +27,7 @@ const APP_SCREENS = [
   { k: "reg", Component: RegView }, // 규제 목록·최근 변경·RSS(?view=reg&list=<id>, reg_view.jsx) — 통합 검색·화면 바로가기로 연다
   { k: "prtr", parent: "product", Component: PrtrMapView }, // 취급 사업장 지도(?view=prtr&cas=<CAS>, prtr_map_view.jsx) — 물질 화면 취급 사업장 패널·통합 검색으로 연다
   { k: "ghslabel", parent: "calc", Component: GhsLabelView }, // 경고표지 만들기(?view=ghslabel&chem=<chem_id>, ghs_label_view.jsx) — 물질 머리 링크·통합 검색으로 연다
+  { k: "struct", parent: "product", Component: StructView }, // 구조식 검색(?view=struct&smiles=&mode=, struct_view.jsx) — 물질 머리 구조식 "비슷한 구조 찾기"·메뉴·처음 화면 바로 가기로 연다
   { k: "compat", parent: "calc", Component: CompatView }, // 저장 혼촉 매트릭스(?view=compat&cas=CAS1,CAS2, compat_view.jsx) — 계산기 화면 안전 도구 줄·통합 검색으로 연다
   { k: "hazop", parent: "calc", Component: HazopView }, // HAZOP 워크시트 작성기(?view=hazop, hazop_view.jsx) — 계산기 화면 안전 도구 줄·통합 검색으로 연다
   { k: "applicability", parent: "calc", Component: AplView }, // 적용 법규 판정기(?view=applicability, apl_view.jsx) — 계산기 화면 안전 도구 줄·통합 검색으로 연다

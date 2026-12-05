@@ -77,7 +77,11 @@
 .pd-side { min-width: 0; padding-bottom: calc(var(--unit) * 5); }
 .pd-struct { margin: 0 0 calc(var(--unit) * 3); border: 1px solid var(--border); border-radius: var(--r-3); background: #fff; display: grid; justify-items: center; padding: calc(var(--unit) * 2) calc(var(--unit) * 2) calc(var(--unit) * 1.5); }
 .pd-struct img { display: block; width: 100%; max-width: 200px; aspect-ratio: 1; object-fit: contain; filter: brightness(1.041); } /* PubChem PNG 바탕은 #f5f5f5(245) — 245×1.041≈255 로 흰 칸과 맞춘다(2026-12-05 QA: multiply 로는 흰 칸 위에서 회색이 남았다) */
-.pd-struct figcaption { justify-self: end; font-size: calc(11px * var(--fs)); color: #6b7280; }
+.pd-struct figcaption { justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(var(--unit) * 1) calc(var(--unit) * 2); font-size: calc(11px * var(--fs)); color: #6b7280; }
+/* ChemIP 가 RDKit 으로 그린 SVG(투명 바탕·240×200) — PubChem PNG 용 밝기 보정은 쓰지 않는다 */
+.pd-struct.is-own img { aspect-ratio: 6 / 5; filter: none; }
+.pd-struct-find { color: var(--accent); font-weight: 600; text-decoration: none; }
+.pd-struct-find:hover { text-decoration: underline; }
 .pd-side-actions { display: grid; gap: calc(var(--unit) * 2); }
 .pd-side-actions form { margin: 0; }
 .btn.pd-side-btn { width: 100%; height: calc(var(--unit) * 11); justify-content: flex-start; gap: calc(var(--unit) * 2); font-size: calc(14px * var(--fs)); font-weight: 600; }

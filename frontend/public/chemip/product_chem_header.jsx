@@ -49,7 +49,7 @@ function ChemHeader({ selected, sections, loading, error, setTab }) {
         <ChemHeaderIds ids={ids} />
         <ChemHeaderHazard sections={sections} goTab={goTab} />
       </div>
-      <ChemHeaderSide selected={selected} sections={sections} structSrc={chemHdrStructureSrc(facts.data)} name={primary} goTab={goTab} />
+      <ChemHeaderSide selected={selected} sections={sections} struct={chemHdrStructure(facts.data)} name={primary} goTab={goTab} />
       <div className="pd-hdr-wide">
         <KeyFactsStrip selected={selected} facts={facts.data || null} />
         <ChemHeaderRegs sections={sections} goTab={goTab} />

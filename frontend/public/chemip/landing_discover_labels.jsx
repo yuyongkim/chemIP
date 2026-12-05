@@ -32,6 +32,7 @@ const LANDING_DISCOVER_KO = {
       calc: { title: "공학 계산기", desc: "ppm ↔ mg/m³, 혼합물 폭발하한, 환기량, 배관 압력손실 등 실무 계산." },
       label: { title: "GHS 경고 표지 만들기", desc: "MSDS 2항으로 그림문자·신호어·유해·위험 문구를 넣은 표지를 인쇄합니다." },
       compat: { title: "저장 혼촉 확인", desc: "같이 두면 위험한 물질 짝을 확인합니다." },
+      struct: { title: "구조식 검색", desc: "구조식을 그리거나 SMILES 를 넣어 같은·비슷한 물질과 부분 구조를 찾습니다." },
       mixghs: { title: "혼합물 GHS 분류", desc: "성분과 함량을 넣으면 혼합물의 GHS 분류와 그림문자를 계산합니다." },
       glossary: { title: "화학안전 용어사전", desc: "공정안전·산업위생·위험물·규제 용어를 쉬운 말로 풀었습니다." },
     },

@@ -2,13 +2,13 @@
 // KOSHA 원문은 MSDS 탭 머리 단추(msds_kosha_link.jsx)와 같은 POST 양식(msdsKoshaOriginal). KOSHA 물질이 아니면 그 단추는 없다.
 // 문구: PRODUCT_LABELS.chem.hdr · PRODUCT_LABELS.msds.kosha. 스타일: product_detail.css .pd-side*
 
-function ChemHeaderSide({ selected, sections, structSrc, name, goTab }) {
+function ChemHeaderSide({ selected, sections, struct, name, goTab }) {
   const H = PRODUCT_LABELS.chem.hdr;
   const K = PRODUCT_LABELS.msds.kosha;
   const kosha = msdsKoshaOriginal(selected, sections);
   return (
     <aside className="pd-side">
-      <ChemStructure src={structSrc} name={name} />
+      <ChemStructure struct={struct} name={name} />
       <div className="pd-side-actions">
         {kosha && (
           <form method="post" action={kosha.action} target="_blank" rel="noopener noreferrer">

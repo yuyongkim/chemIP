@@ -25,6 +25,7 @@ const LANDING_TOOLS = [
   { k: "reg", icon: "layers", views: ["reg"] },
   { k: "law", icon: "doc", views: ["law"] },
   { k: "calc", icon: "flask", views: ["calc"], count: "CALC_REGISTRY" },
+  { k: "struct", icon: "hexagon", views: ["struct"] }, // 2026-12-05 구조식 검색
   { k: "applicability", icon: "check", views: ["applicability"] },
   { k: "label", icon: "shield", views: ["ghslabel"] },
   { k: "compat", icon: "bolt", views: ["compat"] },

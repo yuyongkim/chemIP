@@ -67,8 +67,10 @@ def _prop_rank(row: dict, kosha_ids: set[str]) -> tuple:
     return (row["chem_id"] not in kosha_ids, row["value_num"] is None, not row["origin"], row["chem_id"] or "")
 
 
-def facts_object(cas: str, id_rows, prop_rows, transport_rows, oel_rows, oel_text_rows, sources: dict) -> dict:
-    """One f/<CAS>.json body. Rows are dicts with the DB column names."""
+def facts_object(cas: str, id_rows, prop_rows, transport_rows, oel_rows, oel_text_rows, sources: dict,
+                 structure: dict | None = None) -> dict:
+    """One f/<CAS>.json body. Rows are dicts with the DB column names. structure = {"smiles", "svg"?} from
+    data/struct_cache/structures.json (structures.mjs, RDKit.js drawing of the PubChem SMILES) or None."""
     kosha_terms = {v for t, v, s in id_rows if t == "kosha_id" and s == "chemip_terms"}
     ids = {}
     for t in ID_TYPES:
@@ -98,6 +100,7 @@ def facts_object(cas: str, id_rows, prop_rows, transport_rows, oel_rows, oel_tex
         "oel": oel,
         "oel_text": oel_text,
         "sources": {s: sources[s] for s in sorted(used) if s in sources},
+        **({"structure": {k: structure[k] for k in ("smiles", "svg") if structure.get(k)}} if structure and structure.get("smiles") else {}),
     }
 
 

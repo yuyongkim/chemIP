@@ -7,7 +7,7 @@ const APP_MENU = [
   { k: "landing", icon: "layers" },
   { k: "product", icon: "search" },
   { k: "regs", icon: "shield", items: ["reg", "law", "applicability"] },
-  { k: "tools", icon: "flask", items: ["calc", "ghslabel", "compat", "mixghs", "hazop"] },
+  { k: "tools", icon: "flask", items: ["calc", "struct", "ghslabel", "compat", "mixghs", "hazop"] },
   { k: "glossary", icon: "book" },
   { k: "feed", icon: "bolt" },
 ];

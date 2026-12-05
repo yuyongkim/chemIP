@@ -2,6 +2,7 @@
 // - chemHdrIds: 식별번호 칸(CAS·분자량·EC·UN, 값 있는 것만)
 // - chemHdrHazards: MSDS 2항 H 문구(H 코드만, 화면 언어 글, 앞 max 개 + 남은 수)
 // - chemHdrStructureSrc: PubChem CID → 구조식 그림 주소(CID 없으면 "")
+// - chemHdrStructure: 물성 파일의 미리 그린 구조식(structure.svg, 2026-12-05) 먼저, 없으면 PubChem 그림 → { img, smiles, own }
 // - chemHdrRegFlags: MSDS 15항·2항에서 찾은 규제 표시(regChips 그대로)
 
 const CHEM_HDR_H_MAX = 6;
@@ -55,9 +56,16 @@ function chemHdrStructureSrc(facts) {
   return /^\d+$/.test(cid) ? CHEM_HDR_STRUCT_URL.replace("{cid}", cid) : "";
 }
 
+// own = ChemIP 가 RDKit 으로 그린 그림(SVG data 주소)인가. smiles 가 있으면 구조식 검색 링크를 단다.
+function chemHdrStructure(facts) {
+  const st = (facts && facts.structure) || {};
+  const svg = st.svg ? structSvgDataUrl(st.svg) : "";
+  return { img: svg || chemHdrStructureSrc(facts), smiles: st.smiles || "", own: !!svg };
+}
+
 function chemHdrRegFlags(sections) {
   const rows = (n) => parseSectionRows((sections || []).find(s => s.section_seq === n));
   return regChips([rows(15), rows(2)]);
 }
 
-Object.assign(window, { CHEM_HDR_H_MAX, chemHdrCleanText, chemHdrIds, chemHdrHazards, chemHdrStructureSrc, chemHdrRegFlags });
+Object.assign(window, { CHEM_HDR_H_MAX, chemHdrCleanText, chemHdrIds, chemHdrHazards, chemHdrStructureSrc, chemHdrStructure, chemHdrRegFlags });

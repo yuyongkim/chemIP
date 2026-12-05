@@ -111,7 +111,7 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `product_chem_header.jsx` | 물질 상세 머리 셸(시안 05): 작은 줄(자료원·물질 ID·MSDS 수) → 이름 → 식별번호 → 위험 표시 → 주요 물성 → 해당 규제 → 링크 줄, 오른쪽 구조식·단추. 물성 파일 `useFacts` 를 한 번 받아 나눠 준다 |
 | `chem_header_core.jsx` | 위 머리 순수 함수: 식별번호 칸 `chemHdrIds`(CAS·분자량·EC·UN), H 문구 줄 `chemHdrHazards`, PubChem 구조식 주소 `chemHdrStructureSrc`, 규제 표시 `chemHdrRegFlags`(MSDS 15·2항 → `regChips`) |
 | `chem_header_ids.jsx` · `chem_header_hazard.jsx` · `chem_header_regs.jsx` | 머리 식별번호 칸(CAS 복사 단추) / 위험 표시 줄(그림문자·신호어·H 문구 6개 + 더 보기 → MSDS 탭) / 해당 규제 줄(+ 규제 전체 보기 → 규제·인허가 탭) |
-| `chem_header_side.jsx` · `chem_structure.jsx` | 머리 오른쪽: KOSHA MSDS 원문(새 창 POST)·MSDS 탭·경고표지 큰 단추 / PubChem CID 구조식 그림(못 받으면 숨김) |
+| `chem_header_side.jsx` · `chem_structure.jsx` | 머리 오른쪽: KOSHA MSDS 원문(새 창 POST)·MSDS 탭·경고표지 큰 단추 / 구조식 그림 — 물성 파일 `structure.svg`(RDKit 으로 미리 그림, `<img src=data:>`) 먼저, 없으면 PubChem CID 그림(못 받으면 숨김), SMILES 가 있으면 "비슷한 구조 찾기"(`?view=struct`) |
 | `product_tab_list.jsx` | **상세 탭 목록 데이터**(`PRODUCT_DETAIL_TABS`) — 탭 하나 = 한 줄. 탭 파일·`product_trade_controls.jsx` 뒤에 읽는다 |
 | `product_msds.jsx` | 탭 "MSDS"(16개 항목 격자·본문·§9·§15) |
 | `msds_kosha_data.jsx` | "KOSHA 원문 보기"가 여는 KOSHA 주소·넘기는 값(POST `chem_id`+`viewType`), 개정일 항목 코드 |
@@ -251,6 +251,15 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `safety_tools_labels.jsx` · `safety_tools_labels_en.jsx` | 안전 도구 문구(`SAFETY_LABELS_KO` / `_EN` → `SAFETY_LABELS`) |
 | `api_safety_tools.jsx` | 안전 도구 훅: 정적 `g/reactive_class.json`·`g/clp_annex6.json`(`useSafetyTables`), 고른 물질 MSDS(`useToolSubstances`), 물질 고르기 검색 |
 | `safety_tools_nav.jsx` · `safety_substance_picker.jsx` · `safety_basis.jsx` | 안전 도구 공용: 도구 목록(`SAFETY_TOOLS`, 한 줄 등록)·바로가기 줄(계산기 화면에도) / 물질 고르기 / 근거·참고용 안내 |
+| `struct_view.jsx` · `struct.css` | 화면 "구조식 검색"(`?view=struct&smiles=&mode=similar|substructure|exact`) 셸: 그리기 칸·SMILES 칸·찾는 방식·결과·근거(2026-12-05) |
+| `struct_draw_frame.jsx` | Ketcher 3.21(EPAM, Apache-2.0) 그리기 칸 — 같은 출처 iframe `vendor/ketcher/index.html`, ref 로 `getSmiles`·`getMolfile`·`setMolecule` |
+| `struct_results.jsx` | 결과 카드(RDKit SVG, 부분 구조는 일치 부분 강조·이름·CAS·유사도·물질 화면 링크) |
+| `struct_search_hook.jsx` | `useStructSearch` — RDKit 불러오기·목록·찾기(같은 물질·비슷한 구조·부분 구조) 상태 |
+| `struct_engine.jsx` | RDKit.js 2026.09.3(BSD, `vendor/rdkit/`) 불러오기(그 화면에서만, 7.5 MB wasm)·질의 지문·부분 구조 확인·결과 그림. 지문 설정은 `scripts/static_export/structures.mjs` 와 같다 |
+| `struct_core.jsx` | 순수 함수: 지문 글 풀기·Tanimoto·pattern 거르개·같은 물질(InChIKey)·주소. 시험 `frontend/scripts/tests/test_struct_core.cjs` |
+| `api_struct.jsx` | 정적 목록 `g/struct_index.json`·`g/struct_pat.json`(부분 구조를 고를 때만) 받기·훅 `useStructIndex` |
+| `struct_labels.jsx` · `struct_labels_en.jsx` | 구조식 검색·머리 구조식 문구 `STRUCT_LABELS` |
+| `vendor/rdkit/` · `vendor/ketcher/` | RDKit.js(git 에 있음) / Ketcher standalone(30 MB, git 에 없음 — `node frontend/scripts/vendor_ketcher.mjs` 로 받는다, 판·SHA-256 고정) |
 | `compat_view.jsx` · `compat_matrix.jsx` · `compat_pair_list.jsx` · `compat_classes.jsx` | 화면 "저장 혼촉 매트릭스"(`?view=compat&cas=A,B`) 셸 / 판정 표 / 짝별 이유 / 물질별 분류 |
 | `mixghs_view.jsx` · `mixghs_row.jsx` · `mixghs_result.jsx` · `mixghs_steps.jsx` | 화면 "혼합물 GHS 분류"(`?view=mixghs`) 셸 / 성분 한 행 / 결과·표지 요소(그림문자 `assets/ghs/GHS0N.svg`) / 단계별 근거 |
 | `hazop_data.jsx` · `hazop_labels.jsx` · `hazop_labels_en.jsx` | HAZOP 작성기 자료(변수×가이드워드 조합·설비·H 문구 → 유해성·위험도 척도·기록지 열, 문구 없음) / 문구·이탈 이름·제안 목록(`HAZOP_LABELS_KO` / `_EN` → `HAZOP_LABELS`) |

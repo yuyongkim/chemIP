@@ -59,6 +59,8 @@ const STATIC_LAYOUT = {
     intlAdd: { index: "g/intl_add.json", shard: n => `g/intl_add_${n}.json` },
     // p/ 내보내기 뒤에 적재한 국가별 규제 DB 코드(US DOT HMT·일본 化管法/安衛法 등) — 머리 + CAS 조각. 2026-11-01 추가, CONTRACT.md "g/intl_reg_add.json".
     intlRegAdd: { index: "g/intl_reg_add.json", shard: n => `g/intl_reg_add_${n}.json` },
+    // 구조식 검색 — 목록(CAS·이름·SMILES·InChIKey·Morgan 지문)과 부분 구조 거르개(pattern 지문, 고를 때만). 2026-12-05 추가, CONTRACT.md "g/struct_index.json".
+    struct: { index: "g/struct_index.json", pattern: "g/struct_pat.json" },
   },
 };
 

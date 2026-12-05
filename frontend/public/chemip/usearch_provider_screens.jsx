@@ -16,6 +16,7 @@ const USEARCH_SCREEN_LINKS = [
   { k: "dev", href: "?view=dev", app: "dev" },
   { k: "glossary", href: "?view=glossary", app: "glossary" },
   { k: "compat", href: "?view=compat", app: "compat" },
+  { k: "struct", href: "?view=struct", app: "struct" },
   { k: "mixghs", href: "?view=mixghs", app: "mixghs" },
   { k: "hazop", href: "?view=hazop", app: "hazop" },
   { k: "applicability", href: "?view=applicability", app: "applicability" },

@@ -61,3 +61,6 @@ backend/data/*
 
 # wrangler local cache
 .wrangler/
+
+# Ketcher 구조식 편집기(30 MB) — node frontend/scripts/vendor_ketcher.mjs 로 받는다
+frontend/public/chemip/vendor/ketcher/

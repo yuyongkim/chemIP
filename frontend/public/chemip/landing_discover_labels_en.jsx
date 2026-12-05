@@ -29,6 +29,7 @@ const LANDING_DISCOVER_EN = {
       calc: { title: "Engineering calculators", desc: "ppm ↔ mg/m³, mixture LFL, ventilation rate, pipe pressure drop and more." },
       label: { title: "GHS label maker", desc: "Print a label with pictograms, signal word and hazard statements from SDS section 2." },
       compat: { title: "Storage compatibility", desc: "Check which substances are dangerous to store together." },
+      struct: { title: "Structure search", desc: "Draw a structure or paste SMILES to find the same or similar substances and substructures." },
       mixghs: { title: "Mixture GHS classification", desc: "Enter components and concentrations to get the mixture's GHS classes and pictograms." },
       glossary: { title: "Chemical safety glossary", desc: "Process safety, industrial hygiene, dangerous goods and regulatory terms in plain words." },
     },

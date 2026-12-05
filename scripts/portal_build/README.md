@@ -26,6 +26,7 @@ python -I -B G:\MSDS\scripts\static_export\run_all.py --steps facts_portal   # �
 | `msds_facts.py` | 위 파서로 `terminology.db` → properties·transport·oel(source `kosha_msds_s8`)·oel_text. 기록 CAS: 목록의 KOSHA 행, 없으면 §3 |
 | `wikidata_dump.py` | CAS 목록으로 Wikidata SPARQL(P231→EC P232·UN P695·InChIKey P235·Q id·한/영 이름) → `data/wikidata/wikidata_cas_identifiers.jsonl` |
 | `identifiers.py` | 이름(목록·NCIS·별칭·Wikidata)·KOSHA MSDS 번호·NCIS KE·PubChem CID·Wikidata·MSDS UN → identifiers |
+| `pubchem_smiles.py` | PubChem CID → SMILES(isomeric·connectivity)·InChIKey 캐시 `data/pubchem_cache/cid_smiles.json`(PUG REST, 3회/초 이하, 받은 CID 는 다시 묻지 않음). 다음 단계 `scripts/static_export/structures.mjs` (2026-12-05) |
 
 source_id: `kosha_msds_s9` · `kosha_msds_s14` · `kosha_msds_s8` · `kosha_msds` · `chemip_terms` · `chemip_aliases` · `ncis` · `pubchem` · `wikidata`
 (이름·주소·라이선스는 `sources` 표). 시험: `python -B -m pytest -q tests/test_portal_build.py`.
