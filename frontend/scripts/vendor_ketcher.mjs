@@ -21,6 +21,18 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEST = path.join(HERE, "..", "public", "chemip", "vendor", "ketcher");
 const SKIP = /^(popup|duo|closable|iframe)\b|^(popup|duo|closable|iframe)\.html$|asset-manifest\.json$|serve\.json$|robots\.txt$/;
 
+// 받은 판 + 우리 고침(조각을 Pages 에서 받게 하는 <base>, vendor_ketcher_base.js). 고침이 바뀌면 이 표시도 바꾼다.
+const STAMP = `${VERSION}+base1`;
+const BASE_SCRIPT = "chemip_base.js";
+
+function patchBase() {
+  fs.copyFileSync(path.join(HERE, "vendor_ketcher_base.js"), path.join(DEST, BASE_SCRIPT));
+  const file = path.join(DEST, "index.html");
+  const html = fs.readFileSync(file, "utf8");
+  if (!html.includes("<head>")) throw new Error("ketcher index.html has no <head>");
+  fs.writeFileSync(file, html.replace("<head>", `<head><script src="./${BASE_SCRIPT}"></script>`));
+}
+
 const sha256 = (p) => crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
 
 async function download(url, to) {
@@ -42,7 +54,7 @@ function copyTree(src, dst) {
 
 async function main() {
   const stamp = path.join(DEST, "VERSION");
-  if (fs.existsSync(stamp) && fs.readFileSync(stamp, "utf8").trim() === VERSION) {
+  if (fs.existsSync(stamp) && fs.readFileSync(stamp, "utf8").trim() === STAMP) {
     console.log(`ketcher ${VERSION} already in ${DEST}`);
     return;
   }
@@ -60,8 +72,9 @@ async function main() {
   fs.rmSync(DEST, { recursive: true, force: true });
   fs.mkdirSync(DEST, { recursive: true });
   const n = copyTree(unpacked, DEST);
+  patchBase();
   await download(LICENSE_URL, path.join(DEST, "LICENSE"));
-  fs.writeFileSync(stamp, `${VERSION}\n`);
+  fs.writeFileSync(stamp, `${STAMP}\n`);
   console.log(`ketcher ${VERSION}: ${n} files -> ${DEST}`);
 }
 

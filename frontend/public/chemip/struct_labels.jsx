@@ -7,7 +7,7 @@ const STRUCT_LABELS_KO = {
   draw: {
     title: "구조식 그리기",
     loading: "그리기 도구(Ketcher)를 불러오는 중… 처음 한 번은 몇 초 걸립니다.",
-    failed: "그리기 도구를 불러오지 못했습니다. 아래 SMILES 칸에 직접 넣어 주세요.",
+    failed: "그리기 도구가 늦어지고 있습니다. 계속 불러오는 중이니, 그동안 아래 SMILES 칸을 써 주세요.",
     credit: "그리기: Ketcher (EPAM, Apache-2.0)",
     fromDrawing: "그린 구조로 찾기",
     clear: "지우기",

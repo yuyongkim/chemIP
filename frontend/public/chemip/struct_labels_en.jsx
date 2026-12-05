@@ -8,7 +8,7 @@ const STRUCT_LABELS_EN = {
   draw: {
     title: "Draw a structure",
     loading: "Loading the drawing tool (Ketcher)… the first time takes a few seconds.",
-    failed: "The drawing tool could not be loaded. Paste a SMILES string below instead.",
+    failed: "The drawing tool is taking long. It is still loading; meanwhile you can paste a SMILES string below.",
     credit: "Drawing: Ketcher (EPAM, Apache-2.0)",
     fromDrawing: "Search the drawing",
     clear: "Clear",

@@ -4,7 +4,8 @@
 // 문구: STRUCT_LABELS.draw. 스타일: struct.css .st-draw*
 
 const STRUCT_KETCHER_SRC = "vendor/ketcher/index.html";
-const STRUCT_KETCHER_WAIT_MS = 45000;   // 이 안에 window.ketcher 가 안 생기면 실패로 본다
+const STRUCT_KETCHER_WAIT_MS = 45000;      // 이 안에 window.ketcher 가 안 생기면 실패 안내를 보인다
+const STRUCT_KETCHER_GIVE_UP_MS = 180000;  // 그 뒤에도 이때까지는 계속 본다
 
 const StructDrawFrame = React.forwardRef(function StructDrawFrame({ onReady }, ref) {
   const L = STRUCT_LABELS.draw;
@@ -25,10 +26,13 @@ const StructDrawFrame = React.forwardRef(function StructDrawFrame({ onReady }, r
   React.useEffect(() => {
     let done = false;
     const t0 = Date.now();
+    // 45 s 가 지나면 실패 안내를 보이되 계속 본다 — 늦게라도 뜨면 준비로 바꾼다(2026-12-05: 실패로 굳어 있던 것을 고침). 3분 뒤 멈춘다.
     const timer = setInterval(() => {
       if (done) return;
+      const waited = Date.now() - t0;
       if (ketcher()) { done = true; clearInterval(timer); setState("ready"); if (onReady) onReady(); }
-      else if (Date.now() - t0 > STRUCT_KETCHER_WAIT_MS) { done = true; clearInterval(timer); setState("failed"); }
+      else if (waited > STRUCT_KETCHER_GIVE_UP_MS) { done = true; clearInterval(timer); }
+      else if (waited > STRUCT_KETCHER_WAIT_MS) setState("failed");
     }, 400);
     return () => { done = true; clearInterval(timer); };
   }, []);
