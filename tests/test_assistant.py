@@ -292,3 +292,36 @@ def test_route_status(client, monkeypatch):
     assert client.get("/api/assistant/status").json() == {"available": True, "offline": False}
     monkeypatch.setattr(route, "service", AssistantService(FakeRag(error=AssistantUnavailable()), FakeLlm()))
     assert client.get("/api/assistant/status").json() == {"available": False, "offline": True}
+
+
+def test_incident_records_only_for_incident_questions_or_named_substances():
+    llm = FakeLlm(answer="x [1].")
+    AssistantService(FakeRag(), llm).ask("HAZOP and LOPA difference?", "en")
+    assert "Ammonia release" not in llm.calls[0][1]["content"]       # unrelated incident record not given to the model
+    llm2 = FakeLlm(answer="x [1].")
+    AssistantService(FakeRag(), llm2).ask("ammonia leak incident cases?", "en")
+    assert "Ammonia release" in llm2.calls[0][1]["content"]
+    llm3 = FakeLlm(answer="x [1].")
+    AssistantService(FakeRag(), llm3).ask("storage precautions?", "en", cas="7664-41-7")
+    assert "Ammonia release" in llm3.calls[0][1]["content"]
+
+
+def test_only_cited_documents_are_listed():
+    out = AssistantService(FakeRag(), FakeLlm(answer="Store in a ventilated place [3].")).ask("toluene storage?", "en")
+    assert [c["n"] for c in out["citations"]] == [3] and all(c["cited"] for c in out["citations"])
+
+
+def test_not_found_lists_no_documents():
+    out = AssistantService(FakeRag(), FakeLlm(answer=P.NOT_FOUND["en"])).ask("weather today?", "en")
+    assert out["found"] is False and out["citations"] == []
+
+
+def test_named_substance_uses_own_msds_and_drops_other_msds(monkeypatch):
+    from backend.integrations import assistant_msds as M
+    own = M._points_to_evidence("67-64-1", "001067", "Acetone", [(8, "PPE", ["TWA 500 ppm"])])
+    monkeypatch.setattr(M, "msds_evidence", lambda cas: own)
+    llm = FakeLlm(answer="TWA is 500 ppm [1].")
+    out = AssistantService(FakeRag(), llm).ask("exposure limit?", "en", cas="67-64-1")
+    prompt = llm.calls[0][1]["content"]
+    assert "TWA 500 ppm" in prompt and "톨루엔 (Toluene)" not in prompt      # toluene MSDS from search is dropped
+    assert out["citations"][0]["title"].startswith("Acetone MSDS 8.")

@@ -71,6 +71,12 @@ RAG_REQUEST = {
     "auxiliary_k": {"substance_chain": 0, "reg_versions": 2, "incidents": 2},
 }
 
+# 사고 기록(incidents)은 사고·누출·화재 질문이거나 물질을 지정한 질문에만 근거로 쓴다(2026-12-06: "HAZOP과 LOPA 차이"에
+# 무관한 암모니아 누출 기록이 붙었다). 화면의 근거 목록은 답에 인용된 자료만 보인다(인용이 하나도 없으면 전부).
+INCIDENT_SOURCE = "incidents"
+INCIDENT_QUESTION_WORDS = ("사고", "누출", "유출", "화재", "폭발", "재해", "사례", "incident", "accident", "release",
+                           "leak", "fire", "explosion", "spill", "case")
+
 # ---- 답변 합성(로컬 Ollama) ----
 # qwen3:8b(디스크 5.2 GB, 올라가면 약 6 GB). 2026-12-06 시험에서 gemma3:4b(Chem_Eng 기본)는 한국어 MSDS 를 영어로 옮기며
 # "스파크가 발생하지 않는 도구만" 을 "only spark-producing tools" 로 뒤집었다. 메모리가 빠듯하면 환경변수로 gemma3:4b.

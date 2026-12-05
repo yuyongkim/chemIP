@@ -13,6 +13,8 @@ from collections import OrderedDict
 from typing import Any, Callable, Protocol
 
 from backend.integrations import assistant_filter as F
+from backend.integrations import assistant_msds as M
+from backend.integrations import assistant_policy as POLICY
 from backend.integrations import assistant_prompt as P
 from backend.integrations.assistant_errors import AssistantBusy
 from backend.integrations.assistant_policy import (
@@ -98,6 +100,10 @@ class AssistantService:
         started = time.monotonic()
         response = self.rag.retrieve(P.retrieval_query(q, name, cas))
         evidence = F.allowed_hits(response)
+        if not (cas or name or any(w in q.lower() for w in POLICY.INCIDENT_QUESTION_WORDS)):
+            evidence = [ev for ev in evidence if ev.source != POLICY.INCIDENT_SOURCE]
+        if cas:  # the substance's own KOSHA MSDS first; other substances' MSDS dropped (assistant_msds.py)
+            evidence = M.merge_for_substance(cas, M.msds_evidence(cas), evidence, POLICY.MAX_CITATIONS)
         dropped = F.dropped_count(response)
         if not evidence:
             logger.info("assistant: no allowed evidence (dropped=%d)", dropped)
@@ -109,5 +115,7 @@ class AssistantService:
         cited = P.cited_numbers(answer, len(evidence)) if found else []
         elapsed = int((time.monotonic() - started) * 1000)
         logger.info("assistant: evidence=%d dropped=%d found=%s elapsed_ms=%d", len(evidence), dropped, found, elapsed)
-        return _result(answer, lang, found, F.citations(evidence, lang, cited), cached=False, model=self.model,
+        # cited documents only; nothing listed when the answer is "not found" (2026-12-06)
+        shown = [c for c in F.citations(evidence, lang, cited) if c["n"] in cited] if found and cited else             (F.citations(evidence, lang, cited) if found else [])
+        return _result(answer, lang, found, shown, cached=False, model=self.model,
                        elapsed_ms=elapsed)
