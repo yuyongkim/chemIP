@@ -121,7 +121,7 @@ const PRODUCT_LABELS_KO = {
   },
   msds: {
     heading: { ko: "MSDS 16개 항목", en: "Material Safety Data Sheet" },
-    source: (id) => `출처: 안전보건공단(KOSHA) · /api/chemicals/${id}`,
+    source: (id) => `출처: 안전보건공단(KOSHA) · 물질 ID ${id}`,
     kosha: {
       open: "KOSHA 원문 보기",
       hint: "안전보건공단 MSDS 사이트에서 이 물질의 원문을 새 탭으로 엽니다. PDF는 그 화면의 \"인쇄 또는 저장\"으로 받을 수 있습니다.",
@@ -350,7 +350,7 @@ const PRODUCT_LABELS_KO = {
   disciplineNames: {},
   handlers: {
     heading: { ko: "취급 사업장", en: "Handling Companies" },
-    sourceNote: "PRTR 화학물질 배출·이동량 · /api/handlers",
+    sourceNote: "출처: 화학물질안전원 화학물질 배출·이동량 정보(PRTR)",
     status: (n, year) => `${n}곳 · ${year}`,
     none: "PRTR 신고 없음",
     stats: {

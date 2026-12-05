@@ -63,7 +63,7 @@ function MSDSTab({ selected, sections, loading, error }) {
       <div>
         <div className="pd-tab-head">
           <h3 className="pd-tab-title">{M.heading.ko}{M.heading.en !== M.heading.ko && <span className="title-en" lang="en">{M.heading.en}</span>}</h3>
-          <span className="muted mono pd-meta">
+          <span className="muted pd-meta">
             {M.source(selected.chem_id)}
             {loading && ` · ${PRODUCT_LABELS.status.loading}`}
             {error && ` · ${error}`}
@@ -83,7 +83,9 @@ function MSDSTab({ selected, sections, loading, error }) {
               <div
                 key={s.n}
                 className={`msds-item ${s.hazard ? "hazard" : ""}${isExpanded ? " is-open" : ""}`}
+                role="button" tabIndex={0} aria-pressed={isExpanded}
                 onClick={() => setExpanded(s.n)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setExpanded(s.n); } }}
               >
                 <div className="n">§ {String(s.n).padStart(2, "0")}</div>
                 <div className="t">{msdsSectionName(s)}</div>

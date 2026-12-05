@@ -122,7 +122,7 @@ const PRODUCT_LABELS_EN = {
   },
   msds: {
     heading: PRODUCT_EN_TITLE("Material Safety Data Sheet (16 sections)"),
-    source: (id) => `Source: Korea Occupational Safety and Health Agency (KOSHA) · /api/chemicals/${id}`,
+    source: (id) => `Source: Korea Occupational Safety and Health Agency (KOSHA) · substance ID ${id}`,
     kosha: {
       open: "KOSHA original",
       hint: "Opens this substance's original MSDS on the KOSHA website in a new tab (Korean). Use \"인쇄 또는 저장\" (print or save) there for a PDF.",
@@ -424,7 +424,7 @@ const PRODUCT_LABELS_EN = {
   },
   handlers: {
     heading: PRODUCT_EN_TITLE("Handling facilities"),
-    sourceNote: "Korean PRTR chemical releases and transfers · /api/handlers",
+    sourceNote: "Source: National Institute of Chemical Safety, chemical release and transfer data (PRTR)",
     status: (n, year) => `${PRODUCT_EN_PLURAL(n, "facility", "facilities")} · ${year}`,
     none: "No PRTR reports",
     stats: {

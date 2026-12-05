@@ -162,6 +162,10 @@ h2.pd-sec-h { margin: 0; font-size: var(--t-xl); line-height: 1.3; letter-spacin
 .pd-sheet .sec-heading-meta { font-family: var(--font-body); font-size: var(--t-sm); color: var(--fg-muted); }
 /* 그라디언트 바탕(app.css .msds-item.hazard · .ai-card)은 단색으로 */
 .pd-sheet .msds-item.hazard { background: var(--hazard-soft); }
+/* 2026-12-06 390 px 점검: 색인 글자 12px 이상, 키보드 초점 */
+.pd-sheet .msds-item .n, .pd-sheet .msds-item .status { font-size: var(--t-xs); }
+.pd-sheet .msds-item .kr { font-size: var(--t-xs); }
+.pd-sheet .msds-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .pd-sheet .ai-card { background: none; }
 /* 고정폭은 식별자·숫자에만 — 출처 이름·링크 글은 본문 글꼴 */
 .pd-sheet .pd-src-tag, .pd-sheet .pd-link-11, .pd-sheet .pd-case-foot, .pd-sheet .pd-ai-kicker, .pd-sheet .pd-guide-warn { font-family: var(--font-body); letter-spacing: 0; }
@@ -203,6 +207,16 @@ h2.pd-sec-h { margin: 0; font-size: var(--t-xl); line-height: 1.3; letter-spacin
     display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--t-md); color: var(--fg); text-align: left;
   }
   .pd-tabs-m li button[aria-current="true"] { font-weight: 600; color: var(--accent-ink); }
+  /* 탭 머리: 제목 → 출처 줄 → 단추를 세로로(좁은 화면에서 세 칸이 한 줄에 끼던 문제) */
+  .pd-tab-head { flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  .pd-tab-head .title-en { display: block; margin: var(--s-1) 0 0; }
+  .pd-tab-actions { justify-content: flex-start; }
+  /* MSDS 16항 색인: 두 칸의 짧은 줄(영문 이름·상태 줄은 숨김 — 펼친 항목 제목에 있다) */
+  .pd-sheet .msds-grid { grid-template-columns: 1fr 1fr; }
+  .pd-sheet .msds-item { min-height: 0; padding: var(--s-2) var(--s-3); gap: 2px; border-right: 1px solid var(--border) !important; }
+  .pd-sheet .msds-item:nth-child(2n) { border-right: 0 !important; }
+  .pd-sheet .msds-item .kr, .pd-sheet .msds-item .status { display: none; }
+  .pd-sheet .msds-item .t { font-size: var(--t-sm); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pd-textbtn, .pd-textlink, .pd-tally-l, .pd-tabs button, .pd-sheet .btn.pd-btn { transition: none; }
