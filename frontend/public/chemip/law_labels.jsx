@@ -5,6 +5,10 @@ const LAW_LABELS_KO = {
   heading: { ko: "국내 법령 보기", en: "Korean law texts" },
   intro: (n) => `ChemIP 가 인용하는 국내 법령·행정규칙 ${n}건의 현행 조문 전문입니다. 법제처 국가법령정보센터 OPEN API 로 받아 둔 사본이라 집 PC 가 꺼져도 열립니다.`,
   langNote: "",
+  // 영어 화면에서만 채운다(법령 이름·종류·소관 부처·장절 머리·별표 구분·제개정 구분). 한국어 화면은 원문 그대로라 비워 둔다.
+  // 읽는 함수: law_cite_format.jsx lawDocName·lawTypeName·lawMinistryName·lawHeadingShown·lawWordShown.
+  names: { types: {}, ministries: {}, headingWords: {}, annexKinds: {}, amendTypes: {}, translate: false,
+    decree: (base) => `${base} 시행령`, rule: (base) => `${base} 시행규칙`, ordinance: (ministry) => `${ministry}령` },
   kinds: { law: "법령", admrul: "행정규칙" },
   corpusSearch: "법령 이름·조문 제목·장절 제목 찾기",
   corpusSearchAria: "법령 말뭉치에서 찾기",

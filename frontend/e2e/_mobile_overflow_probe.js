@@ -1,7 +1,7 @@
 const { chromium, devices } = require('@playwright/test');
 
 (async () => {
-  const url = process.argv[2] || 'https://chemip.yule.pics';
+  const url = process.argv[2] || 'https://chemip.org';
   const view = process.argv[3] || 'landing';
   const iphone = devices['iPhone 13'];
   const browser = await chromium.launch();

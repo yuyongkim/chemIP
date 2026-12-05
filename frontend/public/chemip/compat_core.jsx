@@ -13,7 +13,10 @@ const CM_PH_RE = /(?<![\d.])(\d{1,2}(?:\.\d+)?)/;
 function cmClassesFromTable(table, cas) {
   const rows = table?.classes?.[cas];
   if (!rows) return null;
-  return rows.map(([system, code, basis, src]) => ({ system, code, basis, source: table.source_ids?.[src] || "" }));
+  const out = rows.map(([system, code, basis, src]) => ({ system, code, basis, source: table.source_ids?.[src] || "" }));
+  // 같은 위험물 유별이 소방청과 MSDS 15항에 다 있으면 소방청 것 하나만 칩으로 둔다(판정은 유별 번호만 쓴다)
+  const nfaKr = new Set(out.filter(c => c.system === "kr" && /^nfa:/.test(c.basis)).map(c => c.code));
+  return out.filter(c => !(c.system === "kr" && nfaKr.has(c.code) && !/^nfa:/.test(c.basis)));
 }
 
 function cmKrClasses(text, rules = SAFETY_RULES.compat) {
@@ -185,10 +188,10 @@ function cmRankedPairs(pairs) {
   return [...pairs].sort((p, q) => order[p.outcome] - order[q.outcome] || p.i - q.i || p.j - q.j);
 }
 
-// 분류 근거 글("s15:6류 질산", "clp:ox_liq:3", "ph:14", "name", "ox_liq:1") → { kind: "s15"|"s14"|"clp"|"ph"|"name"|"msds2", text, hazard?, sub? }
+// 분류 근거 글("nfa:제6류 산화성액체 질산", "s15:6류 질산", "clp:ox_liq:3", "ph:14", "name", "ox_liq:1") → { kind: "nfa"|"s15"|"s14"|"clp"|"ph"|"name"|"msds2", text, hazard?, sub? }
 function cmBasisParts(basis) {
   const b = String(basis || "");
-  const m = b.match(/^(s15|s14|ph):(.*)$/);
+  const m = b.match(/^(nfa|s15|s14|ph):(.*)$/);
   if (m) {
     const sub = /\(sub\)$/.test(m[2]);
     return { kind: m[1], text: m[2].replace(/\s*\(sub\)$/, ""), sub };

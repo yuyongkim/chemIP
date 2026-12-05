@@ -15,8 +15,8 @@ function LawHistory({ rows }) {
               <td className="mono">{h.url ? <a href={h.url} target="_blank" rel="noopener">{h.effective_on}</a> : h.effective_on}</td>
               <td className="mono">{h.promulgated_on}</td>
               <td className="mono">{h.promulgation_no}</td>
-              <td data-source-text="">{h.law_type}</td>
-              <td data-source-text="">{h.amend_type}</td>
+              <td data-source-text="">{lawTypeName(h.law_type)}</td>
+              <td data-source-text="">{lawWordShown("amendTypes", h.amend_type)}</td>
               <td>{L.statuses[h.status] || h.status}</td>
             </tr>
           ))}

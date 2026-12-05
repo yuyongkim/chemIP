@@ -1,20 +1,23 @@
 """Offline checks over the output folder: HTML structure, head fields and lengths, duplicates, internal links,
-JSON-LD, sitemap coverage, summary-vs-section numbers, selection-vs-page counts, file counts and sizes."""
+JSON-LD, sitemap coverage, summary-vs-section numbers, selection-vs-page counts, file counts and sizes.
+Calculator and tool pages get the same generic checks plus catalog_check.py (pairs, JSON-LD types, CTA, listed sitemap)."""
 from __future__ import annotations
 
 import json
 import os
 import re
-import xml.etree.ElementTree as ET
 from collections import Counter
 from urllib.parse import urlsplit
 
+import catalog_check
 import config
+import en_check
 import htmlscan
+import sitemap
 import urls
 
 # links that resolve outside this output (the SPA itself is deployed by the static_export / Pages job)
-EXTERNAL_OK = {config.APP_PATH, "/chemip"}
+EXTERNAL_OK = {config.APP_PATH}
 SUMMARY_NUM = re.compile(r"\d[\d,]*")
 
 
@@ -33,8 +36,8 @@ def _resolves(href: str) -> bool:
         return True                       # external: not checked here
     if not parts.path:                    # pure fragment / query on same page
         return True
-    if parts.path in EXTERNAL_OK:
-        return True
+    if parts.path in EXTERNAL_OK or parts.path.startswith(config.APP_ASSET_BASE):
+        return True                       # the SPA and its assets (tokens.css, fonts) ship with the Pages assemble job
     return os.path.isfile(urls.file_for(parts.path))
 
 
@@ -45,6 +48,7 @@ def run(sel: dict, gen: dict) -> dict:
     summary_mismatch = 0
     noindex_paths, index_paths = set(), set()
     broken = []
+    scans = {}
     for file in files:
         path = urls.path_for(file)
         with open(file, encoding="utf-8") as fh:
@@ -52,6 +56,7 @@ def run(sel: dict, gen: dict) -> dict:
         if file.endswith(os.path.basename(config.GOOGLE_VERIFY_FILE)):
             continue
         s = htmlscan.scan(text)
+        scans[path] = s
         if s.errors:
             bad_html += 1
             problems.append((path, "html", s.errors[:2]))
@@ -92,9 +97,7 @@ def run(sel: dict, gen: dict) -> dict:
                 problems.append((path, "summary", nums, expected))
 
     # sitemap
-    tree = ET.parse(os.path.join(config.OUT, "sitemap.xml"))
-    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    locs = [u.findtext("s:loc", namespaces=ns) for u in tree.getroot()]
+    locs = sitemap.local_locs(config.OUT)  # index + group files
     loc_paths = {urlsplit(x).path for x in locs}
     sitemap_missing_files = sorted(p for p in loc_paths if p not in EXTERNAL_OK and not os.path.isfile(urls.file_for(p)))
     sitemap_noindex = sorted(loc_paths & noindex_paths)
@@ -119,8 +122,14 @@ def run(sel: dict, gen: dict) -> dict:
     size = sum(os.path.getsize(os.path.join(root, f)) for root, _, fs in os.walk(config.OUT)
                if not os.path.abspath(root).startswith(os.path.abspath(config.SHOTS)) for f in fs)
     nfiles = sum(len(fs) for root, _, fs in os.walk(config.OUT) if not os.path.abspath(root).startswith(os.path.abspath(config.SHOTS)))
-    page_sizes = sorted(os.path.getsize(f) for f in files if "/chemip/cas/" in f.replace(os.sep, "/") and "/list/" not in f.replace(os.sep, "/"))
+    page_sizes = sorted(os.path.getsize(f) for f in files
+                        if urls.path_for(f).startswith(config.CAS_BASE) and not urls.path_for(f).startswith(config.LIST_BASE))
+    en = en_check.run(files, scans)
+    catalog = catalog_check.run(gen, scans, {urlsplit(x).path for x in sitemap.local_locs(config.OUT, listed_only=True)})
+    en_expected = len(gen.get("en_pages", ()))
+    en_not_in_sitemap = sorted(p for p in scans if p.startswith(config.EN_CAS_BASE) and p not in loc_paths)
     return {
+        **en, **catalog, "en_substance_pages_expected": en_expected, "en_not_in_sitemap": en_not_in_sitemap[:10],
         "html_files": len(files), "files_total": nfiles, "bytes_total": size,
         "substance_page_bytes": {"min": page_sizes[0], "median": page_sizes[len(page_sizes) // 2], "max": page_sizes[-1]} if page_sizes else {},
         "html_structure_errors": bad_html, "title_problems": bad_title, "description_problems": bad_desc,
@@ -130,7 +139,7 @@ def run(sel: dict, gen: dict) -> dict:
         "broken_internal_links": bad_links, "broken_examples": broken[:10],
         "summary_vs_section_mismatch": summary_mismatch,
         "indexable_pages": len(index_paths), "noindex_pages": len(noindex_paths),
-        "sitemap_urls": len(locs), "sitemap_missing_files": sitemap_missing_files[:10],
+        "sitemap_urls": len(locs), "sitemap_listed_urls": len(sitemap.local_locs(config.OUT, listed_only=True)), "sitemap_missing_files": sitemap_missing_files[:10],
         "sitemap_contains_noindex": len(sitemap_noindex), "indexable_not_in_sitemap": index_not_in_sitemap[:10],
         "seed_pages": len(seed_paths), "seed_problems": len(seed_missing) + len(seed_noindex) + len(seed_not_in_sitemap),
         "seed_missing_pages": seed_missing, "seed_noindex": seed_noindex,

@@ -1,0 +1,71 @@
+// 물질 머리(시안 05) 순수 함수 — React·fetch 없음. 자료: 물질 상세 sections(MSDS), 물성 파일 f/<CAS>.json(useFacts).
+// - chemHdrIds: 식별번호 칸(CAS·분자량·EC·UN, 값 있는 것만)
+// - chemHdrHazards: MSDS 2항 H 문구(H 코드만, 화면 언어 글, 앞 max 개 + 남은 수)
+// - chemHdrStructureSrc: PubChem CID → 구조식 그림 주소(CID 없으면 "")
+// - chemHdrStructure: 물성 파일의 미리 그린 구조식(structure.svg, 2026-12-05) 먼저, 없으면 PubChem 그림 → { img, smiles, own }
+// - chemHdrRegFlags: MSDS 15항·2항에서 찾은 규제 표시(regChips 그대로)
+
+const CHEM_HDR_H_MAX = 6;
+const CHEM_HDR_STRUCT_URL = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/{cid}/PNG?image_size=300x300";
+
+function chemHdrFirst(list) {
+  return Array.isArray(list) && list.length ? String(list[0]) : "";
+}
+
+// [{ k, label, value, copy }]
+function chemHdrIds(selected, facts, labels) {
+  const L = labels;
+  const ids = (facts && facts.ids) || {};
+  const mwRow = (((facts && facts.props) || {}).molar_mass || [])[0];
+  const mw = mwRow ? (mwRow.n != null ? factsFmtNum(mwRow.n) : factsValueText(mwRow)) : "";
+  const un = chemHdrFirst(((facts && facts.transport) || []).map(t => t.un).filter(Boolean)) || chemHdrFirst(ids.un);
+  return [
+    { k: "cas", label: L.cas, value: (selected && selected.cas_no) || "", copy: true },
+    { k: "mw", label: L.mw, value: mw },
+    { k: "ec", label: L.ec, value: chemHdrFirst(ids.ec) },
+    { k: "un", label: L.un, value: un },
+  ].filter(x => x.value);
+}
+
+// KOSHA 문구 틀에 남은 작성 안내 괄호를 뗀다: "장기(영향을 받는 것으로 알려진 모든 장기를 명시한다.)에 손상" → "장기에 손상"
+// 괄호 안에 괄호가 한 겹 더 있어도 뗀다("(특정표적장기독성(반복노출)을 일으키는 노출 경로를 기재. 단, … 한한다.)")
+const CHEM_HDR_NOTE_RE = /\s*\((?:[^()]|\([^()]*\))*?(?:명시한다|기재한다|기재\.|한한다|명시\.)(?:[^()]|\([^()]*\))*\)/g;
+function chemHdrCleanText(t) {
+  let s = String(t || "");
+  for (let i = 0; i < 3; i += 1) {
+    const next = s.replace(CHEM_HDR_NOTE_RE, "");
+    if (next === s) break;
+    s = next;
+  }
+  return s.replace(/\s{2,}/g, " ").trim();
+}
+
+// ghsSection2 결과 → { shown: [{ code, text }], more }. 영어 화면은 GHS 문구표(phrases)를 먼저, 한국어 화면은 MSDS 글을 먼저.
+function chemHdrHazards(g, phrases, lang, max = CHEM_HDR_H_MAX) {
+  const all = ((g && g.hazards) || []).filter(h => /^H\d/.test(h.code));
+  const text = (h) => {
+    const table = ghsPhraseFor(h.code, lang, phrases).text;
+    return chemHdrCleanText(lang === "en" ? (table || h.text) : (h.text || table));
+  };
+  const shown = all.slice(0, max).map(h => ({ code: h.code, text: text(h) }));
+  return { shown, more: Math.max(0, all.length - shown.length) };
+}
+
+function chemHdrStructureSrc(facts) {
+  const cid = chemHdrFirst(((facts && facts.ids) || {}).pubchem_cid);
+  return /^\d+$/.test(cid) ? CHEM_HDR_STRUCT_URL.replace("{cid}", cid) : "";
+}
+
+// own = ChemIP 가 RDKit 으로 그린 그림(SVG data 주소)인가. smiles 가 있으면 구조식 검색 링크를 단다.
+function chemHdrStructure(facts) {
+  const st = (facts && facts.structure) || {};
+  const svg = st.svg ? structSvgDataUrl(st.svg) : "";
+  return { img: svg || chemHdrStructureSrc(facts), smiles: st.smiles || "", own: !!svg };
+}
+
+function chemHdrRegFlags(sections) {
+  const rows = (n) => parseSectionRows((sections || []).find(s => s.section_seq === n));
+  return regChips([rows(15), rows(2)]);
+}
+
+Object.assign(window, { CHEM_HDR_H_MAX, chemHdrCleanText, chemHdrIds, chemHdrHazards, chemHdrStructureSrc, chemHdrStructure, chemHdrRegFlags });

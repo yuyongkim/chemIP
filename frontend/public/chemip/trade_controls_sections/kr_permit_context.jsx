@@ -26,7 +26,7 @@ function KrPermitContextSection({ cas }) {
           {byIndustry.length > 0 && (
             <div className="tc-field">
               <span className="tc-field-k">{L.durationIndustry}</span>
-              <span>{byIndustry.map(d => L.durationIndustryItem(d.industry, kpcNum(d.median), d.n)).join(" · ")}</span>
+              <span>{byIndustry.map(d => L.durationIndustryItem(kpcIndustryName(d.industry), kpcNum(d.median), d.n)).join(" · ")}</span>
             </div>
           )}
           <div className="ui-hint">{L.durationNote}</div>

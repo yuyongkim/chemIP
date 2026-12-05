@@ -223,23 +223,36 @@ def recommend_guides(
         row["exact_cas_matches"] = exact_cas_matches
         row["exact_title_matches"] = exact_title_matches
         row["exact_body_matches"] = exact_body_matches
+        # 특이도: 이 물질이 가이드의 '주제'인지(제목에 이름 / 짧은 CAS 목록) vs 긴 목록에 끼어 있는 범용 가이드인지.
+        #   긴 CAS 목록(>5)에만 걸리면 범용 가이드로 보고 가점을 낮춘다.
+        cas_count = len(cas_numbers)
+        specific = exact_cas_matches > 0 and 0 < cas_count <= 3
+        generic = exact_cas_matches > 0 and cas_count > 5
+        row["guide_specific"] = 1 if (exact_title_matches > 0 or specific) else 0
         row["exact_match_score"] = (
-            (exact_cas_matches * 4)
-            + (exact_title_matches * 3)
+            (exact_title_matches * 6)                      # 제목에 물질명 = 이 물질 전용 가이드(가장 강한 신호)
+            + (exact_cas_matches * (4 if not generic else 1))  # 짧은 목록 CAS=강함, 범용(긴 목록)=약함
+            + (3 if specific else 0)
             + (exact_body_matches * 2)
         )
         enriched.append(row)
 
+    # 이 물질을 '실제로' 가리키는 가이드만 남긴다: 제목에 물질명 또는 본문 CAS 에 이 물질 CAS.
+    # 본문에 이름만 스친 약한 매칭(예: 에틸렌→산화에틸렌 가이드가 본문에 '에틸렌' 언급)은 제외한다.
+    enriched = [
+        item for item in enriched
+        if int(item.get("exact_cas_matches", 0)) > 0 or int(item.get("exact_title_matches", 0)) > 0
+    ]
+    # CAS 로 걸리는 가이드가 하나라도 있으면 CAS 매칭만(가장 신뢰도 높음).
     if exact_cas_terms and any(int(item.get("exact_cas_matches", 0)) > 0 for item in enriched):
         enriched = [item for item in enriched if int(item.get("exact_cas_matches", 0)) > 0]
-    elif any(int(item.get("exact_match_score", 0)) > 0 for item in enriched):
-        enriched = [item for item in enriched if int(item.get("exact_match_score", 0)) > 0]
 
     enriched.sort(
         key=lambda x: (
+            int(x.get("guide_specific", 0)),           # 전용 가이드를 범용보다 위로
             int(x.get("exact_match_score", 0)),
-            int(x.get("exact_cas_matches", 0)),
             int(x.get("exact_title_matches", 0)),
+            int(x.get("exact_cas_matches", 0)),
             int(x.get("exact_body_matches", 0)),
             int(x.get("score", 0)),
             len(x.get("match_terms", [])),

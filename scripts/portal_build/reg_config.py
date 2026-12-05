@@ -48,7 +48,7 @@ SOURCES = {
     },
     "chemip_export_diff": {
         "name": "ChemIP 내보내기 차이(이전 스냅숏과 비교)",
-        "url": "https://chemip.yule.pics/chemip?view=reg",
+        "url": "https://chemip.org/chemip?view=reg",
         "license": "위 목록들의 라이선스를 따름",
     },
     "law_go_kr_listmeta": {
@@ -90,7 +90,7 @@ INTL_REG_PREFIX = "IR_"          # intl_regulatory regulation code → list id I
 DETAIL_CHARS = 240               # list row detail is trimmed to this (screen + diff)
 
 # ---- HTTP (official change sources) ----
-USER_AGENT = "chemip-portal-reg/1 (+https://chemip.yule.pics)"
+USER_AGENT = "chemip-portal-reg/1 (+https://chemip.org)"
 HTTP_TIMEOUT = 40
 HTTP_RETRIES = 3
 MAX_DOWNLOAD_BYTES = 8 * 1024 * 1024
@@ -130,6 +130,6 @@ LAW_SEARCH_API = "https://www.law.go.kr/DRF/lawSearch.do"
 CHANGES_RECENT = 300             # items in v1/reg/changes.json
 RSS_ITEMS = 60                   # items in v1/reg/changes.xml
 AGGREGATE_OVER = 12              # more row changes than this for one (date, list, change) → one summary item
-SITE = "https://chemip.yule.pics"
+SITE = "https://chemip.org"
 LIST_PAGE_URL = SITE + "/chemip?view=reg&list={id}"
 FEED_URL = SITE + "/data/v1/reg/changes.xml"

@@ -13,7 +13,7 @@ function GhsPictPicker({ value, onChange }) {
       <div className="gl-pick" role="group" aria-label={L.form.pictograms}>
         {GHS_PICTOGRAM_CODES.map(code => (
           <button key={code} type="button" className="gl-pick-btn" aria-pressed={picked.includes(code)} onClick={() => toggle(code)}>
-            <img src={ghsPictogramSrc(code)} alt="" />
+            <img src={chemipAsset(ghsPictogramSrc(code))} alt="" />
             <span><span className="mono">{code}</span> {L.pictograms[code]}</span>
           </button>
         ))}

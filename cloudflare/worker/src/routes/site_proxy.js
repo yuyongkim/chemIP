@@ -1,8 +1,9 @@
 // Site pages for the production host: any non-/api, non-data path is fetched from the Pages project (SITE_ORIGIN,
-// e.g. https://chemip.pages.dev) so chemip.yule.pics works with the PC off while its DNS record still points at
-// the PC tunnel (the Worker route chemip.yule.pics/* runs before the origin). Unset SITE_ORIGIN = feature off.
+// e.g. https://chemip.pages.dev) so the public host chemip.org (Worker Custom Domain) works with the PC off. The old
+// host chemip.yule.pics still reaches this Worker through its route, and routes/host_redirect.js sends it to chemip.org
+// before this module runs. Unset SITE_ORIGIN = feature off.
 // Only GET/HEAD. Pages' *.pages.dev noindex header is dropped (it is meant for the test host, not this one), and an
-// absolute Location on the pages.dev host is rewritten to the request host so redirects stay on chemip.yule.pics.
+// absolute Location on the pages.dev host is rewritten to the request host so redirects stay on chemip.org.
 import { setting } from "../config.js";
 import { json } from "../lib/http.js";
 import { assetsDirect, rewriteForAssets } from "./site_assets.js";

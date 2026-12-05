@@ -28,7 +28,7 @@ const SAFETY_LABELS_EN = {
     loadFailed: "Could not load this substance",
     basisTitle: "Basis and data sources",
     disclaimerTitle: "Screening aid only",
-    sourceKinds: { s15: "SDS section 15 (Korean Dangerous Substances Act)", s14: "SDS section 14 (transport class)", clp: "CLP Annex VI", ph: "SDS section 9 pH", name: "substance name", sub: "subsidiary hazard" },
+    sourceKinds: { nfa: "Korea National Fire Agency hazardous materials data", s15: "SDS section 15 (Korean Dangerous Substances Act)", s14: "SDS section 14 (transport class)", clp: "CLP Annex VI", ph: "SDS section 9 pH", name: "substance name", sub: "subsidiary hazard" },
     tableOff: "The static class table could not be loaded, so each substance was classified from its SDS.",
     asOf: (d) => `as of ${d}`,
   },

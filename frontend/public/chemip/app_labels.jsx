@@ -12,6 +12,7 @@ const APP_LABELS_KO = {
     landing: "처음 화면",
     product: "물질 검색",
     calc: "공학 계산기",
+    struct: "구조식 검색",
     board: "요청 게시판",
     sources: "자료 출처",
     dev: "연구·개발",
@@ -33,6 +34,23 @@ const APP_LABELS_KO = {
   screenHints: {
     landing: "Home", product: "Search", calc: "Calculators", board: "Requests", sources: "Sources",
     dev: "R&D", research: "Research", benchmark: "Benchmark", mobile: "Mobile mock", glossary: "Glossary",
+  },
+  // 상단 바 메뉴(app_menu_data.jsx): 묶음 이름과 펼침 목록의 한 줄 설명
+  menu: {
+    mainAria: "주 메뉴",
+    utilAria: "보조 메뉴",
+    groups: { regs: "규제·법령", tools: "계산기·도구" },
+    desc: {
+      reg: "국내·해외 규제 목록과 최근 변경",
+      law: "국내 법령 조문 찾아 읽기",
+      applicability: "물질·수량으로 적용 법규 가려내기",
+      calc: "단위 변환·물성·공정 계산",
+      struct: "구조식을 그려 같은·비슷한 물질 찾기",
+      ghslabel: "MSDS 2항으로 GHS 경고표지 인쇄",
+      compat: "함께 보관하면 위험한 조합 확인",
+      mixghs: "성분 비율로 혼합물 GHS 분류",
+      hazop: "HAZOP 워크시트 작성·내려받기",
+    },
   },
   langAria: "화면 언어",
   sourceCode: "소스 코드",

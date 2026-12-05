@@ -16,7 +16,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 REGISTRY = os.path.join(HERE, "sources.json")
 MANIFEST = "manifest.json"
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ChemIP-regulatory-lists/1.0 (+https://chemip.yule.pics)"
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ChemIP-regulatory-lists/1.0 (+https://chemip.org)"
 ECFR_TITLES = "https://www.ecfr.gov/api/versioner/v1/titles.json"
 
 

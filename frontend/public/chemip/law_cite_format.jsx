@@ -5,6 +5,14 @@
 //   lawCiteRole(cite)              "def"(근거 정의) | "duty"(의무 조항) | "list"(대상 목록) | "rel"(관련 조항)
 //   lawShortName(name, short)      "화학물질관리법 시행령" → "화관법 시행령"(영어 화면은 영어 약칭), 모르면 원래 이름
 //   lawShortLabel(label, words)    "제5조의2제1항제1호" → 영어 화면 "Art. 5-2 ¶1 No. 1", 한국어 화면은 그대로
+// 아래는 영어 화면 표시용(names = LAW_LABELS.names, 한국어 화면은 비어 있어 원문 그대로 돌려준다):
+//   lawDocName(name)               법령 이름 → 영어 이름(시행령·시행규칙은 "… Enforcement Decree/Rule"), 모르면 원래 이름
+//   lawTypeName(type)              "법률"·"대통령령"·"기후에너지환경부령" → Act·Presidential Decree·Ordinance of the …
+//   lawMinistryName(m)             소관 부처 → 영어 이름
+//   lawHeadingShown(text)          "제1장 총칙" → "Chapter 1 총칙"(뒤 제목은 원문)
+//   lawArtShown(no)                조 번호 "5의2" → "제5조의2" / "Art. 5-2"
+//   lawWordShown(group, word)      names[group][word] 이 있으면 그것(별표 구분·제개정 구분)
+//   lawTitleShown(title, short)    조문·별표 제목 → 영어 화면은 short.titles(law_short_labels_en.jsx)의 영어 제목, 없으면 원문
 
 const LAW_AMEND_RE = /\s*<(?:개정|신설|전문개정|본조신설|제목개정|타법개정|종전|시행일)[^>]*>/g;
 const LAW_AMEND_BRACKET_RE = /\s*\[(?:본조신설|전문개정|제목개정|종전|시행일|본조제목개정)[^\]]*\]/g;
@@ -62,8 +70,8 @@ function lawShortName(name, short) {
 function lawShortLabel(label, words) {
   const s = String(label || "").trim();
   if (!words || !words.art) return s;
-  const annex = /^별표\s*(\d+)(?:의(\d+))?$/.exec(s);
-  if (annex) return `${words.annex} ${annex[1]}${annex[2] ? `-${annex[2]}` : ""}`;
+  const annex = /^별표\s*(?:(\d+)(?:의(\d+))?)?$/.exec(s);
+  if (annex) return annex[1] ? `${words.annex} ${annex[1]}${annex[2] ? `-${annex[2]}` : ""}` : words.annex;
   const m = /^제(\d+)조(?:의(\d+))?(?:제(\d+)항)?(?:제(\d+)호(?:의(\d+))?)?(?:([가-힣])목)?$/.exec(s);
   if (!m) return s;
   let out = `${words.art} ${m[1]}${m[2] ? `-${m[2]}` : ""}`;
@@ -77,4 +85,60 @@ function lawShortLabel(label, words) {
   return out;
 }
 
-Object.assign(window, { lawStripAmend, lawExcerptLines, lawCiteRole, lawShortName, lawShortLabel });
+function lawNames(names) {
+  return names || (typeof LAW_LABELS !== "undefined" && LAW_LABELS.names) || {};
+}
+
+function lawDocName(name, names, short) {
+  const full = String(name || "").trim();
+  const N = lawNames(names);
+  if (!N.translate) return full;
+  const map = ((short || (typeof LAW_SHORT !== "undefined" ? LAW_SHORT : {})).names) || {};
+  const byNorm = {};
+  for (const k of Object.keys(map)) byNorm[lawNormName(k)] = map[k];
+  if (byNorm[lawNormName(full)]) return byNorm[lawNormName(full)];
+  const m = /^(.*?)\s*(시행령|시행규칙)$/.exec(full);
+  const base = m && byNorm[lawNormName(m[1])];
+  if (base) return /령$/.test(m[2]) ? N.decree(base) : N.rule(base);
+  return full;
+}
+
+function lawMinistryName(ministry, names) {
+  const m = String(ministry || "").trim();
+  return (lawNames(names).ministries || {})[m] || m;
+}
+
+function lawTypeName(type, names) {
+  const t = String(type || "").trim();
+  const N = lawNames(names);
+  const hit = (N.types || {})[t];
+  if (hit) return hit;
+  const ord = /^(.+)령$/.exec(t);
+  const min = ord && (N.ministries || {})[ord[1]];
+  return min && N.ordinance ? N.ordinance(min) : t;
+}
+
+function lawHeadingShown(text, names) {
+  const s = String(text || "");
+  const words = lawNames(names).headingWords || {};
+  return s.replace(/^(\s*)제\s*(\d+)\s*(편|장|절|관)(?:\s*의\s*(\d+))?/, (all, sp, n, k, sub) =>
+    words[k] ? `${sp}${words[k]} ${n}${sub ? `-${sub}` : ""}` : all);
+}
+
+function lawArtShown(no, short) {
+  const words = ((short || (typeof LAW_SHORT !== "undefined" ? LAW_SHORT : {})).label);
+  return lawShortLabel(lawArtLabel(no), words);
+}
+
+function lawWordShown(group, word, names) {
+  const w = String(word || "").trim();
+  return ((lawNames(names)[group]) || {})[w] || w;
+}
+
+function lawTitleShown(title, short) {
+  const t = String(title || "").trim();
+  const titles = ((short || (typeof LAW_SHORT !== "undefined" ? LAW_SHORT : {})).titles) || {};
+  return titles[t] || t;
+}
+
+Object.assign(window, { lawTitleShown, lawStripAmend, lawExcerptLines, lawCiteRole, lawShortName, lawShortLabel, lawDocName, lawMinistryName, lawTypeName, lawHeadingShown, lawArtShown, lawWordShown });

@@ -11,9 +11,9 @@ function FeedAttribution({ sources }) {
         {rows.map(([sid, s]) => (
           <li key={sid}>
             <b>{feedSourceName(sid, FEED_LABELS, sources)}</b>{" "}
-            {s.url ? <a href={s.url} target="_blank" rel="noopener">{s.name}</a> : s.name}
+            {s.url ? <a href={s.url} target="_blank" rel="noopener">{(A.fullNames && A.fullNames[sid]) || s.name}</a> : ((A.fullNames && A.fullNames[sid]) || s.name)}
             <span className="muted"> · {A.items(s.n || 0)}</span>
-            <div className="muted feed-mini">{s.license}</div>
+            <div className="muted feed-mini">{(A.licenseNames && A.licenseNames[s.license]) || s.license}</div>
           </li>
         ))}
       </ul>

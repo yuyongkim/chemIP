@@ -5,9 +5,9 @@ function LawDocHead({ meta }) {
   const M = L.meta;
   return (
     <div className="card law-head">
-      <h2 className="law-title" data-source-text="">{meta.name}</h2>
+      <h2 className="law-title"><LawDocName name={meta.name} /></h2>
       <div className="muted law-meta">
-        <span data-source-text="">{[meta.law_type, meta.ministry].filter(Boolean).join(" · ")}</span>
+        <span data-source-text="">{lawTypeMinistryLine(meta.law_type, meta.ministry)}</span>
         {meta.promulgated_on && <span>{M.promulgated(meta.promulgated_on, meta.promulgation_no)}</span>}
         {meta.effective_on && <span>{M.effective(meta.effective_on)}</span>}
         {meta.as_of && <span>{M.asOf(meta.as_of)}</span>}

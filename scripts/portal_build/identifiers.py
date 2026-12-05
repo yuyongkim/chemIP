@@ -30,7 +30,7 @@ PUBCHEM_MAP = os.path.join(portal_db.PROJECT, "data", "pubchem_cache", "cas_cid_
 SRC_TERMS, SRC_ALIASES, SRC_NCIS, SRC_PUBCHEM, SRC_WIKIDATA, SRC_MSDS = (
     "chemip_terms", "chemip_aliases", "ncis", "pubchem", "wikidata", "kosha_msds")
 SOURCES = {
-    SRC_TERMS: {"name": "ChemIP 물질 목록 (KOSHA·NCIS 이름)", "url": "https://chemip.yule.pics/chemip", "license": "KOSHA·NCIS 공공데이터"},
+    SRC_TERMS: {"name": "ChemIP 물질 목록 (KOSHA·NCIS 이름)", "url": "https://chemip.org/chemip", "license": "KOSHA·NCIS 공공데이터"},
     SRC_ALIASES: {"name": "ChemIP 별칭 (NCIS 동의어·관용명)", "url": "https://ncis.nier.go.kr", "license": "NCIS 공공데이터"},
     SRC_NCIS: {"name": "NCIS 화학물질정보시스템 (KE 번호)", "url": "https://ncis.nier.go.kr", "license": "공공데이터포털 국립환경과학원 화학물질정보 — 공공누리"},
     SRC_PUBCHEM: {"name": "PubChem (NCBI)", "url": "https://pubchem.ncbi.nlm.nih.gov", "license": "NCBI 정책상 이용 제한 없음"},

@@ -1,4 +1,4 @@
-"""Glossary term keys for the sitemap section `/chemip?view=glossary&term=<key>`, read from the SPA's own data files.
+"""Glossary term keys for the sitemap section `/?view=glossary&term=<key>`, read from the SPA's own data files.
 
 Data-driven: the term list is never copied here. The glossary screen (frontend/public/chemip/glossary_*.jsx) builds its
 entries from three sources (glossary_core.jsx glBuildEntries), and this module reads the same three, read-only:

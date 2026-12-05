@@ -10,6 +10,7 @@ const SECTION_ANCHORS = {
   enforcement: ["enforcement"],
   "tceq-events": ["tceq-events"],
   handlers: ["handlers"],
+  related: ["related"], // 관련 물질(product_related.jsx)
   "kr-law": ["kr-law"],
   catrules: ["catrules"], // 분류로 걸리는 규제(product_catrules.jsx)
   oel: ["oel"],

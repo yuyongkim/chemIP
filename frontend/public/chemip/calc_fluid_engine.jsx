@@ -1,7 +1,7 @@
 // CoolProp 8.0.0(MIT, vendor/coolprop/) 불러오기와 상태 계산 — 실유체 물성 계산기(calc_fluid_props.jsx)만 쓴다. React 없음.
 // 불러오기: 계산기를 열 때만(calc_form_engine.jsx 의 useCalcEngine → 정의의 engine.load). 다른 화면에서는 9.2 MB wasm 을 받지 않는다.
 //   coolprop.js 는 ES 모듈(export default 비동기 공장 함수). 빌드(Babel env)가 import() 를 바꾸지 않도록 Function 으로 부른다.
-//   주소는 이미 실린 vendor 스크립트(react)의 주소에서 잡는다 — 운영(chemip.yule.pics)에서 vendor 가 Pages 쪽에서 오기 때문.
+//   주소는 이미 실린 vendor 스크립트(react)의 주소에서 잡는다 — 운영(chemip.org)에서 vendor 가 Pages 쪽에서 오기 때문.
 // 계산: 유체마다 AbstractState("HEOS") 하나를 만들어 두고 update 한다(PropsSI 는 부를 때마다 5 ms, AbstractState 는 0.01 ms).
 // 단위는 SI 기준값: T [K], P [Pa], D [kg/m³], H [J/kg], S·Cp·Cv [J/(kg·K)], V [Pa·s], L [W/(m·K)], W [m/s], Q [0–1].
 

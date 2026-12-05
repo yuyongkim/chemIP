@@ -67,7 +67,7 @@ const APL_HAZMAT = {
     { k: "c6_other", cls: 6, ko: "제6류 그 밖의 것", en: "Class 6, other", qty: 300, unit: "kg" },
   ],
   // MSDS 15항 글 읽기: 유별 숫자, 수용성(비수용성 아님), 수용성 여부를 적었는지
-  text: { classRe: /([1-6])\s*류/, solubleRe: /(^|[^비])수용/, waterRe: /수용/, class4Re: /석유류|특수\s*인화물|알코올류|알콜류|동식물\s*유류/ },
+  text: { type5Re: /\(\s*([12])\s*종\s*\)/, classRe: /([1-6])\s*류/, solubleRe: /(^|[^비])수용/, waterRe: /수용/, class4Re: /석유류|특수\s*인화물|알코올류|알콜류|동식물\s*유류/ },
   // 유별 이름(성질)
   classes: {
     1: { ko: "제1류 산화성고체", en: "Class 1 oxidising solids" },

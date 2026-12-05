@@ -22,7 +22,7 @@ HTTP_TIMEOUT = 180
 HTTP_RETRIES = 3
 MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024
 MAX_UNZIPPED_BYTES = 400 * 1024 * 1024
-USER_AGENT = "ChemIP-hs-collector/1.0 (+research; contact via chemip.yule.pics)"
+USER_AGENT = "ChemIP-hs-collector/1.0 (+research; contact via chemip.org)"
 
 # --- EU ECICS ----------------------------------------------------------------
 ECICS_BASE = "https://ec.europa.eu/taxation_customs/dds2/ecics/"

@@ -1,4 +1,4 @@
-// Capture publication-grade screenshots of the live ChemIP front (chemip.yule.pics)
+// Capture publication-grade screenshots of the live ChemIP front (chemip.org)
 // for the paper figures. Each shot maps to one paper — see SHOTS below.
 //
 //   node e2e/capture_paper_screens.js [baseUrl] [outDir] [--anon]
@@ -10,7 +10,7 @@ const { chromium } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = process.argv[2] || 'https://chemip.yule.pics';
+const BASE = process.argv[2] || 'https://chemip.org';
 const OUT = process.argv[3] || path.join(__dirname, '..', '..', 'paper2', '_screenshots');
 const ANON = process.argv.includes('--anon');
 

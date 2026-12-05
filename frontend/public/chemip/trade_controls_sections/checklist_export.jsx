@@ -7,7 +7,7 @@ function tcChecklistHeading(data, selected, direction, country) {
   const phrase = TRADE_LABELS.directions[direction]?.phrase(name, tcCountryName(country)) || "";
   const s = data.substance || {};
   // 한국어 화면은 "벤젠 / Benzene", 영어 화면은 영문명(없으면 한글명).
-  const substance = CHEMIP_LANG === "en" ? tcLocalized(s.name_ko, s.name_en) : [s.name_ko, s.name_en].filter(Boolean).join(" / ");
+  const substance = CHEMIP_LANG === "en" ? tcLocalized(s.name_ko, s.name_en) : [s.name_ko, tcNameEn(s.name_en)].filter(Boolean).join(" / ");
   return [
     [L.substance, substance || name],
     [L.cas, data.cas],

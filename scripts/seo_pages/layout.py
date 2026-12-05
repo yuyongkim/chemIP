@@ -1,6 +1,8 @@
-"""Shared page shell: escaping, design tokens + CSS, <head> (title, meta, canonical, OG, hreflang, JSON-LD), footer.
+"""Shared page shell: escaping, <head> (title, meta, canonical, OG, hreflang, JSON-LD, styles), the document frame
+(site header + <main> + site footer), breadcrumbs, language switch, length fitting.
 
-render.py (substance pages) and hub.py (hub / list pages) both build on this. No page content here.
+render.py (substance pages), hub.py (hub / list pages) and glossary_pages.py build on this. No page content here.
+CSS: styles.py; site header: layout_header.py; site footer: layout_footer.py.
 """
 from __future__ import annotations
 
@@ -9,39 +11,12 @@ import json
 import os
 
 import config
+import labels
+import layout_footer
+import layout_header
+import styles
 
 esc = html.escape
-
-# design tokens: colours / spacing / type live only here
-CSS = """
-:root{--bg:#fbfbf9;--fg:#1b1d1f;--muted:#5d6268;--line:#e3e4e0;--card:#fff;--accent:#1f5fa8;--accent-ink:#fff;
---warn:#a1361b;--chip:#eef2f7;--chip-fg:#26384f;--danger-bg:#fde9e4;--gap:16px;--radius:10px;
---font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
---mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#141618;--fg:#e8e9ea;--muted:#a3a8ad;--line:#2c3034;--card:#1b1e21;
---accent:#6aa5ec;--accent-ink:#0d1520;--warn:#f08f6f;--chip:#23303e;--chip-fg:#d5e2f2;--danger-bg:#3a211b}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 var(--font);word-break:keep-all;overflow-wrap:anywhere}
-a{color:var(--accent)}main{max-width:820px;margin:0 auto;padding:24px 16px 48px}
-nav.crumb{font-size:.85rem;color:var(--muted)}nav.crumb a{color:var(--muted)}
-h1{font-size:1.65rem;line-height:1.3;margin:10px 0 4px}h1 .en{display:block;font-size:1rem;font-weight:500;color:var(--muted)}
-h2{font-size:1.15rem;margin:32px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
-h3{font-size:1rem;margin:16px 0 4px}
-.meta{color:var(--muted);margin:0 0 12px;font-size:.92rem}.mono{font-family:var(--mono)}
-.lead{font-size:1.02rem}.note{color:var(--muted);font-size:.85rem}
-.cta{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:11px 18px;border-radius:var(--radius);
-text-decoration:none;font-weight:600;margin:8px 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:6px 0;list-style:none}
-.chips li{background:var(--chip);color:var(--chip-fg);border-radius:999px;padding:2px 10px;font-size:.88rem}
-.signal{display:inline-block;background:var(--danger-bg);color:var(--warn);font-weight:700;border-radius:6px;padding:0 8px}
-ul.plain{padding-left:20px;margin:6px 0}ul.plain li{margin:3px 0}
-.sub{color:var(--muted);font-size:.85rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 16px;padding:0;list-style:none}
-.tag{font-size:.78rem;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px;color:var(--muted);white-space:nowrap}
-table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
-footer{margin-top:40px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
-@media (max-width:480px){h1{font-size:1.4rem}body{font-size:15.5px}}
-""".strip().replace("\n", "")
 
 
 def url(path: str) -> str:
@@ -75,14 +50,22 @@ def head(*, lang: str, locale: str, title: str, description: str, path: str, rob
         f'<meta property="og:description" content="{esc(description)}">',
         '<meta name="twitter:card" content="summary">',
         f'<link rel="icon" href="/{os.path.basename(config.FAVICON_FILE)}" type="image/svg+xml">',
-        f"<style>{CSS}</style>",
+        # the shared site stylesheet with token fallbacks first, then the app's tokens (they win when they load), then the
+        # web font without blocking render (system fonts until it arrives; the font CSS uses font-display: swap)
+        f'<link rel="stylesheet" href="{styles.HREF}">',
+        f'<link rel="stylesheet" href="{config.TOKENS_CSS}">',
+        f'<link rel="stylesheet" href="{config.FONT_CSS}" media="print" onload="this.media=\'all\'">',
         *(jsonld(x) for x in ld),
     ]
     return "<head>" + "".join(parts) + "</head>"
 
 
-def document(*, lang: str, head_html: str, body_html: str) -> str:
-    return f'<!doctype html><html lang="{lang}">{head_html}<body><main>{body_html}</main></body></html>\n'
+def document(*, lang: str, head_html: str, body_html: str, switch_html: str = "", narrow: bool = False) -> str:
+    """Whole page: site header (carrying the language switch of the paired page), <main>, site footer.
+    narrow: one reading column (list and glossary pages) instead of the full layout width."""
+    cls = "wrap narrow" if narrow else "wrap"
+    return (f'<!doctype html><html lang="{lang}">{head_html}<body>{layout_header.header(lang, switch_html)}'
+            f'<main class="{cls}">{body_html}</main>{layout_footer.footer(lang)}</body></html>\n')
 
 
 def crumbs(items: list[tuple[str, str | None]]) -> str:
@@ -91,6 +74,33 @@ def crumbs(items: list[tuple[str, str | None]]) -> str:
     for name, href in items:
         out.append(f'<a href="{esc(href)}">{esc(name)}</a>' if href else f"<span>{esc(name)}</span>")
     return '<nav class="crumb" aria-label="breadcrumb">' + " › ".join(out) + "</nav>"
+
+
+def lang_switch(label: str, code: str, href: str) -> str:
+    """Link to the same page in the other language (the toggle on static pages). On a Korean page (link to English)
+    it also carries the overseas-visitor notice script."""
+    link = f'<p class="langsw"><a hreflang="{code}" lang="{code}" href="{esc(href)}">{esc(label)}</a></p>'
+    return link + (geo_en_banner(href) if code == "en" else "")
+
+
+# Overseas visitors on a Korean page get a notice bar linking to the English page. Never a redirect: Google crawls from
+# US IPs and must keep seeing the Korean page. Skipped for bots, Korean-language browsers and after the visitor closed or
+# used it once. The bar is built by the script, so crawlers see no extra text.
+GEO_JS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geo_en_banner.js")
+with open(GEO_JS_FILE, encoding="utf-8") as _fh:
+    # header comment and indentation dropped; every line of the script ends a statement or a block
+    GEO_JS = "".join(line.strip() for line in _fh.read().split("*/", 1)[1].splitlines())
+
+
+def geo_en_banner(en_href: str) -> str:
+    """<script> that shows the English notice bar to visitors outside config.GEO_HOME (geo_en_banner.js)."""
+    cfg = {**labels.GEO_EN_BANNER, "href": en_href, "key": config.GEO_DISMISS_KEY, "cookie": config.GEO_COOKIE,
+           "trace": config.GEO_TRACE_URL, "home": config.GEO_HOME}
+    return "<script>" + GEO_JS.replace("__CFG__", json.dumps(cfg).replace("</", "<\\/")) + "</script>"
+
+
+def alternates(ko_path: str, en_path: str) -> dict[str, str]:
+    return {"ko": ko_path, "en": en_path, "x-default": ko_path}
 
 
 def breadcrumb_ld(items: list[tuple[str, str]]) -> dict:

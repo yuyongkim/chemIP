@@ -1,0 +1,51 @@
+/* MSDS 내려받기(msds_export_*.jsx) — 선택 창과 PDF 인쇄 서식. 색·글꼴은 tokens.css 변수만, 간격은 --unit(4px) 배수.
+   화면에서는 .me-print-root 를 숨기고, 인쇄 중(body.me-printing)에는 앱 화면을 숨기고 MSDS 문서만 찍는다. */
+
+.me-wrap { position: relative; display: inline-block; }
+.me-panel { position: absolute; right: 0; top: calc(100% + var(--unit) * 1.5); z-index: 30; width: min(560px, calc(100vw - var(--unit) * 8));
+  padding: calc(var(--unit) * 3); box-shadow: var(--shadow-2); background: var(--bg-elevated); }
+.me-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: calc(var(--unit) * 2); }
+.me-field { margin-top: calc(var(--unit) * 3); }
+.me-label { font-weight: 600; margin-bottom: calc(var(--unit) * 1.5); }
+.me-presets { display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 1.5); margin-bottom: calc(var(--unit) * 2); }
+.me-secs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--unit) calc(var(--unit) * 3); }
+.me-sec-pick { display: flex; align-items: center; gap: calc(var(--unit) * 1.5); cursor: pointer; }
+.me-sec-pick.is-empty { color: var(--fg-subtle); }
+.me-choice { display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 1.5) calc(var(--unit) * 4); }
+.me-radio { display: inline-flex; align-items: center; gap: calc(var(--unit) * 1.5); cursor: pointer; }
+.me-radio.is-on { font-weight: 600; }
+.me-actions { display: flex; align-items: center; gap: calc(var(--unit) * 3); margin-top: calc(var(--unit) * 4); }
+.me-msg { color: var(--hazard-ink); }
+@media (max-width: 640px) {
+  .me-panel { position: fixed; left: calc(var(--unit) * 4); right: calc(var(--unit) * 4); top: auto; bottom: calc(var(--unit) * 4); width: auto; max-height: 80vh; overflow: auto; }
+  .me-secs { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 문서(인쇄) */
+.me-print-root { display: none; }
+@media print {
+  body.me-printing #app-root { display: none !important; }
+  body.me-printing { background: var(--figure-bg); margin: 0; }
+  body.me-printing .me-print-root { display: block; page: me-a4; }
+  @page me-a4 { size: A4; margin: 15mm 14mm 16mm; }
+}
+.me-sheet { color: var(--paper-ink, var(--fg)); font-family: var(--font-body); font-size: 9.5pt; line-height: 1.45; }
+.me-title { font-family: var(--font-display); font-size: 17pt; margin: 0 0 calc(var(--unit) * 2); }
+.me-meta { display: grid; grid-template-columns: max-content 1fr; gap: var(--unit) calc(var(--unit) * 4); margin: 0 0 calc(var(--unit) * 2); }
+.me-meta dt { color: var(--fg-muted); }
+.me-meta dd { margin: 0; }
+.me-included { font-size: 8.5pt; color: var(--fg-muted); padding-bottom: calc(var(--unit) * 2); border-bottom: 2px solid var(--border-strong); }
+.me-sec { margin-top: calc(var(--unit) * 4); }
+.me-sec h2 { font-family: var(--font-display); font-size: 11.5pt; margin: 0 0 calc(var(--unit) * 1.5); break-after: avoid; }
+.me-sec h2 span { color: var(--fg-muted); font-weight: 400; font-size: 9pt; }
+.me-empty { margin: 0; color: var(--fg-muted); }
+.me-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.me-table col.me-col-k { width: 30%; }
+.me-table th, .me-table td { border: 1px solid var(--border-strong); padding: calc(var(--unit) * 1) calc(var(--unit) * 1.75); vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+.me-table th { background: var(--bg-sunken); font-weight: 600; }
+.me-table tr { break-inside: avoid; }
+.me-table tr.me-lev-2 th { padding-left: calc(var(--unit) * 4); font-weight: 500; }
+.me-table tr.me-lev-3 th { padding-left: calc(var(--unit) * 7); font-weight: 400; }
+.me-picts { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.me-picts .ghs-pict { width: 15mm; height: 15mm; }
+.me-foot { margin-top: calc(var(--unit) * 5); padding-top: calc(var(--unit) * 2); border-top: 1px solid var(--border); font-size: 8pt; color: var(--fg-muted); }

@@ -6,7 +6,7 @@ function CompatBasisText({ basis }) {
   const p = cmBasisParts(basis);
   if (p.kind === "name") return K.name;
   if (p.kind === "ph") return `${K.ph} ${p.text}`;
-  if (p.kind === "s15" || p.kind === "s14") return `${K[p.kind]}${p.sub ? ` · ${K.sub}` : ""}: ${p.text}`;
+  if (p.kind === "nfa" || p.kind === "s15" || p.kind === "s14") return `${K[p.kind]}${p.sub ? ` · ${K.sub}` : ""}: ${p.text}`;
   const h = p.hazard && SAFETY_RULES.ghs.hazards[p.hazard.key];
   const text = h ? `${tr(h.ko, h.en)} ${p.hazard.cat}`.trim() : p.text;
   return p.kind === "clp" ? `${K.clp}: ${text}` : text;

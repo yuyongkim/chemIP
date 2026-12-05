@@ -26,7 +26,7 @@ ADMRUL_PAGE = "https://www.law.go.kr/행정규칙/{name}"
 HTTP_TIMEOUT = 120
 HTTP_RETRIES = 3
 MAX_DOWNLOAD_BYTES = 80 * 1024 * 1024
-USER_AGENT = "ChemIP-kr-safety-collector/1.0 (+research; contact via chemip.yule.pics)"
+USER_AGENT = "ChemIP-kr-safety-collector/1.0 (+research; contact via chemip.org)"
 
 # Laws fetched in full (current text). Key = short id used for raw file names.
 LAWS = {

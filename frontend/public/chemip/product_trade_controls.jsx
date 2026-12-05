@@ -21,6 +21,7 @@ function TradeControlsTab({ selected }) {
       <div className="tc-head">
         <h3 className="tc-title">{L.title}</h3>
       </div>
+      {L.sourceLangNote && <div className="ui-hint">{L.sourceLangNote}</div>}
       {cas && (
         <div className="tc-sticky">
           <TradeControlsBar direction={direction} setDirection={setDirection} country={country} setCountry={setCountry} />

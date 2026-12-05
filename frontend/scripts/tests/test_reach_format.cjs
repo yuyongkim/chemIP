@@ -67,7 +67,8 @@ function check(name, ok, info = "") {
     && win.intlListingCount(chk.jurisdictions.EU) === 0);
   const none = win.intlWithReach(data, { loading: false, data: { status: "not_registered", checked: "2026-11-01" } }, KO);
   check("not registered → state none with the check date", none.jurisdictions.EU[0].reach_state === "none" && none.jurisdictions.EU[0].checked === "2026-11-01");
-  check("ECHA 등록 기록 없음 (조회 시점 …)", KO.none("2026-11-01") === "ECHA 등록 기록 없음 (조회 시점 2026-11-01)");
+  // 2026-11-29 문구를 "EU REACH 활성 등록 없음 — … (조회 시점 날짜)"로 바꿨다(reach_labels.jsx). 날짜가 끝에 붙는지 본다.
+  check("EU REACH 활성 등록 없음 (조회 시점 …)", /^EU REACH 활성 등록 없음/.test(KO.none("2026-11-01")) && KO.none("2026-11-01").endsWith("(조회 시점 2026-11-01)"));
   const down = win.intlWithReach(data, { loading: false, error: "지금 연결할 수 없습니다", data: null }, KO);
   check("request failed → unknown", down.jurisdictions.EU[0].reach_state === "unknown");
   const amb = win.intlWithReach(data, { loading: false, data: { status: "unknown", reason: "ambiguous: 2 rmlCas / 2 casNumber hits" } }, KO);

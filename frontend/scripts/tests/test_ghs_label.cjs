@@ -143,7 +143,14 @@ function main() {
   const man = W.ghsBuildLabel({ form: { ...W.ghsEmptyForm(), hazards: "H302\nH999", precautions: { prevention: "P301+P312", response: "", storage: "", disposal: "" } }, lang: "en", size: "a5", abbreviate: true, phrases: PHRASES });
   check("직접 넣기: 코드만 → 문구표 문장, 모르는 코드는 빈 문장, P3xx 를 예방 칸에 적어도 대응 묶음", man.hazards[0].text === "Harmful if swallowed"
     && man.hazards[1].code === "H999" && man.hazards[1].text === "" && man.precautions[0].group === "response");
-  check("직접 넣기: 9종 밖 그림문자 코드는 빼고 그림", W.ghsBuildLabel({ form: { ...W.ghsEmptyForm(), pictograms: ["GHS02", "GHS11"] }, lang: "ko", size: "a4" }).pictograms.length === 1);
+  const lay = (n) => { const r = W.ghsPictogramLayout(n); return `${r.layout}/${r.pictCols}`; };
+  check("그림문자 배치: 4개까지 왼쪽 2열, 5~6개 가로 한 줄, 7~9개 두 줄 고르게",
+    lay(0) === "side/2" && lay(4) === "side/2" && lay(5) === "top/5" && lay(6) === "top/6" && lay(7) === "top/4" && lay(9) === "top/5",
+    [0, 4, 5, 6, 7, 9].map(lay).join(" "));
+  const nine = W.ghsBuildLabel({ form: { ...W.ghsEmptyForm(), pictograms: ["GHS01", "GHS02", "GHS03", "GHS04", "GHS05", "GHS06", "GHS07", "GHS08", "GHS09"] }, lang: "ko", size: "a5" });
+  check("표지 내용에 배치 값: 9개 → top·5열", nine.layout === "top" && nine.pictCols === 5);
+  check("글자 줄이기 단계: 1 부터 줄어드는 순서", W.GHS_LABEL_TEXT_STEPS[0] === 1 && W.GHS_LABEL_TEXT_STEPS.every((s, i, a) => i === 0 || s < a[i - 1]));
+  check("직접 넣기: 9종 밖 그림문자 코드는 빼고 그림",W.ghsBuildLabel({ form: { ...W.ghsEmptyForm(), pictograms: ["GHS02", "GHS11"] }, lang: "ko", size: "a4" }).pictograms.length === 1);
   check("크기: 모르는 키 → 기본(A5)", W.ghsLabelSize("x").k === "a5");
 
   /* ── (4) 딥링크 ── */

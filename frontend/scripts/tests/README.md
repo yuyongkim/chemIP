@@ -21,6 +21,8 @@
 | `test_unified_search.cjs` | 통합 검색(`usearch_*.jsx` 순수 모듈): 맞춤 점수·순위·강조·묶음 모양·묶음 순서, 실제 자료(계산기·용어집·MSDS 항목·화면)로 예시 검색어(LMTD·레이놀즈·ppm·flash point·벤젠·71-43-2), ko·en 두 벌, 기술지침 정적 목록 없을 때 집 PC 검색, `?view=search&q=` 주소. 물질 검색·지침 요청은 가짜 함수 |
 | `test_ghs_label.cjs` | 경고표지·그림문자(`ghs_*.jsx` 순수 모듈): 2항 읽기·문구표·번역·예방조치문구 줄이기·표지 내용·딥링크·통합 검색 묶음, 그림 파일·문구표 모양, 실제 KOSHA 2항(있으면) |
 | `browser_ghs_label_check.cjs` | Playwright(집 PC 꺼짐 모양, 정적 빌드): MSDS 탭 그림문자 그림·머리 링크, 벤젠 표지 채움 ko·en × 1440·390, 인쇄 흉내(앱 숨김·표지 mm 크기), PDF 쪽 크기(A4·A5 가로·100×70 mm) |
+| `browser_geo_banner_check.cjs` | Playwright(정적 SEO 빌드 폴더): 해외 방문자 영어 안내 띠 — US 쿠키+영어 브라우저 표시·주소 그대로·닫기/사용 후 안 뜸, KR·한국어 브라우저·구글봇·나라 모름·영어 페이지엔 없음 |
+| `browser_msds_export_check.cjs` | Playwright(집 PC 꺼짐 모양): MSDS 내려받기 선택 창, Word(.docx)·PDF(인쇄, A4) ko·en × 1440·390 |
 | `test_portal_facts.cjs` | 물성 답·식별자·UN 묶음·"주요 물성" 줄(`facts_*.jsx`, `api_static_facts.jsx`, `api_facts.jsx`): 검색어 읽기(한·영·조사·붙여 쓰기), 번호 모양, 값 표기(en 에서 한글 원문 → 숫자), 내보내기 결과(`E:\dev-cache\chemip-static\out` 의 search·f·g)로 벤젠 인화점·toluene boiling point·폭발 범위·UN1114·KE-02150·EC·InChIKey, 정적 꺼짐 → 요청 0 |
 | `test_glossary.cjs` | 용어사전(`glossary_*.jsx`): 분류별 KO·EN key·한글 든 칸, key 겹침(분류 자료·계산기 용어·약어), 관련 용어·계산기·화면·시험·출처·법령 주소 값, 전체 300개 이상, 첫 글자 색인·거르기·찾기, `?view=glossary&term=` 주소 |
 | `test_law_viewer.cjs` | 국내 법령 보기·물질 「국내 근거 조문」(`law_core.jsx`·`api_law.jsx`): 주소·조 표기·앵커·법제처 주소, 이름 찾기·말뭉치 찾기, 행정규칙 본문 줄 나누기·조문 줄·찾기·표시·차례, CAS 조각 번호(파이썬과 같은 FNV-1a), 패널 모양, 영어 문구. 내보낸 `law/` 가 있으면 황산·폼알데하이드 실제 근거 조문 |

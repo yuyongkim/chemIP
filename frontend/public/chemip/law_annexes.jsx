@@ -14,7 +14,7 @@ function LawAnnexList({ annexes }) {
             {annexes.map((x, i) => (
               <tr key={i}>
                 <td className="mono">{x.no}</td>
-                <td data-source-text="">{x.kind}</td>
+                <td data-source-text="">{lawWordShown("annexKinds", x.kind)}</td>
                 <td data-source-text="">{x.title}</td>
                 <td className="law-links">
                   {x.pdf && <a href={x.pdf} target="_blank" rel="noopener">{L.annexPdf}</a>}

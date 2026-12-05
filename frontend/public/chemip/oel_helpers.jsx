@@ -119,6 +119,22 @@ function oelSummaryLine(file, sourceName, limit = 4) {
   return parts.join(" · ");
 }
 
+// 값의 표시(note)를 화면 언어로: terms = [[원문 구절, 영어]] (OEL_LABELS.noteTerms, 영어 화면에만 있음).
+// 긴 구절부터 바꾸고, 바꾼 뒤에도 한글이 남으면 반쪽 번역을 피해 원문 그대로 둔다. terms 가 없으면 원문.
+const OEL_HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/;
+let oelNoteTermsSorted = null;
+function oelNoteText(note, terms) {
+  if (!note || !terms || !terms.length || !OEL_HANGUL.test(note)) return note || "";
+  if (!oelNoteTermsSorted || oelNoteTermsSorted.src !== terms) {
+    oelNoteTermsSorted = { src: terms, list: [...terms].sort((a, b) => b[0].length - a[0].length) };
+  }
+  let out = note;
+  for (const [from, to] of oelNoteTermsSorted.list) out = out.split(from).join(to);
+  out = out.replace(/\s+/g, " ").replace(/\s+([,)\]])/g, "$1").replace(/([(\[])\s+/g, "$1").trim();
+  return OEL_HANGUL.test(out) ? note : out;
+}
+
 Object.assign(window, {
+  oelNoteText,
   OEL_KINDS, OEL_UNIT_MODES, oelUnitName, oelFmt, oelGroups, oelIsVapour, oelCellValues, oelMolarMass, oelParseQuery, oelSummaryLine,
 });

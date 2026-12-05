@@ -69,10 +69,21 @@
 
   /* Layout */
   --max-w: 1440px;
-  --rail: 88px;
-  --topbar-h: 52px;   /* 상단 바(.topbar) 높이 — sticky 위치 계산용 */
+  --rail: 104px;      /* 물질 화면 왼쪽 메뉴 폭(2026-12-03 88 → 104) */
+  --topbar-h: 64px;   /* 상단 바 큰 줄(.topbar) 높이 — sticky 위치 계산용(2026-12-03 52 → 64, 위 작은 줄 .utilbar 는 붙지 않음) */
   --pd-side-gap: 72px; /* 상세 탭 옆 칸 sticky 여백 — 상단 바 아래 조작 줄(.cmd 56px) + 16px */
   --cmdbar-h: 56px;   /* 제품 화면 명령 줄(.cmd) 높이 */
+
+  /* 참고서형 화면(처음 화면·정적 SEO 화면 공용, 2026-11-29) — 종이색 바탕 위 흰 면 + 1px 선, 그림자 없음 */
+  --bg-paper: oklch(0.978 0.004 250);     /* 페이지 바탕(흰 면 --bg-elevated 가 그 위에 뜬다) */
+  --content-max: 1160px;                  /* 본문 최대 폭 */
+  --gutter: 32px;                         /* 본문 좌우 여백(좁은 화면 16px) */
+  --section-gap: 96px;                    /* 절과 절 사이 위아래 여백(좁은 화면 64px) */
+  --tracking-tight: -0.035em;             /* 큰 제목 자간 */
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); /* 입력칸 초점 테두리(그림자 아님) */
+}
+@media (max-width: 720px) {
+  :root { --gutter: 16px; --section-gap: 64px; }
 }
 
 /* Dark tweak */
@@ -101,6 +112,7 @@
   --chart-1: #3987e5; --chart-2: #d95926; --chart-3: #199e70; --chart-4: #c98500; --chart-5: #d55181; --chart-6: #9085e9;
   --shadow-1: 0 1px 0 oklch(0 0 0 / .4);
   --shadow-2: 0 8px 24px -8px oklch(0 0 0 / .5);
+  --bg-paper: oklch(0.12 0.012 250);
 }
 
 /* Accent hue tweak — mono/indigo/teal/copper */

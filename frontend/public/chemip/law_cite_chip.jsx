@@ -6,7 +6,7 @@ function LawCiteChip({ cite }) {
   const P = LAW_LABELS.panel;
   const role = lawCiteRole(cite);
   const ref = cite.t === "doc" ? "" : lawShortLabel(cite.label, LAW_SHORT.label);
-  const tip = [cite.name, cite.t === "doc" ? "" : cite.label, cite.title ? `(${cite.title})` : ""].filter(Boolean).join(" ");
+  const tip = [lawDocName(cite.name), cite.t === "doc" ? "" : lawShortLabel(cite.label, LAW_SHORT.label), cite.title ? `(${lawTitleShown(cite.title, LAW_SHORT)})` : ""].filter(Boolean).join(" ");
   return (
     <span className="pd-law-chip-wrap">
       <a className={`pd-law-chip r-${role}`} href={cite.href} title={tip}>

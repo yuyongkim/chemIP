@@ -34,6 +34,8 @@ const GHS_LABELS_EN = {
     preview: "Preview",
     phrasesMissing: "The H/P phrase table could not be loaded, so lines with a code only are printed without text.",
     unofficial: "Sentences marked (*) are ChemIP translations; the Korean notice has no official wording for them yet.",
+    autoAbbreviated: "The statements did not fit, so \"Shorten precautionary statements\" was turned on; the label says to see the SDS for the rest. To print them all, turn it off and pick a larger size.",
+    overflow: "Even at the smallest text size the statements do not fit, so the bottom lines are cut off. Pick a larger size (A4), turn on shortening, or remove statements.",
     notes: [
       "The employer or supplier who applies the label is responsible for its content. Check it against the current SDS before use.",
       "Korean label elements: product identifier, pictograms, signal word, hazard statements, precautionary statements and supplier details (Occupational Safety and Health Act, Article 115; MoEL notice on classification, labelling and SDS).",

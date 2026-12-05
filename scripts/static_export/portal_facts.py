@@ -7,11 +7,14 @@
 All gzip bytes with .json names. Stale f/ files of an earlier run are removed first. Formats: CONTRACT.md "f/<CAS>.json".
 The DB is built by scripts/portal_build (msds_facts.py, identifiers.py, and the oel / reg builders of other services).
 Report: reports/portal_facts_index.csv (cas, props, transport, oel, raw, gz).
+Structures (2026-12-05): f/<CAS>.json "structure" {smiles, svg} from data/struct_cache/structures.json, written by
+structures.mjs (run it after pubchem_smiles.py; it reads the f/ list of the previous run). Missing file = no structure.
 """
 from __future__ import annotations
 
 import collections
 import csv
+import json
 import os
 import sqlite3
 import time
@@ -19,6 +22,15 @@ import time
 import config
 from jsonio import SizeStats, write_gzip
 from portal_facts_build import facts_object, id_shards, un_index, best_names, link_id
+
+STRUCTURES = os.path.join(config.PROJECT, "data", "struct_cache", "structures.json")
+
+
+def read_structures(path: str = STRUCTURES) -> dict:
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def _ro(path: str = config.PORTAL_DB) -> sqlite3.Connection:
@@ -66,6 +78,7 @@ def export_portal_facts(log=print, root: str = config.FACTS_DIR, global_dir: str
                         db_path: str = config.PORTAL_DB) -> dict:
     t0 = time.time()
     d = read_db(db_path)
+    structures = read_structures()
     removed = _clear(root)
     fact_cas = sorted(set(d["props"]) | set(d["transport"]) | set(d["oel"]))
     card_cas = set(fact_cas) | set(d["ids"])
@@ -80,7 +93,7 @@ def export_portal_facts(log=print, root: str = config.FACTS_DIR, global_dir: str
         w.writerow(["cas", "props", "transport", "oel", "raw", "gz"])
         for cas in fact_cas:
             body = facts_object(cas, d["ids"].get(cas, []), d["props"].get(cas, []), d["transport"].get(cas, []),
-                                d["oel"].get(cas, []), d["oel_text"].get(cas, []), d["sources"])
+                                d["oel"].get(cas, []), d["oel_text"].get(cas, []), d["sources"], structures.get(cas))
             raw, packed = write_gzip(os.path.join(root, f"{cas}.json"), body, config.GZIP_LEVEL)
             stats.add("f", raw, packed)
             w.writerow([cas, len(body["props"]), len(body["transport"]), len(body["oel"]), raw, packed])
@@ -101,6 +114,7 @@ def export_portal_facts(log=print, root: str = config.FACTS_DIR, global_dir: str
         cov["props"] += cas in d["props"]
         cov["transport"] += cas in d["transport"]
         cov["oel"] += cas in d["oel"]
+        cov["structure"] += cas in structures
     log(f"portal_facts: {len(fact_cas)} CAS files, {len(shards)} id shards ({n_keys} keys), {len(uns)} UN numbers, removed {removed} stale")
     return {**stats.to_dict(), "dir": root, "cas_files": len(fact_cas), "coverage": dict(cov), "id_keys": n_keys,
             "id_buckets": config.FACTS_ID_BUCKETS, "un_numbers": len(uns), "removed_stale": removed, "secs": round(time.time() - t0, 1)}

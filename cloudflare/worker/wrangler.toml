@@ -22,7 +22,7 @@ bucket_name = "chemip-data"
 
 # Non-secret settings (defaults in src/config.js DEFAULTS). Secrets: see README.
 [vars]
-# 컷오버 뒤 chemip.yule.pics 는 운영 Worker 를 지나므로 test 는 PC 원본(chemip-origin)을 직접 부른다.
+# 공개 주소(chemip.org, 옛 chemip.yule.pics)는 운영 Worker 를 지나므로 test 는 PC 원본(chemip-origin)을 직접 부른다.
 ORIGIN = "https://chemip-origin.yule.pics"
 ORIGIN_TIMEOUT_MS = "8000"
 STATIC_BASE = ""
@@ -32,18 +32,26 @@ AI_CLIENT_DAILY_LIMIT = "5"
 AI_GLOBAL_DAILY_CAP = "300"
 AI_CACHE_TTL_HOURS = "720"
 KIPRIS_IN_AI = "false"
-CORS_ORIGINS = "https://chemip.yule.pics,http://localhost:7000,http://127.0.0.1:7000"
+CORS_ORIGINS = "https://chemip.org,https://chemip.yule.pics,http://localhost:7000,http://127.0.0.1:7000"
 DIAG_ENABLED = "true"
 
 # ── Production (cutover) — 2026-10-28. `node deploy/cloudflare/deploy_worker.mjs --target prod` (= wrangler deploy --env production).
-# Routes take /api/* and the R2 data paths on chemip.yule.pics; everything not implemented here falls back to the PC
-# through its own tunnel hostname chemip-origin.yule.pics (config-chemip-origin.yml). Secrets: set again with --env production.
+# 2026-11-29: public host is chemip.org (Worker Custom Domains below). The Worker serves /api/* and the R2 data paths;
+# everything not implemented here falls back to the PC through its own tunnel hostname chemip-origin.yule.pics
+# (config-chemip-origin.yml). Secrets: set again with --env production.
 [env.production]
 name = "chemip-api"
 workers_dev = false
-# One route for the whole host: /api and R2 data are handled here, every other path is fetched from the Pages project
-# (SITE_ORIGIN, routes/site_proxy.js). DNS keeps pointing at the PC tunnel, so removing this route = instant rollback.
+# chemip.org / www.chemip.org: Custom Domains (Cloudflare creates the DNS records and certificates on deploy; zone
+# chemip.org must have no conflicting A/AAAA/CNAME on those names). /api and R2 data are handled here, every other path
+# is fetched from the Pages project (SITE_ORIGIN, routes/site_proxy.js).
+# chemip.yule.pics/*: kept so old links still reach the Worker, which 301/308-redirects them (and www) to chemip.org
+# with the current path for the old one and the same query, in one hop (routes/host_redirect.js + routes/path_redirect.js,
+# CANONICAL_HOST / LEGACY_HOSTS / SITE_PATHS; 2026-11-29 the app moved from /chemip to /). Its DNS keeps pointing at the
+# PC tunnel; LEGACY_HOSTS = "" turns the host redirect off (old host is served as before).
 routes = [
+  { pattern = "chemip.org", custom_domain = true },
+  { pattern = "www.chemip.org", custom_domain = true },
   { pattern = "chemip.yule.pics/*", zone_name = "yule.pics" },
 ]
 
@@ -65,16 +73,20 @@ binding = "STATIC_DATA"
 bucket_name = "chemip-data"
 
 [env.production.vars]
+CANONICAL_HOST = "chemip.org"
+LEGACY_HOSTS = "chemip.yule.pics,www.chemip.org"
 ORIGIN = "https://chemip-origin.yule.pics"
 SITE_ORIGIN = "https://chemip-9h6.pages.dev"
-SITE_ASSETS_DIRECT = "true" # 2026-10-29: yule.pics 는 LAX, pages.dev 는 ICN 에서 응답 → 문서만 이 주소, 나머지는 pages.dev
+SITE_ASSETS_DIRECT = "true" # 2026-10-29: yule.pics 는 LAX, pages.dev 는 ICN 에서 응답 → 문서만 공개 주소, 나머지는 pages.dev
 ORIGIN_TIMEOUT_MS = "8000"
-STATIC_BASE = ""
-STATIC_SUBSTANCE_PATH = "/substances/{id}.json"
+# AI 근거 출처: 물질별 정적 번들을 R2(STATIC_DATA)에서 직접 읽는다. 자기 주소로의 HTTP subrequest 는 자기 호출·origin 행이 되므로 키로 읽는다.
+STATIC_SUBSTANCE_KEY = "v1/p/{id}.json"
+STATIC_BASE = "https://chemip.org/data/v1"
+STATIC_SUBSTANCE_PATH = "/p/{id}.json"
 AI_MODEL = "claude-haiku-5-5"
 AI_CLIENT_DAILY_LIMIT = "5"
 AI_GLOBAL_DAILY_CAP = "300"
 AI_CACHE_TTL_HOURS = "720"
 KIPRIS_IN_AI = "false"
-CORS_ORIGINS = "https://chemip.yule.pics"
+CORS_ORIGINS = "https://chemip.org,https://chemip.yule.pics" # 옛 주소는 이전 기간 동안만 유지
 DIAG_ENABLED = "false"

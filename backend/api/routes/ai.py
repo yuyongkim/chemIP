@@ -32,6 +32,7 @@ from backend.core.evidence_collector import (
     select_patent_query,
 )
 from backend.core.terminology_db import TerminologyDB
+from backend.core.llm_report import build_report_markdown_en
 
 logger = logging.getLogger(__name__)
 
@@ -43,13 +44,16 @@ class AnalysisRequest(BaseModel):
     chemId: str
     chemicalName: str
     use_llm: bool = True
+    lang: str = "ko"  # screen language of the chemip page: "en" → English report, cached apart from Korean
 
 
 @router.post("/analyze")
 def analyze_chemical(request: AnalysisRequest):
+    english = request.lang == "en"
+    cache_key = f"en:{request.chemId}" if english else request.chemId
     with TerminologyDB() as db:
         cache_reader = getattr(db, "get_ai_cache", None)
-        cached = cache_reader(request.chemId) if callable(cache_reader) else None
+        cached = cache_reader(cache_key) if callable(cache_reader) else None
         if cached and not kipris_policy.ai_evidence_enabled() and kipris_policy.contains_kipris_evidence(cached):
             cached = None  # KIPRIS_IN_AI=false: rebuild without KIPRIS evidence
         if cached and not request.use_llm == False:
@@ -97,12 +101,12 @@ def analyze_chemical(request: AnalysisRequest):
 
         # --- generate report ---
         if request.use_llm and settings.LLM_ENABLED:
-            llm_result = build_llm_report(bundle)
+            llm_result = build_llm_report(bundle, lang="en") if english else build_llm_report(bundle)
             analysis = llm_result["analysis"]
             model = llm_result["model"]
             llm_used = llm_result["llm_used"]
         else:
-            analysis = build_report_markdown(bundle)
+            analysis = build_report_markdown_en(bundle) if english else build_report_markdown(bundle)
             model = ""
             llm_used = False
 
@@ -118,7 +122,7 @@ def analyze_chemical(request: AnalysisRequest):
 
         # Cache the result for 24h
         if llm_used and hasattr(db, "set_ai_cache"):
-            db.set_ai_cache(request.chemId, result, model)
+            db.set_ai_cache(cache_key, result, model)
 
         return result
 

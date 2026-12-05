@@ -108,7 +108,6 @@ def extract_items(data: Dict[str, Any]) -> tuple[list[Any], int]:
 
     if isinstance(body, dict):
         items = _body_items(body)
-        total = _body_total(body, items)
 
     if isinstance(items, dict):
         items = items.get("item", [])
@@ -116,5 +115,8 @@ def extract_items(data: Dict[str, Any]) -> tuple[list[Any], int]:
         items = [items]
     if not isinstance(items, list):
         items = []
+    # 감싼 모양을 푼 뒤에 센다: 빈 결과가 itemList: {"item": []} 로 오면 감싼 dict 길이(1)가 건수가 되던 것(2026-12-05 고침)
+    if isinstance(body, dict):
+        total = _body_total(body, items)
 
     return [normalize_text(item) for item in items], total or len(items)

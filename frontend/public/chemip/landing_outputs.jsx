@@ -4,14 +4,13 @@ function LandingOutputs() {
   const O = LANDING_LABELS.outputs;
   const { data: catalog } = useTradeCatalog();
   return (
-    <section className="section">
+    <section className="section ld-sec" aria-labelledby="ld-outputs-title">
       <div className="ld-inner">
-        <div className="ld-eyebrow">{O.eyebrow}</div>
-        <h2 className="ld-h2">{O.title}</h2>
+        <LandingSectionHead id="ld-outputs-title" eyebrow={O.eyebrow} title={O.title} />
         <div className="ld-outputs">
           {O.items.map(it => (
             <div key={it.title} className="ld-output">
-              <Icon name={it.icon} size={18} />
+              <span className="ld-icon-box"><Icon name={it.icon} size={16} /></span>
               <h3>{landingFill(it.title, catalog) || it.titleFallback}</h3>
               <p>{it.desc}</p>
             </div>

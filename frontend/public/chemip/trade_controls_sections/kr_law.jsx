@@ -17,7 +17,7 @@ function KrLawList({ list: l, terms }) {
   return (
     <div className="tc-item">
       <div className="tc-item-head">
-        <span className="tc-item-title">{l.title || l.list_id}</span>
+        <span className="tc-item-title">{tcListTitle(l)}</span>
         <span className="tc-meta">{[l.list_id, l.amended_on && `${L.fields.amended_on} ${l.amended_on}`].filter(Boolean).join(" · ")}</span>
       </div>
       {head.map((e, i) => <TcEntryLine key={i} entry={e} terms={terms} />)}
@@ -59,9 +59,9 @@ function KrLawSection({ data }) {
           className="tc-law"
           summary={(
             <span className="tc-law-sum">
-              <span className="tc-law-name">{g.law}</span>
+              <span className="tc-law-name" title={g.law}>{tcLawName(g.law)}</span>
               <span className="tc-law-count">{C.lists(g.lists.length)}</span>
-              <span className="tc-law-peek">{g.lists.map(l => l.title || l.list_id).join(" · ")}</span>
+              <span className="tc-law-peek">{g.lists.map(tcListTitle).join(" · ")}</span>
             </span>
           )}
         >

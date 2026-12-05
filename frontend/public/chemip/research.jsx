@@ -7,7 +7,7 @@ function useJson(url) {
   useEffect(() => {
     if (inline) return;
     let alive = true;
-    fetch(url)
+    fetch(chemipAsset(url))
       .then(r => { if (!r.ok) throw new Error(r.status + ""); return r.json(); })
       .then(d => { if (alive) setState({ data: d, loading: false, error: null }); })
       .catch(e => { if (alive) setState({ data: null, loading: false, error: String(e.message || e) }); });

@@ -2,6 +2,8 @@
 // names·hooks 는 CAS 키(목록은 landing_discover_data.jsx). 한 줄 설명은 공개 자료(IARC 분류·KOSHA MSDS·교과서 수준 사실)로 직접 썼다.
 
 const LANDING_DISCOVER_KO = {
+  // 둘러보기 줄(자주 찾는 물질 + 오늘의 물질) 절 머리
+  section: { eyebrow: "둘러보기", title: "자주 찾는 물질부터 열어 보세요" },
   popular: {
     eyebrow: "자주 찾는 물질",
     note: "자료가 많은 대표 물질을 고른 고정 목록입니다(조회 기록을 모으지 않습니다).",
@@ -12,17 +14,25 @@ const LANDING_DISCOVER_KO = {
     note: "날마다 바뀝니다 · 직접 쓴 한 줄 설명이며, 근거는 물질 화면의 MSDS·규제 자료를 확인하세요.",
   },
   feed: {
-    eyebrow: "최근 화학사고 소식",
+    eyebrow: "화학사고",
+    title: "최근 국내외 화학사고 소식",
     more: "소식 모두 보기",
   },
   tools: {
-    eyebrow: "도구",
+    eyebrow: "바로 가기",
+    title: "용어사전·규제 목록·법령·계산기와 안전 도구",
     count: (n) => `${n}개`,
     open: "열기",
+    // 용어사전 칸 용어 단추 글(key = LANDING_GLOSSARY_PICKS)
+    terms: { flash_point: "인화점", lfl: "폭발 하한", designated_quantity: "지정수량", hazop: "HAZOP", psm: "PSM", twa: "TWA", msds: "MSDS", ghs: "GHS" },
     items: {
+      reg: { title: "규제 목록", desc: "유독물질·관리대상 유해물질·REACH SVHC 처럼 목록별로 등재 물질을 봅니다." },
+      law: { title: "국내 법령 보기", desc: "화학물질관리법·산업안전보건법 등 조문과 별표를 물질과 엮어 읽습니다." },
+      applicability: { title: "적용 법규 판정기", desc: "CAS 번호와 취급량을 넣으면 해당 법과 의무를 판정합니다." },
       calc: { title: "공학 계산기", desc: "ppm ↔ mg/m³, 혼합물 폭발하한, 환기량, 배관 압력손실 등 실무 계산." },
       label: { title: "GHS 경고 표지 만들기", desc: "MSDS 2항으로 그림문자·신호어·유해·위험 문구를 넣은 표지를 인쇄합니다." },
       compat: { title: "저장 혼촉 확인", desc: "같이 두면 위험한 물질 짝을 확인합니다." },
+      struct: { title: "구조식 검색", desc: "구조식을 그리거나 SMILES 를 넣어 같은·비슷한 물질과 부분 구조를 찾습니다." },
       mixghs: { title: "혼합물 GHS 분류", desc: "성분과 함량을 넣으면 혼합물의 GHS 분류와 그림문자를 계산합니다." },
       glossary: { title: "화학안전 용어사전", desc: "공정안전·산업위생·위험물·규제 용어를 쉬운 말로 풀었습니다." },
     },

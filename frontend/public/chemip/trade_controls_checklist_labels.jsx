@@ -29,7 +29,7 @@ const TC_CHECKLIST_LABELS_KO = {
   },
   fields: { who: "의무자", authority: "기관", when: "시기", condition: "조건·기준", note: "비고", details: "등재 내용", customs: "세관장확인 대상" },
   hsBasis: "EU ECICS 분류(참고용) · 구속력 있는 분류는 관세청 품목분류 사전심사",
-  footer: "ChemIP · https://chemip.yule.pics · 무료·오픈소스(AGPL-3.0)",
+  footer: `ChemIP · ${CHEMIP_SITE.origin} · 무료·오픈소스(AGPL-3.0)`,
   csv: {
     header: ["구분", "항목", "의무자", "기관", "시기", "조건·기준", "등재 내용·비고", "근거", "원문 URL", "세관장확인"],
     yes: "예",

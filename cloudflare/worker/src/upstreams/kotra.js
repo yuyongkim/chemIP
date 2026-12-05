@@ -1,6 +1,6 @@
 // KOTRA (data.go.kr B410001) client. Port of backend/api/kotra_adapter.py (JSON responses; a non-JSON
 // body such as the data.go.kr XML error envelope yields success with no items, as the backend's XML path does).
-import { SECRETS, UPSTREAMS, intSetting } from "../config.js";
+import { KOTRA_CACHE_KEY_BASE, SECRETS, UPSTREAMS, intSetting } from "../config.js";
 import { errorMessage } from "../lib/adapter.js";
 import { htmlToText, normalizeText } from "../lib/text.js";
 import { UpstreamTimeout, fetchWithTimeout, tryParseJson, withParams } from "../lib/upstream.js";
@@ -43,24 +43,67 @@ export function extractItems(data) {
   return [items.map(normalizeText), total || items.length];
 }
 
+// One KOTRA call: fetch, then map the HTTP status. retry = true for a timeout, 5xx or network error (worth one more try).
+async function requestOnce(env, full, url) {
+  try {
+    const res = await fetchWithTimeout(full, {}, intSetting(env, "KOTRA_TIMEOUT_MS"));
+    const s = res.status;
+    if (s === 404) return { r: empty(`404 Not Found: ${url}`) };
+    if (s === 500) return { r: empty("500 Internal Server Error from upstream"), retry: true };
+    if (s >= 500) return { r: empty(`Server Error (${s})`), retry: true };
+    if (s !== 200) return { r: empty(`HTTP ${s}`) };
+    const payload = normalizeText(tryParseJson(await res.text()) || {});
+    const [items, total] = extractItems(payload);
+    return { r: { status: "success", total, data: items } };
+  } catch (e) {
+    if (e instanceof UpstreamTimeout) return { r: empty("Timeout while calling KOTRA API"), retry: true };
+    return { r: empty(`Request failed: ${errorMessage(e)}`), retry: true };
+  }
+}
+
+// Colo cache of successful answers (Cache API; a no-op on workers.dev or where caches is missing). Key = upstream URL + params,
+// never the API key. The key must be on the zone the Worker serves (like REACH.CACHE_KEY_BASE) — another host is not stored.
+const KOTRA_CACHE_BASE = KOTRA_CACHE_KEY_BASE;
+
+function cacheRequest(url, params) {
+  const p = new URLSearchParams({ u: url });
+  for (const k of Object.keys(params).sort()) p.set(k, String(params[k] ?? ""));
+  return new Request(KOTRA_CACHE_BASE + p.toString());
+}
+
+async function cacheGet(req) {
+  try {
+    const c = typeof caches !== "undefined" && caches.default;
+    const hit = c ? await c.match(req) : null;
+    return hit ? await hit.json() : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function cachePut(env, req, answer) {
+  try {
+    const c = typeof caches !== "undefined" && caches.default;
+    if (!c) return;
+    const headers = { "content-type": "application/json", "cache-control": `public, max-age=${intSetting(env, "KOTRA_CACHE_SEC")}` };
+    await c.put(req, new Response(JSON.stringify(answer), { headers }));
+  } catch (e) { /* best effort */ }
+}
+
 async function request(env, url, params) {
   const key = String(env[SECRETS.KOTRA] || "");
   if (!key) return empty("KOTRA API key is not configured");
+  const creq = cacheRequest(url, params);
+  const cached = await cacheGet(creq);
+  if (cached) return cached;
   const full = withParams(url, { serviceKey: key, type: "json", ...params });
-  try {
-    const res = await fetchWithTimeout(full, {}, intSetting(env, "UPSTREAM_TIMEOUT_MS"));
-    const s = res.status;
-    if (s === 404) return empty(`404 Not Found: ${url}`);
-    if (s === 500) return empty("500 Internal Server Error from upstream");
-    if (s >= 500) return empty(`Server Error (${s})`);
-    if (s !== 200) return empty(`HTTP ${s}`);
-    const payload = normalizeText(tryParseJson(await res.text()) || {});
-    const [items, total] = extractItems(payload);
-    return { status: "success", total, data: items };
-  } catch (e) {
-    if (e instanceof UpstreamTimeout) return empty("Timeout while calling KOTRA API");
-    return empty(`Request failed: ${errorMessage(e)}`);
+  let out = null;
+  for (let attempt = 0; attempt <= intSetting(env, "KOTRA_RETRIES"); attempt++) {
+    out = await requestOnce(env, full, url);
+    if (!out.retry) break;
   }
+  if (out.r.status === "success") await cachePut(env, creq, out.r);
+  return out.r;
 }
 
 const g = (it, ...keys) => {

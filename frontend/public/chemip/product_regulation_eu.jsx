@@ -10,27 +10,34 @@ function ReachStatusPanel({ reach }) {
     <div className="panel">
       <h3><b>{G.reach}</b> <span className="muted"><Abbr code="ECHA" /> CHEM · REACH</span></h3>
       <div className="body">
+        <p className="muted pd-reach-def">{REACH_LABELS.def}</p>
         <ReachEntry entry={reachEntryOf(reach)} />
       </div>
     </div>
   );
 }
 
-function EchaRecordsPanel({ intel, echa, onRetry }) {
+// 2026-12-05: ECHA API 가 외부 서버 조회를 403 으로 막아 오류 원문("403 Client Error …")만 보였다 → 원문 사이트 링크 한 줄로(intel_source_links.jsx).
+function EchaRecordsPanel({ intel, echa, onRetry, q }) {
   const G = PRODUCT_LABELS.regulation;
   const rows = echa.data || [];
+  const failed = Boolean(echa.error);
   return (
     <div className="panel pd-stack">
       <h3>
         <b><Abbr code="ECHA" /> {G.echaRecords}</b>
-        <span className="muted">{intelMeta(intel, `${echa.query_used ? `q:${echa.query_used} · ` : ""}${G.recs(echa.total || rows.length)}`)}</span>
+        <span className="muted">{intelMeta(intel, failed ? G.comptoxLinkShort : `${echa.query_used ? `q:${echa.query_used} · ` : ""}${G.recs(echa.total || rows.length)}`)}</span>
       </h3>
       <div className="body">
         <IntelPending intel={intel} />
         {onRetry && intel.error && !apiIsNotice(intel.error) && (
           <div className="pd-retry-row"><button className="btn sm" onClick={onRetry}>{G.retry}</button></div>
         )}
-        {echa.error && <div className="pd-error-note">{echa.error}</div>}
+        {failed && (
+          <div title={echa.error}>
+            <IntelSourceLink text={G.echaBlocked} href={intelSourceHref("echa", q)} label={G.echaOpen(q)} />
+          </div>
+        )}
         {intelReady(intel) && !echa.error && rows.length === 0 && <div className="muted pd-note">{G.noEcha}</div>}
         {rows.slice(0, 4).map((it, i) => (
           <div key={i} className="row pd-row-top">

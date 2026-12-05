@@ -2,7 +2,41 @@
 // Values that operators may tune per deployment are read from env vars (wrangler.toml [vars])
 // through `setting(env, name)`, with the default below.
 
+// Public site host (2026-11-29: chemip.org; the old host chemip.yule.pics redirects here, routes/host_redirect.js).
+// Used for the default of CANONICAL_HOST and for the contact URL in outbound user agents.
+// The app page is the site root (SITE_PATHS.APP); before 2026-11-29 it was /chemip.
+const PUBLIC_HOST = "chemip.org";
+const PUBLIC_SITE = `https://${PUBLIC_HOST}/`;
+
+// Site URL map, data only (2026-11-29: the app moved from /chemip to the root /). routes/path_redirect.js applies it on
+// every host; on a legacy host routes/host_redirect.js applies it in the same hop. deploy/cloudflare/site_rules.mjs
+// imports this table and writes the rows Pages _redirects can express, so the pages.dev test site behaves the same.
+// Static assets keep their /chemip/ URLs (dist/, vendor/, data/, assets/, faq/, *.css, label.html …).
+export const SITE_PATHS = {
+  APP: "/", // the app page; views stay in the query (?view=product&…, ?lang=en)
+  // Old app entry URLs → APP (query kept).
+  APP_ALIASES: ["/chemip", "/chemip/", "/chemip/index.html", "/chemip/dist/index.html"],
+  // Legacy Next pages of the PC site → APP.
+  LEGACY_PAGES: ["/home", "/patents", "/guide", "/drugs", "/ghs", "/trade", "/docs", "/chemical"],
+  // Old prefix → new prefix (SEO static pages). The prefix itself and everything below it move.
+  MOVED_PREFIXES: [["/chemip/cas", "/cas"], ["/chemip/en", "/en"], ["/chemip/glossary", "/glossary"]],
+  // Any other OLD_ROOT/<x> → /<x>, unless it is a static asset: first segment in ASSET_DIRS, or a file name (extension).
+  OLD_ROOT: "/chemip",
+  ASSET_DIRS: ["dist", "vendor", "data", "assets", "faq"],
+  ASSET_FILE_RE: /\.[A-Za-z0-9]+$/,
+  // Legacy Next detail page /chemical/<id>[/…] → APP substance view: APP?view=product&pv=chemical&chem=<id> (+ old query).
+  CHEMICAL_PREFIX: "/chemical/",
+  CHEMICAL_VIEW: { view: "product", pv: "chemical" },
+  // 301 for GET/HEAD, 308 for other methods (keeps the method and body); browsers keep 301s, so one day of shared cache.
+  KEEP_METHOD: ["GET", "HEAD"],
+  CACHE_CONTROL: "public, max-age=86400",
+};
+
 export const DEFAULTS = {
+  // Canonical public host. Requests on a LEGACY_HOSTS host get a permanent redirect to it, same path and query.
+  CANONICAL_HOST: PUBLIC_HOST,
+  // Comma-separated hosts that redirect to CANONICAL_HOST ("" = no redirect). Compared case-insensitively, no port.
+  LEGACY_HOSTS: "chemip.yule.pics,www.chemip.org",
   // Fallback proxy (any /api/* not implemented here goes to ORIGIN).
   ORIGIN: "",
   ORIGIN_TIMEOUT_MS: 8000,
@@ -25,8 +59,14 @@ export const DEFAULTS = {
   KIPRIS_IN_AI: "false",
   // Upstream HTTP timeout (backend HTTP_TIMEOUT_SECONDS=10).
   UPSTREAM_TIMEOUT_MS: 10000,
+  // KOTRA (data.go.kr) — 2026-12-05: one 10 s try gave an occasional 502 (KOTRA sometimes takes >10 s; this Worker runs in a US
+  // colo, ~3.5 s normally). Now 7 s per try, one retry on timeout/5xx/network error (2 × 7 s < the UI's 15 s), and successful
+  // answers kept in the colo cache (backend kept them 300 s and retried 3 times).
+  KOTRA_TIMEOUT_MS: 7000,
+  KOTRA_RETRIES: 1,
+  KOTRA_CACHE_SEC: 43200,
   // CORS: comma-separated allowed origins ("*" allows all, no credentials are used).
-  CORS_ORIGINS: "https://chemip.yule.pics,http://localhost:7000,http://127.0.0.1:7000",
+  CORS_ORIGINS: `https://${PUBLIC_HOST},https://chemip.yule.pics,http://localhost:7000,http://127.0.0.1:7000`,
 };
 
 export function setting(env, name) {
@@ -105,13 +145,16 @@ export const FEED = {
   SUMMARY_CHARS: 280,
   MAX_BYTES: 2_000_000, // RSS body cap
   TIMEOUT_MS: 15000,
-  USER_AGENT: "ChemIP incident feed (+https://chemip.yule.pics/chemip; free chemical-safety portal)",
+  USER_AGENT: `ChemIP incident feed (+${PUBLIC_SITE}; free chemical-safety portal)`,
 };
 
 // On-demand EU REACH registration status (routes/reach.js, src/reach/). One CAS per user request, answered from cache
 // when possible; never a bulk or pre-crawl (ECHA legal notice 5.1.1: no systematic automated collection of the database).
 // Same ECHA CHEM endpoints and summary rules as scripts/trade_controls/intl/parse_echa_reach.py and
 // backend/core/reach_registration.py; change together.
+// KOTRA answer cache key base (Cache API key, never fetched; on the zone the Worker serves). Lifetime: DEFAULTS.KOTRA_CACHE_SEC.
+export const KOTRA_CACHE_KEY_BASE = `https://${PUBLIC_HOST}/__cache/kotra/v1?`;
+
 export const REACH = {
   LIST_ID: "EU_REACH_REGISTERED",
   BASE: "https://chem.echa.europa.eu",
@@ -122,12 +165,12 @@ export const REACH = {
   DOSSIER_PAGE_SIZE: 1000, // ethanol has ~720 active dossiers: one page
   DOSSIER_MAX_PAGES: 5,
   TIMEOUT_MS: 12000,
-  USER_AGENT: "ChemIP REACH lookup (+https://chemip.yule.pics/chemip; free chemical-safety portal; one CAS per user request, cached)",
+  USER_AGENT: `ChemIP REACH lookup (+${PUBLIC_SITE}; free chemical-safety portal; one CAS per user request, cached)`,
   ATTRIBUTION: "Source: European Chemicals Agency, https://echa.europa.eu/",
   // Cache: registered answers 30 days, "not registered" / ambiguous 7 days, upstream failures not cached.
   TTL_FOUND_S: 30 * 86400,
   TTL_NONE_S: 7 * 86400,
-  CACHE_KEY_BASE: "https://chemip.yule.pics/__cache/reach/v1/", // Cache API key (never fetched)
+  CACHE_KEY_BASE: `https://${PUBLIC_HOST}/__cache/reach/v1/`, // Cache API key (never fetched); on the zone the Worker serves
   BROWSER_CACHE: { registered: "public, max-age=86400", not_registered: "public, max-age=3600", unknown: "no-store" },
   // Polite limits on cache misses only (D1 rate_events): all users together, and one anonymous client.
   UPSTREAM_MAX: 20, UPSTREAM_WINDOW_S: 60,

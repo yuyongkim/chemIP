@@ -97,8 +97,9 @@ function main() {
 
   /* ── 도구: 등록된 화면만 ── */
   const tools = W.landingAvailableTools(W.LANDING_TOOLS, ["landing", "calc", "glossary"], { CALC_REGISTRY: [1, 2, 3] });
-  check("도구: 등록된 화면만, 목록 순서", tools.map(t => t.k).join(",") === "calc,glossary", tools.map(t => t.k).join(","));
-  check("도구: 계산기 개수", tools[0].count === 3 && tools[1].count === null);
+  // 2026-12-05(시안 04): 용어사전이 큰 칸으로 맨 앞, 개수는 GLOSSARY_ENTRIES(여기서는 안 넘겨 null)
+  check("도구: 등록된 화면만, 목록 순서", tools.map(t => t.k).join(",") === "glossary,calc", tools.map(t => t.k).join(","));
+  check("도구: 계산기 개수", tools[1].count === 3 && tools[0].count === null);
   check("도구: 화면이 없으면 빈 목록", W.landingAvailableTools(W.LANDING_TOOLS, [], {}).length === 0);
   check("도구: GHS 표지(ghslabel)·혼촉(compat)·혼합물(mixghs) key",
     W.landingAvailableTools(W.LANDING_TOOLS, ["ghslabel", "compat", "mixghs"], {}).map(t => t.view).join(",") === "ghslabel,compat,mixghs");
@@ -132,13 +133,10 @@ function main() {
   check("이름: 영어가 없으면 한국어, 둘 다 없으면 CAS", WE.relatedNames({ cas: "1-1-1", ko: "가" }, "en").main === "가"
     && W.relatedNames({ cas: "1-1-1" }, "ko").main === "1-1-1" && WE.relatedNames({ cas: "x", ko: "가" }, "en").sub === "");
 
-  /* ── 대표 주소·hreflang ── */
+  /* ── 대표 주소 ── */
   check("canonical: 한국어 처음 화면은 그대로", W.appCanonicalSearch("") === "" && W.appCanonicalSearch("?view=product&chem=001008") === "");
-  check("canonical: 영어는 ?lang=en", W.appCanonicalSearch("?lang=en&view=calc") === "?lang=en");
-  check("canonical: 용어사전 용어는 view·term 유지", W.appCanonicalSearch("?view=glossary&term=psm&cat=psm&lang=en") === "?view=glossary&term=psm&lang=en");
-  check("hreflang 짝: ko·en", W.appAlternateSearch("?view=glossary&term=psm&lang=en", "ko") === "?view=glossary&term=psm"
-    && W.appAlternateSearch("?view=glossary&term=psm", "en") === "?view=glossary&term=psm&lang=en"
-    && W.appAlternateSearch("?q=x", "en") === "?lang=en");
+  check("canonical: 영어 화면도 /chemip(서버 HTML 은 한국어)", W.appCanonicalSearch("?lang=en&view=calc") === "" && W.appCanonicalSearch("?lang=en") === "");
+  check("canonical: 용어사전 용어는 view·term 유지, lang 은 버림", W.appCanonicalSearch("?view=glossary&term=psm&cat=psm&lang=en") === "?view=glossary&term=psm");
 
   /* ── 실제 관련 물질 파일(내보내기 결과가 있으면) ── */
   const benz = path.join(REL_OUT, "71-43-2.json");

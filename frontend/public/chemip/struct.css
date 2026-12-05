@@ -1,0 +1,51 @@
+/* 구조식 검색 화면(?view=struct, struct_view.jsx) — 그리기 칸(Ketcher iframe)·SMILES 칸·찾는 방식·결과 카드.
+   판 배치는 안전 도구 화면과 같은 .sft-layout(calc.css). 색·간격은 tokens.css 변수만. */
+
+.st-draw { position: relative; border: 1px solid var(--border); border-radius: var(--r-3); overflow: hidden; background: #fff; height: 520px; }
+.st-draw-frame { display: block; width: 100%; height: 100%; border: 0; }
+.st-draw-cover { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(var(--unit) * 6); text-align: center;
+  background: var(--bg-elevated); color: var(--fg-muted); font-size: calc(13px * var(--fs)); word-break: keep-all; }
+.st-draw.is-failed .st-draw-frame { visibility: hidden; }
+.st-draw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--unit) * 3); margin-top: calc(var(--unit) * 3); }
+.st-credit { font-size: calc(11px * var(--fs)); }
+
+.st-smiles { display: grid; gap: calc(var(--unit) * 2); }
+.st-smiles-label { font-size: calc(12px * var(--fs)); font-weight: 600; color: var(--fg-muted); }
+.st-smiles-row { display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 2); }
+.st-smiles-input { flex: 1 1 260px; min-width: 0; height: 38px; padding: 0 calc(var(--unit) * 3); border: 1px solid var(--border-strong);
+  border-radius: var(--r-2); font-family: var(--font-mono); font-size: calc(14px * var(--fs)); background: var(--bg); color: var(--fg); }
+.st-smiles-input:focus { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.st-examples { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--unit) * 2); font-size: calc(12px * var(--fs)); }
+
+.st-opts { display: grid; gap: calc(var(--unit) * 2); }
+.st-modes { display: inline-flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--border-strong); border-radius: var(--r-2); overflow: hidden; width: fit-content; }
+.st-mode { border: 0; background: var(--bg); color: var(--fg-muted); padding: calc(var(--unit) * 2) calc(var(--unit) * 4); font-size: calc(13px * var(--fs)); cursor: pointer; }
+.st-mode + .st-mode { border-left: 1px solid var(--border); }
+.st-mode.is-on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.st-min { display: inline-flex; align-items: center; gap: calc(var(--unit) * 2); font-size: calc(13px * var(--fs)); }
+.st-mode-help { margin: 0; font-size: calc(12px * var(--fs)); word-break: keep-all; }
+.st-status { font-size: calc(13px * var(--fs)); }
+
+.st-res { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: calc(var(--unit) * 3); }
+.st-res-card { border: 1px solid var(--border); border-radius: var(--r-3); background: var(--bg-elevated); min-width: 0; }
+.st-res-card:hover { border-color: var(--border-strong); }
+.st-res-link { display: grid; color: inherit; text-decoration: none; height: 100%; }
+.st-res-pic { display: grid; place-items: center; background: #fff; border-bottom: 1px solid var(--border); border-radius: var(--r-3) var(--r-3) 0 0; aspect-ratio: 5 / 4; }
+.st-res-pic img { width: 100%; height: 100%; object-fit: contain; }
+.st-res-text { display: grid; gap: calc(var(--unit) * 1); padding: calc(var(--unit) * 3); min-width: 0; }
+.st-res-name { font-weight: 600; font-size: calc(14px * var(--fs)); word-break: keep-all; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } /* KOSHA 이름은 다른 이름을 ; 로 길게 잇는다 — 세 줄까지, 전체는 title */
+.st-res-other { font-size: calc(12px * var(--fs)); color: var(--fg-muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.st-res-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--unit) * 2); font-size: calc(12px * var(--fs)); }
+.st-res-badge { padding: 1px calc(var(--unit) * 2); border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; white-space: nowrap; }
+.st-res-badge.is-exact { background: var(--safe-soft); color: var(--safe-ink); }
+
+.st-side { display: grid; gap: calc(var(--unit) * 3); }
+.st-side-title { margin: 0; font-size: calc(14px * var(--fs)); }
+.st-note { margin: 0; font-size: calc(12px * var(--fs)); word-break: keep-all; }
+.st-basis { margin: 0; padding-left: 1.1em; display: grid; gap: calc(var(--unit) * 1.5); font-size: calc(12px * var(--fs)); color: var(--fg-muted); word-break: keep-all; }
+
+@media (max-width: 640px) {
+  .st-draw { height: 440px; }
+  .st-res { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}

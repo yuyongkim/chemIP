@@ -10,15 +10,15 @@ loglevel: info
 
 ingress:
   # 본 주소 — DNS 를 이 터널로 돌리는 순간(README 6단계) 서버가 서비스한다.
-  - hostname: chemip.yule.pics
+  - hostname: chemip.org
     service: http://127.0.0.1:7000
     originRequest:
       connectTimeout: 30s
-      httpHostHeader: chemip.yule.pics
+      httpHostHeader: chemip.org
   # 사전 확인용 주소 — 본 주소를 돌리기 전에 서버를 외부에서 시험한다. 전환 후 지워도 된다.
   - hostname: chemip-staging.yule.pics
     service: http://127.0.0.1:7000
     originRequest:
       connectTimeout: 30s
-      httpHostHeader: chemip.yule.pics
+      httpHostHeader: chemip.org
   - service: http_status:404

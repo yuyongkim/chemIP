@@ -22,9 +22,9 @@ function LawIndex({ index, onOpen }) {
             <ul className="law-doc-list">
               {g.docs.map(d => (
                 <li key={d.id} className="law-doc-row">
-                  <LawLink law={d.id} onOpen={onOpen} className="law-doc-name"><span data-source-text="">{d.name}</span></LawLink>
+                  <LawLink law={d.id} onOpen={onOpen} className="law-doc-name"><LawDocName name={d.name} /></LawLink>
                   <span className="muted law-mini">
-                    <span data-source-text="">{[d.law_type, d.ministry].filter(Boolean).join(" · ")}</span>
+                    <span data-source-text="">{lawTypeMinistryLine(d.law_type, d.ministry)}</span>
                     {` · ${L.meta.effective(d.effective_on)} · ${L.meta.articles(d.articles)}`}
                   </span>
                 </li>

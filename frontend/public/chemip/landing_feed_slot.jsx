@@ -9,12 +9,10 @@ function LandingFeedList({ views }) {
   const items = landingFeedItems(data, LANDING_FEED_SHOWN);
   if (!items.length) return null;
   return (
-    <section className="section ld-disc-sec">
+    <section className="section ld-sec ld-sec-tight" aria-labelledby="ld-feed-title">
       <div className="ld-inner">
-        <div className="ld-disc-head">
-          <div className="ld-eyebrow">{D.eyebrow}</div>
-          {(views || []).includes("feed") && <a className="ld-disc-more" href={landingViewHref("feed")}>{D.more} <Icon name="chev" size={12} /></a>}
-        </div>
+        <LandingSectionHead id="ld-feed-title" eyebrow={D.eyebrow} title={D.title}
+          more={(views || []).includes("feed") ? { href: landingViewHref("feed"), label: D.more } : null} />
         <ul className="ld-feed-list">
           {items.map(it => (
             <li key={it.id} className="ld-feed-item">

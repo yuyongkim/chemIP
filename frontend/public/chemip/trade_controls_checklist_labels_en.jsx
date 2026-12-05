@@ -28,7 +28,7 @@ const TC_CHECKLIST_LABELS_EN = {
   },
   fields: { who: "Responsible party", authority: "Authority", when: "When", condition: "Conditions · thresholds", note: "Note", details: "Listing details", customs: "Subject to customs confirmation" },
   hsBasis: "EU ECICS classification (reference only) · binding classification by advance ruling of the Korea Customs Service",
-  footer: "ChemIP · https://chemip.yule.pics · free and open source (AGPL-3.0)",
+  footer: `ChemIP · ${CHEMIP_SITE.origin} · free and open source (AGPL-3.0)`,
   csv: {
     header: ["Section", "Item", "Responsible party", "Authority", "When", "Conditions / thresholds", "Listing details / notes", "Legal basis", "Source URL", "Customs confirmation"],
     yes: "Yes",

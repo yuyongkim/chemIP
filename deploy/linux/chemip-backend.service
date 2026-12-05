@@ -33,7 +33,7 @@ Environment=EPC_QUERY_URL=http://127.0.0.1:15412
 # 로컬 LLM(Ollama)이 없으므로 AI 보고서는 규칙 기반 요약으로 물러난다.
 Environment=LLM_ENABLED=false
 # 운영 설정(PC .env 와 같은 값)
-Environment=CORS_ORIGINS=https://chemip.yule.pics,http://localhost:7000,http://127.0.0.1:7000
+Environment=CORS_ORIGINS=https://chemip.org,https://www.chemip.org,https://chemip.yule.pics,http://localhost:7000,http://127.0.0.1:7000
 Environment=RATE_LIMIT_ENABLED=true
 Environment=RATE_LIMIT_WINDOW_SECONDS=60
 Environment=RATE_LIMIT_MAX_REQUESTS=300

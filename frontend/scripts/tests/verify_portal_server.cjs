@@ -1,5 +1,5 @@
 // Production-shaped local server for the "home PC off" check (verify_portal_local.cjs).
-// Same paths as https://chemip.yule.pics with the PC off:
+// Same paths as https://chemip.org with the PC off:
 //   /chemip, /chemip/                → the scratch build's index.html with window.CHEMIP_STATIC injected (deploy/cloudflare/assemble/ui.mjs)
 //   /chemip/dist/app.js              → the scratch build's bundle
 //   other Pages files                → deploy/cloudflare/site_rules.mjs COPIES (vendor/, data/, assets/, faq/, *.css, search/, SEO pages)
