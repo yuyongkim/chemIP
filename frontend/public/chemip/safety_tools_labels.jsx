@@ -29,7 +29,7 @@ const SAFETY_LABELS_KO = {
     loadFailed: "물질 자료를 불러오지 못했습니다",
     basisTitle: "근거와 자료 출처",
     disclaimerTitle: "참고용 선별 도구입니다",
-    sourceKinds: { s15: "MSDS 15항(위험물안전관리법)", s14: "MSDS 14항(운송 위험 등급)", clp: "CLP 부속서 VI", ph: "MSDS 9항 pH", name: "물질 이름", sub: "부위험성" },
+    sourceKinds: { nfa: "소방청 위험물 정보", s15: "MSDS 15항(위험물안전관리법)", s14: "MSDS 14항(운송 위험 등급)", clp: "CLP 부속서 VI", ph: "MSDS 9항 pH", name: "물질 이름", sub: "부위험성" },
     tableOff: "정적 분류표를 불러오지 못해 물질별 MSDS 로 분류했습니다.",
     asOf: (d) => `기준 ${d}`,
   },

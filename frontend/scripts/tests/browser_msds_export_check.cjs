@@ -1,4 +1,4 @@
-// Playwright: MSDS 내려받기(PDF·Word, 항목 선택) — 집 PC 가 꺼진 모양(정적 자료만, /api 503)으로 확인한다.
+// Playwright: MSDS 내려받기(PDF·Word, 항목 선택)·"KOSHA 원문 보기" 단추 — 집 PC 가 꺼진 모양(정적 자료만, /api 503)으로 확인한다.
 //   - MSDS 탭 머리 "내려받기" → 선택 창(묶음 단추·1~16항·문서 언어·형식), ko·en × 1440·390, 가로 넘침 없음
 //   - Word: 요약 묶음 + 화면과 다른 문서 언어 → .docx 내려받기, ZIP 안 document.xml·그림문자 PNG(캔버스 변환)
 //   - PDF: 인쇄 흉내 → body.me-printing, media print 에서 앱 화면 숨김·문서만, PDF 쪽 = A4(595×842pt)
@@ -102,6 +102,18 @@ async function main() {
         await page.goto(`${site.base}?view=product&pv=chemical&chem=${CHEM}&lang=${lang}`, { waitUntil: "networkidle" });
         await page.waitForSelector(".msds-grid", { timeout: 20000 });
         await page.waitForFunction(() => document.querySelector(".me-wrap button") && !document.querySelector(".me-wrap button").disabled, null, { timeout: 20000 });
+
+        // 0) "KOSHA 원문 보기": 새 탭 POST 양식(chem_id 6자리 + viewType), 화면 안
+        const ko = await page.evaluate(() => {
+          const f = document.querySelector("form.pd-kosha");
+          if (!f) return null;
+          const b = f.querySelector("button").getBoundingClientRect();
+          const v = {};
+          f.querySelectorAll("input[type=hidden]").forEach(i => { v[i.name] = i.value; });
+          return { action: f.action, method: f.method, target: f.target, v, inView: b.left >= 0 && b.right <= window.innerWidth + 1 };
+        });
+        check(`[${tag}] KOSHA 원문 보기 단추`, ko && /msds\.kosha\.or\.kr\/MSDSInfo\/kcic\/msdsdetail\.do$/.test(ko.action) && ko.method === "post"
+          && ko.target === "_blank" && /^\d{6}$/.test(ko.v.chem_id || "") && ko.v.viewType === "msds" && ko.inView, JSON.stringify(ko));
 
         // 1) 선택 창
         await page.click(".me-wrap > button");

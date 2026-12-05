@@ -137,6 +137,7 @@
 /* 경고표지 만들기 화면(ghs_label_view.jsx, .gl-*) — 표지·인쇄 자체는 checklist_print.css */
 .gl-status { display: grid; gap: calc(var(--unit) * 1.5); margin-bottom: calc(var(--unit) * 4); }
 .gl-status .calc-prefill { margin-bottom: 0; }
+.gl-status .gl-overflow { color: var(--warn-ink); background: var(--warn-soft); border-radius: var(--r-2); padding: calc(var(--unit) * 1.5) calc(var(--unit) * 2.5); font-weight: 600; }
 .gl-toolbar { display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 3) calc(var(--unit) * 6); align-items: flex-end; margin-bottom: calc(var(--unit) * 5); }
 .gl-tool { display: grid; gap: calc(var(--unit) * 1.5); min-width: 0; }
 .gl-tool-print { justify-items: start; }

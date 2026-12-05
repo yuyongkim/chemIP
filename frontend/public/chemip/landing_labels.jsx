@@ -36,8 +36,28 @@ const LANDING_LABELS_KO = {
       calc: { label: "계산기", hint: "공학 계산기 열기" },
     },
   },
-  // 머리 오른쪽 예시 결과 판(landing_example.jsx). 값은 예시 물질의 공개 자료 파일에서 읽는다.
+  // 머리 큰 검색칸(시안 04, landing_search_box.jsx). 범위 목록은 LANDING_SEARCH_SCOPES.
+  search: {
+    title: "물질 이름이나 CAS 번호를 넣으세요",
+    sub: "MSDS, 국내외 규제, 법령 근거, 특허를 한 화면에 모아 보여 드립니다.",
+    scopeAria: "찾을 범위",
+    scopes: { all: "전체", substance: "물질", term: "용어", law: "법령 조문" },
+    placeholder: {
+      all: "물질 이름, CAS 번호, 용어, 계산기 (예: 톨루엔, 67-64-1, LMTD)",
+      substance: "물질 이름이나 CAS 번호 (예: 톨루엔, 108-88-3)",
+      term: "용어나 약어 (예: 인화점, TWA, HAZOP)",
+      law: "법령 이름이나 조문 낱말 (예: 유해화학물질, 작업환경측정)",
+    },
+    button: "찾기",
+    suggestAria: "추천 검색 결과",
+    groups: { substances: "물질", terms: "용어" },
+    keys: "↑↓ 고르기 · Enter 열기 · Esc 닫기",
+  },
+  // 예시 결과 판(landing_example.jsx) — 2026-12-05 머리 오른쪽에서 머리 아래 절(landing_example_section.jsx)로 옮겼다.
   example: {
+    sectionEyebrow: "예시",
+    sectionTitle: "물질 하나를 넣으면 이렇게 나옵니다",
+    sectionSub: "예시 물질의 실제 공개 자료로 계산한 값입니다. 칸을 누르면 그 물질 화면의 해당 부분이 열립니다.",
     eyebrow: "예시 결과",
     note: "예시 물질 · 지금 공개 자료로 계산한 값",
     signal: { danger: "위험", warning: "경고", none: "신호어 없음" },

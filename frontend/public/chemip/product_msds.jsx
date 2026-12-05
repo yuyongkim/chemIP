@@ -1,7 +1,7 @@
 // 상세 탭 "MSDS" — 16개 항목 격자, 고른 항목 본문, 옆에 §9 물리화학적 특성·§15 법적 규제 현황.
 // 문구: PRODUCT_LABELS.msds, 항목 이름: msdsSectionName(data_en.jsx). 순수 함수: product_msds_helpers.jsx. 스타일: product_detail.css.
 // 2항 "그림문자"(B0402) 값은 그림으로(GhsMsdsPictograms, ghs_msds_pictograms.jsx).
-// 머리의 "내려받기"(PDF·Word, 항목 선택): MsdsExportPanel(msds_export_panel.jsx).
+// 머리의 "내려받기"(PDF·Word, 항목 선택): MsdsExportPanel(msds_export_panel.jsx). "KOSHA 원문 보기": MsdsKoshaLink(msds_kosha_link.jsx).
 // 영어 화면: 항목 이름·2항 분류/신호어/H·P 문구·15항 값·서술 문장을 msds_en_helpers.jsx 로 영어로(문장표에 없는 드문 줄만 원문).
 
 function MsdsRegulationPanel({ rows, flags, sentences }) {
@@ -68,7 +68,10 @@ function MSDSTab({ selected, sections, loading, error }) {
             {loading && ` · ${PRODUCT_LABELS.status.loading}`}
             {error && ` · ${error}`}
           </span>
-          <MsdsExportPanel selected={selected} sections={sections} />
+          <div className="pd-tab-actions">
+            <MsdsKoshaLink selected={selected} sections={sections} />
+            <MsdsExportPanel selected={selected} sections={sections} />
+          </div>
         </div>
         {M.sourceLangNote && <div className="ui-hint pd-note">{M.sourceLangNote}</div>}
         <div className="msds-grid">

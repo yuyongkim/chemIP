@@ -76,9 +76,34 @@ a.ld-feed-title:hover { color: var(--accent-ink); text-decoration: underline; te
 .ld-tool:hover { border-color: var(--accent); }
 .ld-tool:hover .ld-icon-box { color: var(--accent); }
 .ld-tool .ld-icon-box { margin-bottom: var(--unit); }
-.ld-tool-title { font-size: calc(15px * var(--fs)); font-weight: 600; display: flex; align-items: baseline; gap: calc(var(--unit) * 2); }
+.ld-tool-title { font-size: calc(15px * var(--fs)); font-weight: 600; display: flex; align-items: baseline; gap: calc(var(--unit) * 2); word-break: keep-all; overflow-wrap: anywhere; }
 .ld-tool-count { font-family: var(--font-mono); font-size: calc(11.5px * var(--fs)); font-weight: 500; color: var(--fg-subtle); }
 .ld-tool-desc { font-size: calc(13px * var(--fs)); line-height: 1.6; color: var(--fg-muted); word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 바로 가기 칸(시안 04, landing_tools.jsx): 4열, 큰 칸(용어사전)은 2열·2줄 + 용어 단추 */
+.ld-tools.ld-tools-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ld-tools-grid > li { min-width: 0; }
+.ld-tools-grid > li.is-big {
+  grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column;
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-3);
+}
+.ld-tools-grid > li.is-big:hover { border-color: var(--accent); }
+.ld-tools-grid > li.is-big .ld-tool { border: 0; background: transparent; height: auto; padding-bottom: calc(var(--unit) * 3); }
+.ld-tools-grid > li.is-big .ld-icon-box { width: calc(var(--unit) * 11); height: calc(var(--unit) * 11); color: var(--accent); }
+.ld-tools-grid > li.is-big .ld-tool-title { font-size: calc(21px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; }
+.ld-tools-grid > li.is-big .ld-tool-desc { font-size: calc(14.5px * var(--fs)); max-width: 46ch; }
+.ld-tools-grid .ld-tool-title { font-size: calc(16px * var(--fs)); }
+.ld-tool-terms { list-style: none; margin: 0; padding: 0 calc(var(--unit) * 5) calc(var(--unit) * 5); display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 1.5); }
+.ld-tool-terms a { display: inline-block; padding: calc(var(--unit) * 1) calc(var(--unit) * 3); border: 1px solid var(--border); border-radius: var(--r-2); background: var(--bg-paper); font-size: calc(13.5px * var(--fs)); color: var(--fg); }
+.ld-tool-terms a:hover { border-color: var(--accent); color: var(--accent-ink); }
+@media (max-width: 1100px) {
+  .ld-tools.ld-tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ld-tools-grid > li.is-big { grid-column: 1 / -1; grid-row: auto; }
+}
+@media (max-width: 720px) {
+  .ld-tools.ld-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ld-tool-terms { padding: 0 calc(var(--unit) * 4) calc(var(--unit) * 4); }
+}
 
 /* ── 알려 주는 8가지(landing_outputs) ── */
 .ld-outputs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--unit) * 3); }

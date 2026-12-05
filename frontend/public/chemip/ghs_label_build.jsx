@@ -8,6 +8,12 @@ const GHS_LABEL_DEFAULT_SIZE = "a5";
 // 예방조치문구를 줄일 때 남기는 수(예방·대응·저장·폐기에서 하나씩 먼저)
 const GHS_LABEL_MAX_P = 6;
 const GHS_P_ORDER = ["general", ...GHS_P_GROUPS];
+// 그림문자 배치: SIDE_MAX 개까지는 왼쪽 2열(신호어는 그 아래), 넘으면 이름 줄 아래 가로 줄(한 줄 ROW_MAX 개, 넘으면 두 줄로
+// 고르게)에 두고 신호어는 이름 줄 오른쪽으로 옮긴다. 2열로 5개 이상 쌓으면 신호어가 공급자 줄을 덮고 9개면 표지 밖으로 나갔다.
+const GHS_LABEL_PICT_SIDE_MAX = 4;
+const GHS_LABEL_PICT_ROW_MAX = 6;
+// 문구가 칸을 넘으면 글자 배율을 이 순서로 줄여 다시 잰다(ghs_label_text_fit.jsx). 마지막 값에서도 넘치면 화면에 알린다.
+const GHS_LABEL_TEXT_STEPS = [1, 0.93, 0.86, 0.8, 0.74];
 
 function ghsLabelSize(k) {
   return GHS_LABEL_SIZES.find(s => s.k === k) || GHS_LABEL_SIZES.find(s => s.k === GHS_LABEL_DEFAULT_SIZE);
@@ -125,6 +131,12 @@ function ghsPrecautionList(precautions, lang, phrases) {
   return GHS_P_ORDER.flatMap(g => all.filter(it => it.group === g));
 }
 
+// 그림문자 수 → { layout: "side"|"top", pictCols }. top 은 한 줄 ROW_MAX 개, 넘으면 두 줄에 고르게(7 → 4+3).
+function ghsPictogramLayout(n) {
+  if (n <= GHS_LABEL_PICT_SIDE_MAX) return { layout: "side", pictCols: 2 };
+  return { layout: "top", pictCols: n <= GHS_LABEL_PICT_ROW_MAX ? n : Math.ceil(n / 2) };
+}
+
 // 입력 칸 + 공급자 + 고른 크기·언어 → 표지 내용(GhsLabelSheet 가 그대로 그린다)
 function ghsBuildLabel({ form, supplier, lang, size, abbreviate, phrases }) {
   const L = ghsSheetLabels(lang);
@@ -142,6 +154,7 @@ function ghsBuildLabel({ form, supplier, lang, size, abbreviate, phrases }) {
   return {
     lang,
     size: sizeDef,
+    ...ghsPictogramLayout(pictograms.length),
     text: L.sheet,
     product: String(form.product || "").trim(),
     cas: String(form.cas || "").trim(),
@@ -159,7 +172,8 @@ function ghsBuildLabel({ form, supplier, lang, size, abbreviate, phrases }) {
 }
 
 Object.assign(window, {
-  GHS_LABEL_SIZES, GHS_LABEL_DEFAULT_SIZE, GHS_LABEL_MAX_P, ghsLabelSize, ghsDefaultAbbreviate, ghsProductName,
+  GHS_LABEL_SIZES, GHS_LABEL_DEFAULT_SIZE, GHS_LABEL_MAX_P, GHS_LABEL_PICT_SIDE_MAX, GHS_LABEL_PICT_ROW_MAX,
+  GHS_LABEL_TEXT_STEPS, ghsPictogramLayout, ghsLabelSize, ghsDefaultAbbreviate, ghsProductName,
   ghsStatementLine, ghsStatementsToText, ghsEmptyForm, ghsFormFromSection2, ghsPhraseFor, ghsTranslateText, ghsTranslateForm,
   ghsFillStatement, ghsAbbreviate, ghsPrecautionList, ghsBuildLabel,
 });

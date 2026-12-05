@@ -17,11 +17,15 @@ const LANDING_DISCOVER_EN = {
     more: "See all incident news",
   },
   tools: {
-    eyebrow: "Tools",
-    title: "Calculators and safety tools",
+    eyebrow: "Go to",
+    title: "Glossary, regulatory lists, statutes, calculators and safety tools",
     count: (n) => `${n}`,
     open: "Open",
+    terms: { flash_point: "Flash point", lfl: "LFL", designated_quantity: "Designated quantity", hazop: "HAZOP", psm: "PSM", twa: "TWA", msds: "SDS", ghs: "GHS" },
     items: {
+      reg: { title: "Regulatory lists", desc: "Browse listed substances list by list: Korean toxic substances, hazardous substances controlled under the OSH Act, REACH SVHC and more." },
+      law: { title: "Korean statutes", desc: "Read articles and annexes of the Chemicals Control Act, the Occupational Safety and Health Act and others." },
+      applicability: { title: "Applicability checker", desc: "Enter a CAS number and quantity to see which laws and duties apply." },
       calc: { title: "Engineering calculators", desc: "ppm ↔ mg/m³, mixture LFL, ventilation rate, pipe pressure drop and more." },
       label: { title: "GHS label maker", desc: "Print a label with pictograms, signal word and hazard statements from SDS section 2." },
       compat: { title: "Storage compatibility", desc: "Check which substances are dangerous to store together." },

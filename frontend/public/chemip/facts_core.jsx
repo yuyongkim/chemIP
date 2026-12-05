@@ -78,7 +78,12 @@ function factsRows(facts, prop) {
 function factsValueText(row) {
   const t = String((row && row.t) || "").trim();
   if (!row || !row.c) return t;
-  const cut = t.replace(/\s*\(+[^()]*\)*\)?\s*$/, "").trim();
+  // 조건이 "(" 바로 뒤에 그대로 있으면 그 괄호부터 뗀다 — 괄호 안에 괄호가 더 있어도(2026-12-05 QA: 질소 끓는점
+  // "-196 ℃(-195.79 DEG C /LIQ/ (NLM;HSDB))" 가 "-196 ℃(-195.79 DEG C /LIQ/" 로 반만 떼어졌다). 아니면 끝 괄호 하나를 뗀다.
+  const c = String(row.c).trim();
+  const at0 = c ? t.lastIndexOf(`(${c}`) : -1;
+  const at = at0 > 0 && /^[\s)]*$/.test(t.slice(at0 + 1 + c.length)) ? at0 : -1; // 조건 뒤에 닫는 괄호만 남을 때
+  const cut = at > 0 ? t.slice(0, at).replace(/[\s(]+$/, "") : t.replace(/\s*\(+[^()]*\)*\)?\s*$/, "").trim();
   return cut || t;
 }
 

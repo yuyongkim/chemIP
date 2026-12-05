@@ -119,7 +119,7 @@ function ProductRail({ view, setView }) {
     <aside className="rail">
       {PRODUCT_RAIL.map(it => (
         <button key={it.k} aria-current={view === it.k ? "page" : undefined} onClick={() => setView(it.k)} title={R[it.k].en !== R[it.k].ko ? `${R[it.k].ko} · ${R[it.k].en}` : R[it.k].en}>
-          <Icon name={it.ic} size={18} />
+          <Icon name={it.ic} size={22} />
           <span className="rlabel">{R[it.k].ko}</span>
         </button>
       ))}

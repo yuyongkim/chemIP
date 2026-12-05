@@ -2,7 +2,7 @@
 
 const GHS_LABEL_LANG_CHOICES = ["ko", "en"];
 
-function GhsLabelToolbar({ size, onSize, lang, onLang, abbreviate, onAbbreviate, label }) {
+function GhsLabelToolbar({ size, onSize, lang, onLang, abbreviate, onAbbreviate, label, tscale }) {
   const O = GHS_LABELS.options;
   return (
     <div className="gl-toolbar">
@@ -22,7 +22,7 @@ function GhsLabelToolbar({ size, onSize, lang, onLang, abbreviate, onAbbreviate,
         <input type="checkbox" checked={abbreviate} onChange={e => onAbbreviate(e.target.checked)} /> {O.abbreviate}
       </label>
       <div className="gl-tool gl-tool-print">
-        <GhsLabelPrintButton label={label} />
+        <GhsLabelPrintButton label={label} tscale={tscale} />
         <span className="calc-hint">{O.printHint}</span>
       </div>
     </div>

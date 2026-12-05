@@ -89,4 +89,15 @@ function chemLocalName(item) {
   return tr(krName || enName, enName || krName);
 }
 
-Object.assign(window, { parseSectionRows, msdsUnescape, sectionStatus, MSDS_REG_FLAGS, regChips, splitReg, msdsHazardSummary, chemDisplayNames, chemPrimaryName, chemLocalName });
+// "KOSHA 원문 보기" 양식 값: KOSHA 물질 번호(6자리)가 있을 때만 { action, fields, revised }. 주소·값은 MSDS_KOSHA_ORIGINAL.
+function msdsKoshaOriginal(selected, sections) {
+  const K = MSDS_KOSHA_ORIGINAL;
+  const id = String((selected && selected.chem_id) || "");
+  if (!K.idRe.test(id)) return null;
+  const sec = (sections || []).find(s => s.section_seq === K.revisedSection);
+  const row = parseSectionRows(sec).find(r => r.code === K.revisedCode);
+  const revised = row ? msdsUnescape(String(row.v)).trim() : "";
+  return { action: K.action, fields: { ...K.fields, [K.idField]: id }, revised };
+}
+
+Object.assign(window, { parseSectionRows, msdsUnescape, sectionStatus, MSDS_REG_FLAGS, regChips, splitReg, msdsHazardSummary, chemDisplayNames, chemPrimaryName, chemLocalName, msdsKoshaOriginal });

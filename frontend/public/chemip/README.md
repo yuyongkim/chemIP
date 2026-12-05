@@ -56,7 +56,12 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `static_search_index.jsx` | 검색 색인 읽기·FTS5 흉내(`StaticSearchIndex`, 파일은 넘겨받은 load 로만 읽음) |
 | `static_search.jsx` | 정적 검색(미리 계산한 답 → 가벼운 FTS → 서버와 같은 전체 계산), `/api/chemicals` 모양. 점수는 `manifest.ranking`(서버 `ranking.py` 와 같은 규칙), 동의어 줄(`syn_*`) |
 | `static_trade_assembly.jsx` | 물질 파일 + 규칙집으로 수출입 화면 응답 조립(순수 함수, KOTRA 는 `kotra_unavailable: "offline"`) |
-| `app.jsx` | 최상위 셸, 화면 등록 목록(`APP_SCREENS`)과 상단 바 |
+| `app.jsx` | 최상위 셸, 화면 등록 목록(`APP_SCREENS`)과 상단 바 조립(위 작은 줄 + 큰 줄) |
+| `app_menu_data.jsx` | 상단 바 메뉴 배치 데이터 — 큰 줄 `APP_MENU`(항목·묶음: 규제·법령, 계산기·도구), 위 작은 줄 `APP_UTIL_MENU` |
+| `app_menu_core.jsx` | 메뉴 순수 함수 — 눌린 메뉴 키(`appMenuActiveKey`), 화면 주소(`appScreenHref`), 앱 안 전환 여부(`appScreenInApp`) |
+| `menu_popup.jsx` | 펼침 메뉴 공용 훅 `useMenuPopup`(화면 기준 위치·Esc·바깥 누르기·위/아래 키) |
+| `topbar_menu.jsx` · `topbar_menu_group.jsx` | 상단 바 큰 줄 메뉴 `TopbarMenu` / 묶음 펼침 `TopbarMenuGroup`(화면 이름 + 한 줄 설명). 스타일 `app.css` `.vs-item` `.tmenu*` |
+| `topbar_util.jsx` | 상단 바 위 작은 줄 `TopbarUtil` — 요청 게시판·자료 출처·연구·개발 + 사이트 이동·언어·소스 코드·화면 설정. 스타일 `.utilbar*` |
 | `family_sites.jsx` | **패밀리 사이트 목록 데이터**(`FAMILY_SITES`: key·name·url·desc{ko,en}, 지금 사이트는 `self`, 그 url 은 `CHEMIP_SITE.app`) — `docs/integration/FAMILY_SITES_v1.md` 그대로, 한 곳. 백엔드용 형제 주소(`backend/integrations/sources.py`)와는 따로 둔다 |
 | `family_labels.jsx` · `family_labels_en.jsx` | 패밀리 사이트 문구(`FAMILY_LABELS_KO` / `_EN` → `FAMILY_LABELS`), 설명을 화면 언어로 고르는 `familySiteDesc` |
 | `family_footer.jsx` | 모든 화면 맨 아래 "패밀리 사이트" 한 줄(`FamilyFooter`, 자기 자신 뺀 세 곳·새 탭). `app.jsx` 셸이 `<main>` 아래에 둔다. 스타일 `app.css` `.fam-footer*` |
@@ -82,7 +87,10 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `landing_paper.jsx` · `landing_paper_compare.jsx` · `landing_paper_figures.jsx` | 처음 화면 연구 논문 절 / 기존 방식 vs ChemIP 비교 그림 / 논문 그림 1·2(지금은 그리지 않음) |
 | `landing_paper_labels.jsx` · `landing_paper_labels_en.jsx` | 위 절 문구(`LANDING_PAPER_LABELS_KO` / `_EN` → `LANDING_PAPER_LABELS`) |
 | `landing_faq.jsx` · `landing_faq_labels.jsx` · `landing_faq_labels_en.jsx` | 처음 화면 사례 FAQ / 문구·화면 캡처 경로(`LANDING_FAQ_KO` / `_EN` → `LANDING_FAQ`, 캡처는 한국어 화면) |
-| `landing_hero.jsx` · `landing_outputs.jsx` · `landing_steps.jsx` · `landing_disclaimer.jsx` · `landing_footer.jsx` | 처음 화면 절: 머리(두 칸: 검색창·범위 단추 / 예시 판) / 알려 주는 8가지 / 사용 방법 / 면책 안내 / 바닥글 |
+| `landing_search_data.jsx` · `landing_search_core.jsx` | 처음 화면 큰 검색칸(시안 04) 자료(범위 탭 `LANDING_SEARCH_SCOPES`·제안 묶음 수·용어 단추 `LANDING_GLOSSARY_PICKS` = 용어사전 key, 단추 글은 `LANDING_DISCOVER.tools.terms`) / 순수 함수(범위 → 주소 `landingSearchHref`, 제안 줄·↑↓ 이동, 용어 단추 `landingGlossaryPicks`). 시험 `frontend/scripts/tests/test_landing_search.cjs` |
+| `landing_search_hook.jsx` · `landing_search_suggest.jsx` · `landing_search_box.jsx` | 자동 제안 요청 훅(물질 `fetchChemicalAutocomplete`·용어 `USP_TERMS`) / 제안 목록(listbox) / 검색칸(범위 탭·68px 입력·찾기, combobox 키보드) |
+| `landing_example_section.jsx` | 예시 결과 판을 절 머리와 함께 그리는 절(머리 오른쪽에서 옮김) |
+| `landing_hero.jsx` · `landing_outputs.jsx` · `landing_steps.jsx` · `landing_disclaimer.jsx` · `landing_footer.jsx` | 처음 화면 절: 머리(가운데 제목 + 큰 검색칸·범위 단추·최근 조회) / 알려 주는 8가지 / 사용 방법 / 면책 안내 / 바닥글 |
 | `landing.css` | 처음 화면 틀·절 머리·둘러보기·안내 절·바닥글(`.ld-*`), 연구·개발 화면(`.dev-*`), 공용 제목(`.title-en`, `.sec-heading`) 스타일 |
 | `landing_hero.css` | 처음 화면 머리·범위 단추·예시 결과 판·숫자 띠·해외 규제 범위(`.ld-hero*`·`.ld-scope*`·`.ld-ex*`·`.ld-stat*`·`.ld-jur*`) |
 | `dev_hub.jsx` · `dev_labels.jsx` · `dev_labels_en.jsx` | "연구·개발" 화면: 논문 연구·벤치마크·모바일 시안 입구와 접어 둔 개발자 소개 |
@@ -99,10 +107,15 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `product_search_helpers.jsx` | 검색 순수 함수(자료원별 개수·정렬·묶음 머리 줄) |
 | `product_search.css` | 검색 화면 스타일(`.ps-*`) |
 | `product_detail.jsx` | 물질 상세 셸: 머리·탭 줄·고른 탭 본문·하단 패널 배치만 |
-| `product_tab_panels.jsx` | 탭별 하단 패널 목록 `PRODUCT_TAB_PANELS`(패널 이름 + 그 패널로 가는 `?anchor=` 키) 한 곳. `?anchor=` 링크는 그 탭을 먼저 연다. `?tab=<탭 key>` 는 그 탭으로 연다(`productTabFromLink`) |
-| `product_chem_header.jsx` | 물질 상세 머리(이름·CAS·유해성 표시·작은 통계) |
+| `product_tab_panels.jsx` | 탭별 패널 목록 `PRODUCT_TAB_PANELS`(`panels` = 탭 본문 아래, `lead` = 탭 본문 위 — 해외 규제 탭의 국가별 규제, 그 패널로 가는 `?anchor=` 키) 한 곳. `?anchor=` 링크는 그 탭을 먼저 연다. `?tab=<탭 key>` 는 그 탭으로 연다(`productTabFromLink`) |
+| `product_chem_header.jsx` | 물질 상세 머리 셸(시안 05): 작은 줄(자료원·물질 ID·MSDS 수) → 이름 → 식별번호 → 위험 표시 → 주요 물성 → 해당 규제 → 링크 줄, 오른쪽 구조식·단추. 물성 파일 `useFacts` 를 한 번 받아 나눠 준다 |
+| `chem_header_core.jsx` | 위 머리 순수 함수: 식별번호 칸 `chemHdrIds`(CAS·분자량·EC·UN), H 문구 줄 `chemHdrHazards`, PubChem 구조식 주소 `chemHdrStructureSrc`, 규제 표시 `chemHdrRegFlags`(MSDS 15·2항 → `regChips`) |
+| `chem_header_ids.jsx` · `chem_header_hazard.jsx` · `chem_header_regs.jsx` | 머리 식별번호 칸(CAS 복사 단추) / 위험 표시 줄(그림문자·신호어·H 문구 6개 + 더 보기 → MSDS 탭) / 해당 규제 줄(+ 규제 전체 보기 → 규제·인허가 탭) |
+| `chem_header_side.jsx` · `chem_structure.jsx` | 머리 오른쪽: KOSHA MSDS 원문(새 창 POST)·MSDS 탭·경고표지 큰 단추 / PubChem CID 구조식 그림(못 받으면 숨김) |
 | `product_tab_list.jsx` | **상세 탭 목록 데이터**(`PRODUCT_DETAIL_TABS`) — 탭 하나 = 한 줄. 탭 파일·`product_trade_controls.jsx` 뒤에 읽는다 |
 | `product_msds.jsx` | 탭 "MSDS"(16개 항목 격자·본문·§9·§15) |
+| `msds_kosha_data.jsx` | "KOSHA 원문 보기"가 여는 KOSHA 주소·넘기는 값(POST `chem_id`+`viewType`), 개정일 항목 코드 |
+| `msds_kosha_link.jsx` | MSDS 탭 머리 "KOSHA 원문 보기" 단추(새 탭 POST 양식) + ChemIP 자료 개정일 |
 | `product_msds_helpers.jsx` | MSDS 순수 함수(`parseSectionRows`·`sectionStatus`·§15 규제 표시 `regChips`·머리 이름/유해성, 화면 언어 이름 `chemDisplayNames`·`chemPrimaryName`·`chemLocalName`, KOSHA 관용명은 `synonym`) |
 | `msds_item_labels.jsx` · `msds_item_labels_en.jsx` | MSDS 영어 화면 문구: KOSHA 항목 코드 146개 이름·신호어·구분 표기(`MSDS_ITEM_LABELS`), §15 규제 값·§9 값 한→영 용어표(`MSDS_EN_REG_TERMS`·`MSDS_EN_VALUE_TERMS`) |
 | `msds_en_helpers.jsx` | MSDS 영어 화면 순수 함수: 항목 이름 `msdsItemName`, 값 `msdsItemValue`(§2 분류·신호어·H/P 문구는 `assets/ghs/phrases.json`), §15 `msdsRegTerm`, 서술 문장은 한 줄씩 `assets/msds/sentences_en.json`(`msdsSentence`). 한국어 화면은 원문 그대로 |
@@ -124,6 +137,7 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `patent_mapping_filter.jsx` · `patent_mapping_jurisdictions.jsx` · `patent_mapping_years.jsx` · `patent_mapping_list.jsx` · `patent_mapping_pager.jsx` | 위 절 하위: 관할 고르기 / 관할별 막대(누르면 그 관할) / 연도별 막대 / 기록 표(초록·발췌 없음) / 쪽 넘기기 |
 | `product_regulation.jsx` | 탭 "해외 규제" 셸(요청·배치) |
 | `product_regulation_eu.jsx` · `product_regulation_us.jsx` · `product_regulation_side.jsx` | 해외 규제 패널: REACH 등록 현황(`useReachRegistration`, PC 꺼져도 Worker 가 답함)·ECHA 기록(실시간) / NIOSH·CompTox / KOTRA REACH·국내 분류·검색어 |
+| `intel_source_links.jsx` | 해외 규제 탭에서 실시간 조회를 못 할 때(ECHA 403 차단·CompTox 키 없음) 원문 사이트 검색 주소 `INTEL_SOURCE_SEARCH`·안내 줄 `IntelSourceLink` |
 | `product_regulation_state.jsx` | 해외 규제 하위 패널 공용 상태(요청 중·실패면 "0건" 대신 불러오는 중 / `ErrorState`) |
 | `product_tab_helpers.jsx` | 상세 탭 순수 함수(강조어·특허 통계·가이드 일치도 구간·규제 정보 묶음) |
 | `product_detail.css` | 물질 상세·탭·아래 패널 스타일(`.pd-*`) |
@@ -259,7 +273,7 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `ghs_label_view.jsx` | 최상위 화면 "경고표지 만들기"(`?view=ghslabel`, 계산기 아래) 셸 |
 | `ghs_label_status.jsx` · `ghs_label_toolbar.jsx` · `ghs_label_print.jsx` | 안내 줄 / 크기·표지 언어·줄이기·인쇄 / 인쇄 단추(`body.gl-printing`, 포털) |
 | `ghs_label_form.jsx` · `ghs_label_pict_picker.jsx` · `ghs_label_statement_field.jsx` · `ghs_label_supplier_fields.jsx` | 입력 칸 / 그림문자 고르기 / H·P 문구 칸 / 공급자 칸 |
-| `ghs_label_preview.jsx` · `ghs_label_fit.jsx` · `ghs_label_sheet.jsx` · `ghs_label_sheet_line.jsx` | 미리 보기 / 틀에 맞춰 줄이는 훅 / 표지 한 장(미리 보기·인쇄 공용) / H·P 한 줄 |
+| `ghs_label_preview.jsx` · `ghs_label_fit.jsx` · `ghs_label_text_fit.jsx` · `ghs_label_sheet.jsx` · `ghs_label_sheet_line.jsx` | 미리 보기 / 틀에 맞춰 줄이는 훅 / 칸을 넘으면 글자 배율을 줄이는 훅(넘침 알림) / 표지 한 장(미리 보기·인쇄 공용, 그림문자 5개 이상이면 가로 줄 배치) / H·P 한 줄 |
 | `ghs_label_link.jsx` | 물질 상세 머리의 "경고표지 만들기" 링크 |
 | `usearch_provider_ghslabel.jsx` | 통합 검색 묶음 "경고표지(GHS 라벨)": 도구 + 그림문자 9종 |
 | `assets/ghs/` | GHS 그림문자 SVG 9개(UNECE, 공공 영역)·H/P 문구표 — 출처·라이선스는 그 폴더 README |
@@ -286,9 +300,9 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `usearch_answer_facts.jsx` · `facts_answer_card.jsx` | 바로 답 "물질 + 물성"(벤젠 인화점·benzene flash point → 값·조건·원출처·출처 배지·물질 링크) / 그 카드 |
 | `api_usearch_answers.jsx` · `usearch_answers_view.jsx` | 답을 한꺼번에 돌리는 훅 `useUnifiedAnswers` / 묶음 위 답 자리 `UsAnswers` |
 | `facts_labels.jsx` · `facts_labels_en.jsx` | 물성·식별자·운송 문구(`FACTS_LABELS_KO` / `_EN` → `FACTS_LABELS`). `props[k].words` = 물성 낱말(검색어 읽기에 한·영 두 벌 모두 씀) |
-| `facts_core.jsx` | 물성 사실 순수 함수(`facts*`): 검색어 읽기(`factsParseQuery`)·물질 고르기·값 표기·답 카드 모양·"주요 물성" 줄 모양·번호 모양(EC·KE·InChIKey·UN) |
+| `facts_core.jsx` | 물성 사실 순수 함수(`facts*`): 검색어 읽기(`factsParseQuery`)·물질 고르기·값 표기·답 카드 모양·"주요 물성" 줄 모양·번호 모양(EC·KE·InChIKey·UN). 값 글의 조건 괄호 떼기(`factsValueText`) 시험 `frontend/scripts/tests/test_facts_value_text.cjs` |
 | `api_static_facts.jsx` · `api_facts.jsx` | 정적 `f/<CAS>.json`·`f/id_<n>.json`·`g/un_index.json` 읽기(없으면 null, `/api` 없음) / 화면·묶음용 `fetchFacts`·`fetchIdLookup`·`fetchUnEntry`·`fetchFactsAnswer`·`useFacts` |
-| `product_facts_strip.jsx` | 물질 상세 머리 아래 "주요 물성" 한 줄(인화점·끓는점·녹는점·폭발 범위·자연발화·증기압·비중·분자량·UN). 스타일 `product_detail.css` `.pd-facts*` |
+| `product_facts_strip.jsx` | 물질 상세 머리 안 "주요 물성" 칸 줄(칸마다 이름·큰 값·조건, 인화점·끓는점·녹는점·폭발 범위·자연발화·증기압·비중·분자량·UN). 스타일 `product_detail.css` `.pd-facts*` |
 | `usearch_view.jsx` | 최상위 화면 "통합 검색"(`?view=search`) 셸 — 검색어 상태·주소 맞추기·배치만 |
 | `usearch_box.jsx` · `usearch_group.jsx` · `usearch_item.jsx` · `usearch_mark.jsx` | 통합 검색 머리(검색창·예시) / 묶음 하나(이름·건수·더 보기) / 결과 한 건 / 검색어 강조 |
 | `usearch_empty_line.jsx` · `usearch_no_results.jsx` | 결과 없는 묶음 한 줄 / 모두 없을 때 안내 |
@@ -318,7 +332,7 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `oel_table.jsx` · `oel_cell.jsx` · `oel_source_badge.jsx` · `oel_unit_toggle.jsx` · `oel_links.jsx` | 위 패널 하위: 표(줄 = 관할+출처, 열 = TWA·STEL·C·IDLH·표시·기준일) / 칸 하나(계산값 ≈) / 관할·출처 배지(원문 링크, 라이선스는 title) / 원문 단위·ppm·mg/m³ / ACGIH TLV·GESTIS 링크(값 없음) |
 | `oel_helpers.jsx` | 노출기준 순수 함수(`oel*`): 파일 → 표 묶음, ppm ↔ mg/m³(계산기의 `calcPpmToMgm3`·`calcMgm3ToPpm`, 24.45 L/mol), 분자량(파일 `mw` → MSDS 9항), 통합 검색어 읽기·대표값 줄 |
 | `oel_labels.jsx` · `oel_labels_en.jsx` | 노출기준 문구(`OEL_LABELS_KO` / `_EN` → `OEL_LABELS`), 출처 이름, 검색 낱말 `queryWords`(한·영 두 벌 모두 씀) |
-| `api_oel.jsx` | 노출기준 정적 파일 `oel/<CAS>.json`·`g/oel_summary.json`(CONTRACT.md "oel/") 받기·훅 `useOelLimits`. 정적이 꺼져 있으면 같은 주소 `/data/v1`(PC: 백엔드 `static_areas.py`) |
+| `api_oel.jsx` | 노출기준 정적 파일 `oel/<CAS>.json`·`g/oel_summary.json`(CONTRACT.md "oel/") 받기·훅 `useOelLimits`. 물질 패널은 목록 `summary.cas` 에 있는 CAS 만 파일을 받는다(없는 파일 404 를 만들지 않게). 정적이 꺼져 있으면 같은 주소 `/data/v1`(PC: 백엔드 `static_areas.py`) |
 | `product_el.jsx` | 물질 상세 아래 패널 "비상대응 기준"(섹션 `id="el"`, `?anchor=el`, 노출기준 비교 바로 아래) 셸: AEGL 표·PAC 표·RIVM probit 줄·노출기준과 견주기·면책(KORA) 줄 |
 | `el_aegl_table.jsx` · `el_pac_table.jsx` · `el_value_cell.jsx` · `el_probit_line.jsx` · `el_oel_compare.jsx` | 위 패널 하위: AEGL-1·2·3 × 10분~8시간 / PAC-1·2·3·근거 계열·ERPG(DOE PAC 경유, 있을 때만) / 칸 하나(NR·ND·LEL 별표, ≈ mg/m³) / probit 식·계산기 링크 / TWA·IDLH·AEGL-2·PAC-2 칩·독성 끝점·`#oel` 링크 |
 | `el_helpers.jsx` | 비상대응 기준 순수 함수(`el*`): 표 줄, 독성 끝점(ERPG-2 → AEGL-2 60분 → PAC-2), 노출기준 칩, 통합 검색어 읽기(`factsParseQuery` 재사용)·바로 답 모양 |
@@ -422,8 +436,10 @@ static_trade_assembly → api_labels → api_errors → api_static → api_stati
 ## 최상위 화면 추가 방법
 
 `app.jsx` 의 `APP_SCREENS` 배열에 `{ k, icon, nav: true, Component }` 한 줄을 더하고, 이름을 `app_labels.jsx` 의
-`APP_LABELS.screens[k]`(`{ ko, en }`)에 적는다. `nav: true` 면 상단 버튼이 생기고, 버튼 없이 다른 화면 아래에 두려면
-`parent: "<상위 화면 키>"` 를 준다(예: 논문 연구·벤치마크·모바일 시안은 `parent: "dev"`). `?view=<k>` 딥링크도 함께 열린다.
+`APP_LABELS.screens[k]`에 적는다. 상단 바에 보이게 하려면 `app_menu_data.jsx` 의 `APP_MENU`(큰 줄 항목 또는 묶음
+`items`) 나 `APP_UTIL_MENU`(위 작은 줄)에 키를 넣는다. `nav: true` 면 메뉴에서 앱 안 전환(새로고침 때 되살림), 아니면
+`?view=<k>` 주소로 연다. 메뉴에 없는 화면은 `parent: "<상위 화면 키>"` 로 어느 메뉴가 눌린 상태로 보일지 정한다
+(예: 논문 연구·벤치마크·모바일 시안은 `parent: "dev"`). `?view=<k>` 딥링크도 함께 열린다.
 컴포넌트는 `({ link, setView })` 를 받는다.
 
 ## 공학 계산기 추가·딥링크

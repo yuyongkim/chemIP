@@ -12,6 +12,8 @@
 .pd-inline { display: flex; gap: calc(var(--unit) * 2); align-items: center; }
 .pd-tab-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: calc(var(--unit) * 2.5); }
 .pd-tab-head.center { align-items: center; }
+.pd-tab-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--unit) * 1.5); }
+.pd-kosha { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--unit); margin: 0; }
 .pd-tab-title { font-family: var(--font-display); font-size: calc(18px * var(--fs)); margin: 0; letter-spacing: -0.01em; }
 .pd-tab-title-sm { font-family: var(--font-display); font-size: calc(16px * var(--fs)); margin: 0; }
 .panel .body.pd-flush { padding: 0; }
@@ -32,6 +34,96 @@
 .chem-hdr h1 .pd-name-en { font-weight: 400; }
 .chem-hdr .pd-name-syn { margin-top: calc(var(--unit) * -0.5); font-size: calc(12px * var(--fs)); overflow-wrap: anywhere; }
 .pd-msds-count { font-family: var(--font-mono); font-size: calc(13px * var(--fs)); }
+
+/* 물질 머리(시안 05, product_chem_header.jsx): 왼쪽 이름 → 식별번호 → 위험 표시, 오른쪽 구조식·단추, 아래 폭 전체 주요 물성·해당 규제·링크 */
+.chem-hdr.pd-hdr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 0 calc(var(--unit) * 10); align-items: start; padding: calc(var(--unit) * 6) calc(var(--unit) * 7) 0; }
+.pd-hdr-main { min-width: 0; display: flex; flex-direction: column; gap: calc(var(--unit) * 1.5); }
+.chem-hdr .pd-hdr-meta { flex-wrap: wrap; gap: calc(var(--unit) * 1) calc(var(--unit) * 3); }
+.chem-hdr .pd-hdr-meta .pd-msds-count { font-size: inherit; }
+.chem-hdr h1.pd-hdr-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(var(--unit) * 3.5); margin: calc(var(--unit) * 1) 0 0; font-size: calc(40px * var(--fs)); line-height: 1.1; letter-spacing: var(--tracking-tight); font-weight: 800; overflow-wrap: anywhere; }
+.chem-hdr h1.pd-hdr-name .pd-name-en { font-size: calc(20px * var(--fs)); font-weight: 500; color: var(--fg-muted); letter-spacing: -0.01em; }
+.chem-hdr .pd-hdr-main .pd-name-syn { margin-top: 0; font-size: calc(13px * var(--fs)); }
+
+/* 식별번호 칸 */
+.pd-ids { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; margin: calc(var(--unit) * 3) 0 0; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--bg-paper); }
+.pd-id { padding: calc(var(--unit) * 2) calc(var(--unit) * 4.5); border-left: 1px solid var(--border); min-width: 0; }
+.pd-id:first-child { border-left: 0; }
+.pd-id dt { font-size: calc(12px * var(--fs)); color: var(--fg-muted); }
+.pd-id dd { margin: 0; display: flex; align-items: center; gap: calc(var(--unit) * 2.5); }
+.pd-id-v { font-family: var(--font-mono); font-size: calc(16px * var(--fs)); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pd-id-cas .pd-id-v { font-size: calc(21px * var(--fs)); font-weight: 600; letter-spacing: -0.01em; }
+.pd-id-copy { font-size: calc(12px * var(--fs)); padding: 1px calc(var(--unit) * 2); border: 1px solid var(--border-strong); border-radius: var(--r-2); background: var(--bg-elevated); color: var(--fg-muted); cursor: pointer; }
+.pd-id-copy:hover { color: var(--accent-ink); border-color: var(--accent); }
+
+/* 위험 표시 줄: 그림문자 | 신호어 | H 문구 */
+.pd-hz { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: calc(var(--unit) * 5); align-items: start; margin-top: calc(var(--unit) * 5); padding: calc(var(--unit) * 4.5) 0 calc(var(--unit) * 5); border-top: 1px solid var(--border); }
+.pd-hz-picts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--unit); max-width: calc(var(--unit) * 80); }
+.pd-hz-picts li { width: calc(var(--unit) * 18); text-align: center; font-size: calc(11.5px * var(--fs)); color: var(--fg-muted); line-height: 1.3; }
+.pd-hz-picts img { display: block; width: calc(var(--unit) * 17); height: calc(var(--unit) * 17); margin: 0 auto 2px; }
+.pd-hz-signal { align-self: stretch; display: grid; align-content: center; justify-items: center; padding: 0 calc(var(--unit) * 4); border-left: 1px solid var(--border); border-right: 1px solid var(--border); text-align: center; }
+.pd-hz-signal small { font-size: calc(12px * var(--fs)); color: var(--fg-muted); }
+.pd-hz-signal b { font-size: calc(28px * var(--fs)); line-height: 1.15; letter-spacing: 0.04em; color: var(--fg-muted); }
+.pd-hz-signal.is-danger b { color: var(--hazard-ink); }
+.pd-hz-signal.is-warning b { color: var(--warn-ink); }
+.pd-hz-signal.is-none b { font-size: calc(15px * var(--fs)); letter-spacing: 0; font-weight: 500; }
+.pd-hz-codes { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--unit) * 1.25); font-size: calc(14px * var(--fs)); min-width: 0; }
+.pd-hz-codes li { display: grid; grid-template-columns: calc(var(--unit) * 15) minmax(0, 1fr); line-height: 1.45; }
+.pd-hz-codes code { font-family: var(--font-mono); font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--hazard-ink); background: none; padding: 0; }
+.pd-hz-codes .pd-hz-more { display: block; }
+.pd-hz-more button { padding: 0; border: 0; background: none; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.pd-hz-more button:hover { text-decoration: underline; }
+
+/* 오른쪽: 구조식·큰 단추 */
+.pd-side { min-width: 0; padding-bottom: calc(var(--unit) * 5); }
+.pd-struct { margin: 0 0 calc(var(--unit) * 3); border: 1px solid var(--border); border-radius: var(--r-3); background: #fff; display: grid; justify-items: center; padding: calc(var(--unit) * 2) calc(var(--unit) * 2) calc(var(--unit) * 1.5); }
+.pd-struct img { display: block; width: 100%; max-width: 200px; aspect-ratio: 1; object-fit: contain; filter: brightness(1.041); } /* PubChem PNG 바탕은 #f5f5f5(245) — 245×1.041≈255 로 흰 칸과 맞춘다(2026-12-05 QA: multiply 로는 흰 칸 위에서 회색이 남았다) */
+.pd-struct figcaption { justify-self: end; font-size: calc(11px * var(--fs)); color: #6b7280; }
+.pd-side-actions { display: grid; gap: calc(var(--unit) * 2); }
+.pd-side-actions form { margin: 0; }
+.btn.pd-side-btn { width: 100%; height: calc(var(--unit) * 11); justify-content: flex-start; gap: calc(var(--unit) * 2); font-size: calc(14px * var(--fs)); font-weight: 600; }
+.btn.primary.pd-side-kosha { justify-content: space-between; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary.pd-side-kosha:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+.pd-side-sub { display: inline-flex; align-items: center; gap: var(--unit); font-weight: 400; font-size: calc(12px * var(--fs)); opacity: .9; }
+.pd-side-note { margin: calc(var(--unit) * 2) 0 0; font-size: calc(12px * var(--fs)); color: var(--fg-subtle); line-height: 1.5; overflow-wrap: anywhere; }
+
+/* 아래 폭 전체: 주요 물성 → 해당 규제 → 링크 */
+.pd-hdr-wide { grid-column: 1 / -1; min-width: 0; }
+.pd-regs { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--unit) * 2); padding: calc(var(--unit) * 3.5) 0; border-top: 1px solid var(--border); }
+.pd-regs-label { font-size: calc(13px * var(--fs)); color: var(--fg-muted); margin-right: calc(var(--unit) * 1.5); cursor: help; }
+.pd-regs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 2); }
+.pd-reg { font-size: calc(13px * var(--fs)); font-weight: 600; padding: calc(var(--unit) * 0.75) calc(var(--unit) * 3); border-radius: 999px; border: 1px solid var(--border); background: var(--bg-paper); color: var(--fg); }
+.pd-reg.is-bad { background: var(--hazard-soft); color: var(--hazard-ink); border-color: color-mix(in srgb, var(--hazard) 30%, transparent); }
+.pd-reg.is-warn { background: var(--warn-soft); color: var(--warn-ink); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.pd-regs-all { margin-left: auto; display: inline-flex; align-items: center; gap: var(--unit); padding: 0; border: 0; background: none; font-size: calc(14px * var(--fs)); font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.pd-regs-all:hover { text-decoration: underline; }
+.pd-hdr-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 calc(var(--unit) * 1); padding: calc(var(--unit) * 1) 0 calc(var(--unit) * 4); border-top: 1px solid var(--border); }
+.pd-hdr-links .detail-open-link { margin-top: calc(var(--unit) * 2); }
+.pd-hdr-links .calc-sub-link, .pd-hdr-links .fb-report-link { margin-left: calc(var(--unit) * 3); }
+
+@media (max-width: 1100px) {
+  .pd-hz { grid-template-columns: auto minmax(0, 1fr); }
+  .pd-hz-codes { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .chem-hdr.pd-hdr { grid-template-columns: minmax(0, 1fr); padding: calc(var(--unit) * 4) calc(var(--unit) * 4) 0; }
+  .chem-hdr h1.pd-hdr-name { font-size: calc(30px * var(--fs)); }
+  .pd-side { display: grid; grid-template-columns: minmax(0, 140px) minmax(0, 1fr); gap: 0 calc(var(--unit) * 3); align-items: start; padding-top: calc(var(--unit) * 2); }
+  .pd-side > .pd-side-note { grid-column: 1 / -1; }
+  .pd-side:not(:has(.pd-struct)) { grid-template-columns: minmax(0, 1fr); }
+  .pd-struct { margin: 0; }
+  .pd-id { padding: calc(var(--unit) * 1.5) calc(var(--unit) * 3); }
+  .pd-id-cas .pd-id-v { font-size: calc(18px * var(--fs)); }
+}
+@media (max-width: 540px) {
+  .pd-hz { grid-template-columns: minmax(0, 1fr); gap: calc(var(--unit) * 3); }
+  .pd-hz-signal { border: 0; padding: 0; display: flex; align-items: baseline; gap: calc(var(--unit) * 3); }
+  .pd-hz-picts li { width: calc(var(--unit) * 15); }
+  .pd-hz-picts img { width: calc(var(--unit) * 14); height: calc(var(--unit) * 14); }
+  .pd-hz-codes li { grid-template-columns: calc(var(--unit) * 14) minmax(0, 1fr); }
+  .pd-side { grid-template-columns: minmax(0, 1fr); }
+  .pd-struct img { max-width: 160px; }
+  .pd-regs-all { margin-left: 0; }
+}
 .pd-hazard-chips { display: flex; gap: calc(var(--unit) * 1.5); margin-top: calc(var(--unit) * 3); flex-wrap: wrap; }
 .chem-hdr .stats-mini .pd-stat-unit { font-size: calc(14px * var(--fs)); color: var(--fg-muted); }
 .chem-hdr .stats-mini .pd-stat-sub { font-size: calc(11px * var(--fs)); }
@@ -39,6 +131,11 @@
 .chem-hdr .stats-mini .v.tone-hazard { color: var(--hazard); }
 .chem-hdr .stats-mini .v.tone-warn { color: var(--warn); }
 .chem-hdr .stats-mini .v.tone-safe { color: var(--safe); }
+
+/* 해외 규제 탭: 실시간 조회를 못 할 때 원문 사이트로 보내는 한 줄(intel_source_links.jsx) */
+.pd-src-out .pd-note { margin: 0 0 calc(var(--unit) * 2); line-height: 1.55; }
+.pd-src-out-link { display: inline-flex; align-items: center; gap: var(--unit); font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--accent-ink); }
+.pd-src-out-link:hover { text-decoration: underline; }
 
 /* ── MSDS 탭 ── */
 .msds-grid .msds-item.is-open { background: var(--accent-soft); }
@@ -106,6 +203,8 @@
 
 /* ── 아래 패널 공용(국가별 규제·사고 사례·EPA 집행·취급 사업장) ── */
 .pd-lower { margin-top: calc(var(--unit) * 7); }
+.tabs + .pd-lower { margin-top: 0; }               /* 탭 본문 위로 올린 패널(product_tab_panels.jsx lead) */
+.pd-lower + .layout-2col { margin-top: calc(var(--unit) * 7); }
 .card.pd-lower-empty { padding: calc(var(--unit) * 5); color: var(--fg-muted); font-size: calc(13px * var(--fs)); }
 .chem-hdr.pd-lower-stats { margin-bottom: calc(var(--unit) * 3.5); }
 .chem-hdr .stats-mini.pd-full { width: 100%; }
@@ -223,18 +322,21 @@
   }
 }
 
-/* 물질 상세 "주요 물성" 한 줄(product_facts_strip.jsx, .pd-facts*) — 머리 아래, 탭 위 */
-.pd-facts { border: 1px solid var(--border); border-radius: var(--r-3); background: var(--bg-elevated); padding: calc(var(--unit) * 2.5) calc(var(--unit) * 4); margin: calc(var(--unit) * 3) 0; min-width: 0; }
-.pd-facts-head { display: flex; align-items: baseline; gap: calc(var(--unit) * 2); flex-wrap: wrap; margin-bottom: calc(var(--unit) * 1.5); }
+/* 물질 상세 "주요 물성" 칸 줄(product_facts_strip.jsx, .pd-facts*) — 머리 안 폭 전체(시안 05: 칸마다 이름·큰 값·조건) */
+.pd-facts { border-top: 1px solid var(--border); padding: calc(var(--unit) * 3) 0 calc(var(--unit) * 1); min-width: 0; }
+.pd-facts-head { display: flex; align-items: baseline; gap: calc(var(--unit) * 2); flex-wrap: wrap; margin-bottom: calc(var(--unit) * 1); }
 .pd-facts-title { font-size: calc(12px * var(--fs)); font-weight: 700; color: var(--fg); }
 .pd-facts-note { font-size: calc(11px * var(--fs)); }
-.pd-facts-list { display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 1.5) calc(var(--unit) * 5); margin: 0; }
-.pd-facts-item { min-width: 0; }
-.pd-facts-item dt { font-size: calc(11px * var(--fs)); color: var(--fg-muted); }
-.pd-facts-item dd { margin: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+.pd-facts-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin: 0; }
+.pd-facts-item { min-width: 0; padding: calc(var(--unit) * 2) calc(var(--unit) * 4) calc(var(--unit) * 2.5) 0; border-right: 1px solid var(--border); margin-right: calc(var(--unit) * 4); }
+.pd-facts-item dt { font-size: calc(12.5px * var(--fs)); color: var(--fg-muted); }
+.pd-facts-item dd { margin: calc(var(--unit) * 0.5) 0 0; font-size: calc(19px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--fg); word-break: keep-all; overflow-wrap: anywhere; }
+.pd-facts-item[data-k="transport"], .pd-facts-item[data-k="flammability"] { grid-column: span 2; }
+.pd-facts-item dd.pd-facts-cond { margin-top: calc(var(--unit) * 0.5); font-size: calc(12px * var(--fs)); font-weight: 400; letter-spacing: 0; color: var(--fg-subtle); }
 @media (max-width: 640px) {
-  .pd-facts { padding: calc(var(--unit) * 2) calc(var(--unit) * 3); }
-  .pd-facts-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--unit) * 1.5) calc(var(--unit) * 3); }
+  .pd-facts-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pd-facts-item { padding-right: calc(var(--unit) * 2); margin-right: 0; border-right: 0; }
+  .pd-facts-item dd { font-size: calc(16px * var(--fs)); }
 }
 
 /* 물질 상세 "관련 물질"(product_related.jsx, .pd-rel-*) — 아래 패널, 취급 사업장 위. 카드 격자, 이유는 작은 조각 */

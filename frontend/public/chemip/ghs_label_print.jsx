@@ -1,7 +1,8 @@
 // 경고표지 "인쇄 / PDF 저장" 단추 — 누르면 body.gl-printing 을 켜고 표지 한 장(포털)만 인쇄한다(checklist_print.css).
+// 글자 배율(tscale)은 미리 보기에서 잰 값(useGhsTextFit)을 그대로 쓴다.
 // 어두운 테마여도 종이에는 밝은 토큰으로 찍고, 인쇄가 끝나면 되돌린다(체크리스트 인쇄와 같은 방식).
 
-function GhsLabelPrintButton({ label }) {
+function GhsLabelPrintButton({ label, tscale = 1 }) {
   const L = GHS_LABELS.options;
   const [printing, setPrinting] = React.useState(false);
 
@@ -24,7 +25,7 @@ function GhsLabelPrintButton({ label }) {
   return (
     <>
       <button type="button" className="btn sm primary" onClick={() => setPrinting(true)}><Icon name="doc" size={12} /> {L.print}</button>
-      {printing && ReactDOM.createPortal(<div className="gl-print-root" data-size={label.size.k}><GhsLabelSheet label={label} /></div>, document.body)}
+      {printing && ReactDOM.createPortal(<div className="gl-print-root" data-size={label.size.k}><GhsLabelSheet label={label} tscale={tscale} /></div>, document.body)}
     </>
   );
 }

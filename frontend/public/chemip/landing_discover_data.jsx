@@ -17,14 +17,18 @@ const LANDING_TODAY_CAS = [
   "56-23-5", "127-18-4", "75-15-0", "106-99-0", "91-20-3", "68-12-2", "75-07-0",
 ];
 
-// 도구 묶음(계산기·GHS 표지·저장 혼촉·혼합물 GHS 분류·용어사전) — 화면이 등록돼 있을 때만 보인다(views 중 APP_SCREENS 에 있는 첫 key 로 연다). 이름·설명은 LANDING_DISCOVER.tools.items[k].
-// count: 개수를 셀 등록 목록 이름(전역). 없으면 개수 없이.
+// 바로 가기 칸(시안 04) — 화면이 등록돼 있을 때만 보인다(views 중 APP_SCREENS 에 있는 첫 key 로 연다). 이름·설명은 LANDING_DISCOVER.tools.items[k].
+// count: 개수를 셀 등록 목록 이름(전역). 없으면 개수 없이. big: 큰 칸(두 줄 높이, 용어 단추 LANDING_GLOSSARY_PICKS 를 붙인다).
+// 2026-12-05: 용어사전을 큰 칸으로 맨 앞에, 규제 목록·법령 보기·적용 법규 판정기를 더했다.
 const LANDING_TOOLS = [
+  { k: "glossary", icon: "book", views: ["glossary"], count: "GLOSSARY_ENTRIES", big: true },
+  { k: "reg", icon: "layers", views: ["reg"] },
+  { k: "law", icon: "doc", views: ["law"] },
   { k: "calc", icon: "flask", views: ["calc"], count: "CALC_REGISTRY" },
-  { k: "label", icon: "doc", views: ["ghslabel"] },
-  { k: "compat", icon: "shield", views: ["compat"] },
-  { k: "mixghs", icon: "layers", views: ["mixghs"] },
-  { k: "glossary", icon: "book", views: ["glossary"] },
+  { k: "applicability", icon: "check", views: ["applicability"] },
+  { k: "label", icon: "shield", views: ["ghslabel"] },
+  { k: "compat", icon: "bolt", views: ["compat"] },
+  { k: "mixghs", icon: "atom", views: ["mixghs"] },
 ];
 
 const LANDING_POPULAR_LIMIT = 12;

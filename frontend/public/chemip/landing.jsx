@@ -9,8 +9,10 @@
 // 2026-11-29: 새 단장. 머리 바로 아래 숫자 띠(LandingStats)를 넣고, 안내 절 순서를 "무엇을 알려 주나 → 어디까지 보나 → 어떻게 쓰나 → 사례 → 논문"
 //   으로 바꿨다: 알려 주는 8가지(LandingOutputs)와 사용 방법(LandingSteps)을 사례 FAQ·논문 앞으로 올리고, 그 사이에 해외 규제 범위
 //   (LandingJurisdictions)를 새로 넣었다. 포털 순서(머리 → 둘러보기 → 사고 소식 → 도구)와 FAQ → 논문 순서는 그대로다. 내용·링크는 빠짐없이 남겼다.
+// 2026-12-05(시안 04): 머리를 가운데 큰 검색칸으로 바꾸고, 바로 가기(LandingTools: 용어사전·규제 목록·법령·계산기·안전 도구)를
+//   숫자 띠 바로 아래로 올렸다. 머리 오른쪽 예시 판은 사고 소식 다음 절(LandingExampleSection)로 옮겼다.
 const LANDING_SECTIONS = [
-  LandingHero, LandingStats, LandingDiscover, LandingFeedSlot, LandingTools,
+  LandingHero, LandingStats, LandingTools, LandingDiscover, LandingFeedSlot, LandingExampleSection,
   LandingOutputs, LandingJurisdictions, LandingSteps,
   LandingFaq, LandingPaper, LandingSmeNotice, LandingDisclaimer, LandingFooter,
 ];

@@ -10,8 +10,9 @@
 //   ?view=product&pv=chemical&chem=001008&tab=trade (물질 상세의 그 탭으로)
 //   ?view=reg&jur=US                                (규제 목록, 그 나라만 — reg_helpers.jsx regReadJurParam)
 
-// 화면은 여기에 한 줄씩 등록한다: 상단 전환 버튼(nav: true)과 본문, ?view=<k> 딥링크가 이 목록에서 나온다.
-// 이름은 APP_LABELS.screens[k]. nav 가 없는 화면은 parent 화면 버튼이 눌린 상태로 보인다(연구·개발 아래).
+// 화면은 여기에 한 줄씩 등록한다: 본문과 ?view=<k> 딥링크가 이 목록에서 나온다. 상단 바 어디에 보일지는 APP_MENU(app_menu_data.jsx).
+// nav: true 는 메뉴에서 누르면 앱 안에서 바로 바꾸는(그리고 새로고침 때 되살리는) 화면. 이름은 APP_LABELS.screens[k].
+// parent: 메뉴에 바로 없는 화면이 어느 메뉴를 눌린 상태로 보일지(연구·개발 아래 등).
 const APP_SCREENS = [
   { k: "landing", icon: "layers", nav: true, Component: ({ setView }) => <Landing setView={setView} views={APP_VIEWS} /> },
   { k: "product", icon: "search", nav: true, Component: ({ link }) => <Product initialQuery={link.query} link={link} /> },
@@ -94,42 +95,34 @@ function App() {
   );
 }
 
+// 상단 바: 위 작은 줄(TopbarUtil, 스크롤하면 올라감) + 큰 줄(이름 · TopbarMenu · 통합 검색, 붙어 있음).
+// 어느 화면이 어느 줄·묶음에 보일지는 APP_MENU · APP_UTIL_MENU(app_menu_data.jsx).
 function Topbar({ view, setView, tweaksOpen, setTweaksOpen }) {
   const L = APP_LABELS;
-  const active = APP_SCREENS.find(v => v.k === view)?.parent || view;
   return (
-    <header className="topbar">
-      <div
-        className="brand is-link"
-        role="button"
-        tabIndex={0}
-        onClick={() => setView("landing")}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setView("landing"); }}
-        aria-label={L.brandAria}
-      >
-        <div className="mark">Ch</div>
-        <span>ChemIP</span>
-        <span className="sub">{L.brandSub}</span>
-      </div>
-      <div className="topbar-nav-wrap">
-        <nav className="viewswitch">
-          {APP_SCREENS.filter(v => v.nav).map(v => (
-            <button key={v.k} aria-pressed={active === v.k} onClick={() => setView(v.k)} title={tr(L.screenHints[v.k], L.screens[v.k])}>
-              <Icon name={v.icon} size={12} /> {L.screens[v.k]}
-            </button>
-          ))}
-        </nav>
-      </div>
-      <div className="right">
-        <TopbarSearch view={view} setView={setView} />
-        <FamilySitesMenu />
-        <LangSwitch />
-        <a className="btn sm ghost" href={LANDING_LABELS.repoUrl} target="_blank" rel="noopener" title="GitHub"><Icon name="git" size={12} /> <span className="topbar-btn-text">{L.sourceCode}</span></a>
-        <button className={`tweaks-toggle ${tweaksOpen ? "on" : ""}`} onClick={() => setTweaksOpen(v => !v)} title={L.tweaks}>
-          <Icon name="settings" size={12} /> <span className="topbar-btn-text">{L.tweaks}</span>
-        </button>
-      </div>
-    </header>
+    <>
+      <TopbarUtil view={view} setView={setView} screens={APP_SCREENS} tweaksOpen={tweaksOpen} setTweaksOpen={setTweaksOpen} />
+      <header className="topbar">
+        <div
+          className="brand is-link"
+          role="button"
+          tabIndex={0}
+          onClick={() => setView("landing")}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setView("landing"); }}
+          aria-label={L.brandAria}
+        >
+          <div className="mark">Ch</div>
+          <span>ChemIP</span>
+          <span className="sub">{L.brandSub}</span>
+        </div>
+        <div className="topbar-nav-wrap">
+          <TopbarMenu view={view} setView={setView} screens={APP_SCREENS} />
+        </div>
+        <div className="right">
+          <TopbarSearch view={view} setView={setView} />
+        </div>
+      </header>
+    </>
   );
 }
 appApplyDocumentMeta(APP_LABELS.meta);

@@ -27,8 +27,19 @@ const GLOSSARY_PSM_EN = {
   },
   serious_industrial_disaster: {
     term: "Serious industrial accident (Serious Accidents Punishment Act)",
-    alias: ["serious accident", "Serious Accidents Punishment Act"],
+    alias: ["Serious Accidents Punishment Act"],
     def: "An industrial accident causing one or more deaths, two or more injured persons needing six months or more of treatment from the same accident, or three or more cases of occupational illness such as acute poisoning from the same hazard within one year. It is the basis for punishing management officers who breach their safety and health duties.",
+    law: "Serious Accidents Punishment Act, Article 2",
+  },
+  serious_accident: {
+    term: "Serious accident (Korea)",
+    alias: ["serious disaster"],
+    def: "Two Korean laws use the term differently. Under the Serious Accidents Punishment Act it means serious industrial accidents and serious civil accidents together. Under the Occupational Safety and Health Act it is an industrial accident with one or more deaths, two or more injured persons at once needing three months or more of medical care, or ten or more injured or occupationally ill persons at once (Enforcement Rule, Article 3); the employer must then stop the work, evacuate workers and report to the Ministry of Employment and Labor without delay (Article 54).",
+    law: "Serious Accidents Punishment Act, Article 2; Occupational Safety and Health Act, Articles 2 and 54; its Enforcement Rule, Article 3",
+  },
+  serious_civil_disaster: {
+    term: "Serious civil accident (Serious Accidents Punishment Act)",
+    def: "An accident caused by a defect in the design, manufacture, installation or management of specified raw materials or products, public-use facilities or public transport, resulting in one or more deaths, ten or more injured persons from the same accident needing two months or more of treatment, or ten or more persons with an illness from the same cause needing three months or more of treatment. Accidents that are serious industrial accidents are excluded. Businesses handling hazardous raw materials or products can be covered.",
     law: "Serious Accidents Punishment Act, Article 2",
   },
   risk_assessment_osh: {

@@ -19,11 +19,16 @@ const LANDING_DISCOVER_KO = {
     more: "소식 모두 보기",
   },
   tools: {
-    eyebrow: "도구",
-    title: "계산기와 안전 도구",
+    eyebrow: "바로 가기",
+    title: "용어사전·규제 목록·법령·계산기와 안전 도구",
     count: (n) => `${n}개`,
     open: "열기",
+    // 용어사전 칸 용어 단추 글(key = LANDING_GLOSSARY_PICKS)
+    terms: { flash_point: "인화점", lfl: "폭발 하한", designated_quantity: "지정수량", hazop: "HAZOP", psm: "PSM", twa: "TWA", msds: "MSDS", ghs: "GHS" },
     items: {
+      reg: { title: "규제 목록", desc: "유독물질·관리대상 유해물질·REACH SVHC 처럼 목록별로 등재 물질을 봅니다." },
+      law: { title: "국내 법령 보기", desc: "화학물질관리법·산업안전보건법 등 조문과 별표를 물질과 엮어 읽습니다." },
+      applicability: { title: "적용 법규 판정기", desc: "CAS 번호와 취급량을 넣으면 해당 법과 의무를 판정합니다." },
       calc: { title: "공학 계산기", desc: "ppm ↔ mg/m³, 혼합물 폭발하한, 환기량, 배관 압력손실 등 실무 계산." },
       label: { title: "GHS 경고 표지 만들기", desc: "MSDS 2항으로 그림문자·신호어·유해·위험 문구를 넣은 표지를 인쇄합니다." },
       compat: { title: "저장 혼촉 확인", desc: "같이 두면 위험한 물질 짝을 확인합니다." },

@@ -2,7 +2,7 @@
 //   g/hazchem_quantity.json   화관법 규정수량(고시 별표 2·3) — 정적 pages 뿌리, 꺼져 있으면 같은 주소 /data/<version>(PC: 백엔드 static_areas "g").
 //                             형식 scripts/static_export/CONTRACT.md "g/hazchem_quantity.json". 못 받으면 null → 화관법 판정 "확인 필요".
 //   물질 하나(CAS)            NCIS 분류·목록 코드(fetchTradeControls 의 substance, 정적 먼저), MSDS 9항 물성(fetchFacts: 인화점·폭발 한계·비중),
-//                             위험물 유별 글(g/reactive_class.json 의 kr 줄, 없으면 MSDS 15항 — fetchToolSubstance + cmKrClasses)
+//                             위험물 유별 글(g/reactive_class.json 의 kr 줄 — 소방청 "nfa:" 먼저, MSDS 15항 "s15:" 다음. 표에 없으면 MSDS 15항 — fetchToolSubstance + cmKrClasses)
 // 결과 info = { loading, error, ncis[], lists[], flash, lfl, ufl, density, s15[] } — 판정 순수 함수(apl_*_core.jsx)가 읽는 모양.
 
 const APL_QUANTITY_FILE = "g/hazchem_quantity.json";
@@ -22,10 +22,11 @@ function aplFirstProp(facts, key, lo, hi) {
   return hit ? hit.n : null;
 }
 
-// reactive 표(g/reactive_class.json)의 kr 줄 basis "s15:…"
+// reactive 표(g/reactive_class.json)의 kr 줄 basis — 소방청("nfa:…") 공식 분류를 MSDS 15항("s15:…")보다 앞에 둔다
 function aplS15FromTable(table, cas) {
   const rows = (table && table.classes && table.classes[cas]) || [];
-  return rows.filter(r => r[0] === "kr").map(r => String(r[2] || ""));
+  const texts = rows.filter(r => r[0] === "kr").map(r => String(r[2] || ""));
+  return texts.filter(t => t.startsWith("nfa:")).concat(texts.filter(t => !t.startsWith("nfa:")));
 }
 
 async function fetchAplSubstance(cas, item, reactiveTable) {

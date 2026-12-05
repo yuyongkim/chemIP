@@ -97,8 +97,9 @@ function main() {
 
   /* ── 도구: 등록된 화면만 ── */
   const tools = W.landingAvailableTools(W.LANDING_TOOLS, ["landing", "calc", "glossary"], { CALC_REGISTRY: [1, 2, 3] });
-  check("도구: 등록된 화면만, 목록 순서", tools.map(t => t.k).join(",") === "calc,glossary", tools.map(t => t.k).join(","));
-  check("도구: 계산기 개수", tools[0].count === 3 && tools[1].count === null);
+  // 2026-12-05(시안 04): 용어사전이 큰 칸으로 맨 앞, 개수는 GLOSSARY_ENTRIES(여기서는 안 넘겨 null)
+  check("도구: 등록된 화면만, 목록 순서", tools.map(t => t.k).join(",") === "glossary,calc", tools.map(t => t.k).join(","));
+  check("도구: 계산기 개수", tools[1].count === 3 && tools[0].count === null);
   check("도구: 화면이 없으면 빈 목록", W.landingAvailableTools(W.LANDING_TOOLS, [], {}).length === 0);
   check("도구: GHS 표지(ghslabel)·혼촉(compat)·혼합물(mixghs) key",
     W.landingAvailableTools(W.LANDING_TOOLS, ["ghslabel", "compat", "mixghs"], {}).map(t => t.view).join(",") === "ghslabel,compat,mixghs");

@@ -69,8 +69,8 @@
 
   /* Layout */
   --max-w: 1440px;
-  --rail: 88px;
-  --topbar-h: 52px;   /* 상단 바(.topbar) 높이 — sticky 위치 계산용 */
+  --rail: 104px;      /* 물질 화면 왼쪽 메뉴 폭(2026-12-03 88 → 104) */
+  --topbar-h: 64px;   /* 상단 바 큰 줄(.topbar) 높이 — sticky 위치 계산용(2026-12-03 52 → 64, 위 작은 줄 .utilbar 는 붙지 않음) */
   --pd-side-gap: 72px; /* 상세 탭 옆 칸 sticky 여백 — 상단 바 아래 조작 줄(.cmd 56px) + 16px */
   --cmdbar-h: 56px;   /* 제품 화면 명령 줄(.cmd) 높이 */
 
