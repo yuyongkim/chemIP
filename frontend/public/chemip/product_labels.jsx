@@ -99,6 +99,16 @@ const PRODUCT_LABELS_KO = {
       hazardTitle: "유해성",
       hazardSource: "출처: 안전보건공단 MSDS 2항(유해성·위험성)",
       structTitle: "구조·식별자",
+      // 사실문(4.7 #1) — 정적 물질 페이지 scripts/seo_pages/labels.py KO "summary"·"summary_none"·"cl_*"·"summary_ctl"·"summary_msds" 와
+      // 글자까지 같다({키} 이름도 같다, 시험 test_chem_fact.cjs 가 맞춰 본다). 채우기: chemHdrFactText(chem_header_core.jsx)
+      fact: {
+        summary: "{name}(CAS {cas})에 대해 확인된 규제: {clauses}.",
+        none: "{name}(CAS {cas})에 대해 ChemIP가 수집한 국내외 규제 목록 등재는 확인되지 않았습니다.",
+        cl: { kr: "국내 {laws}개 법령 {kr}개 목록", permits: "인허가·신고 {permits}건", oblig: "수입·수출 의무 {oblig}건", foreign: "해외 {juris}개국 {foreign}개 규제 목록" },
+        join: ", ",
+        ctl: " 수출입 통제 목록 {n}건에도 등재되어 있습니다.",
+        msds: " 안전보건공단 MSDS 기준 신호어는 '{signal}'이며 유해·위험 문구 {h}개가 기재되어 있습니다.",
+      },
       tally: {
         aria: "규제 요약 — 누르면 해당 절로 갑니다",
         laws: "국내 법령", lists: "목록", permits: "인허가·신고", oblig: "수입·수출 의무",
@@ -360,17 +370,20 @@ const PRODUCT_LABELS_KO = {
       year: { m: "연도", sub: "신고 연도" },
     },
     company: "사업장",
-    cols: { address: "소재지", release: "배출", transfer: "이동", total: "합계" },
+    cols: { address: "소재지", release: "배출 (kg)", transfer: "이동 (kg)", total: "합계 (kg)" },
     empty: { scroll: "아래로 스크롤하면 조회합니다.", loading: "PRTR 조회 중…", failed: (e) => `조회 실패: ${e}`, none: "이 물질에 대한 PRTR 배출·이동량 신고 사업장이 없습니다." },
     topN: (n) => `상위 ${n}`,
     reported: (n) => ` / 신고 ${n}곳`,
     sortNote: " · 배출+이동 합계 기준 정렬",
-    collapse: "접기",
-    showAll: (n) => `${n}곳 모두 보기`,
     accidents: "화학사고 이력",
     accidentCount: (n) => `${n}건`,
     gyeonggi: "경기도 위험물 취급",
     gyeonggiCount: (n) => `${n}곳`,
+  },
+  // 물질 상세 긴 표 접기(디자인 표준 4.6, pd_table_more.jsx PdTableMore)
+  table: {
+    more: (n) => `나머지 ${n}개 보기`,
+    less: "접기",
   },
 };
 

@@ -4,7 +4,7 @@
 const ASSISTANT_LABELS_KO = {
   title: "질문하기",
   titleEn: "Ask",
-  intro: "화학물질 안전·규제 질문에 공개 자료만 근거로 답합니다. 근거는 KOSHA 기술지침·MSDS, 산업안전보건법령, 미국 OSHA(eCFR), 미국 CSB·EU eMARS·화학물질안전원·KOSHA·미국 EPA RMP 사고 기록입니다. 답마다 근거 원문을 함께 보여 줍니다.",
+  intro: "화학물질 안전·규제 질문에 공개 자료만 근거로 답합니다. 근거는 ChemIP 용어사전, KOSHA 기술지침·MSDS, 산업안전보건법령, 미국 OSHA(eCFR), 미국 CSB·EU eMARS·화학물질안전원·KOSHA·미국 EPA RMP 사고 기록입니다. 답마다 근거 원문을 함께 보여 줍니다.",
   questionLabel: "질문",
   placeholder: "예: 톨루엔 저장 시 주의사항은?",
   counter: (n, max) => `${n} / ${max}자`,

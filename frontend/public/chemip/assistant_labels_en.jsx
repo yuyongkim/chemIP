@@ -3,7 +3,7 @@
 const ASSISTANT_LABELS_EN = {
   title: "Ask",
   titleEn: "Ask",
-  intro: "Ask about chemical safety and regulation; answers use public sources only: KOSHA technical guides and MSDS, Korean occupational safety law, US OSHA (eCFR), and incident records from the US CSB, EU eMARS, Korea's National Institute of Chemical Safety and KOSHA, and the US EPA RMP. Every answer lists the original documents it relies on.",
+  intro: "Ask about chemical safety and regulation; answers use public sources only: the ChemIP glossary, KOSHA technical guides and MSDS, Korean occupational safety law, US OSHA (eCFR), and incident records from the US CSB, EU eMARS, Korea's National Institute of Chemical Safety and KOSHA, and the US EPA RMP. Every answer lists the original documents it relies on.",
   questionLabel: "Question",
   placeholder: "e.g. What are the storage precautions for toluene?",
   counter: (n, max) => `${n} / ${max} characters`,

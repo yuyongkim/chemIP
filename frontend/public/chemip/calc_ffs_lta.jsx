@@ -5,6 +5,28 @@
 // 선별 경고 기준(Part 5 Level 1 적용 조건으로 흔히 쓰는 값 — 판 확인)
 const CALC_FFS_SCREEN = { rtMin: 0.2, wallMinMm: 2.5, lambdaMax: 20, lmsdFactor: 1.8 };
 
+// Level 1 적용 조건 가운데 어긋난 것 → ["rt" | "wall" | "lambda" | "lmsd"]. v: 기준 단위 입력, rt·lambda·tc: 출력 값.
+// 경고와 배지 색이 함께 쓴다.
+function calcFfsLevel1Fails(v, rt, lambda, tc) {
+  const S = CALC_FFS_SCREEN;
+  const Dc = v.D + 2 * v.FCA;
+  const fails = [];
+  if (rt < S.rtMin) fails.push("rt");
+  if ((v.tmm - v.FCA) * 1000 < S.wallMinMm) fails.push("wall");
+  if (lambda > S.lambdaMax) fails.push("lambda");
+  if (v.lmsd != null && v.lmsd < S.lmsdFactor * Math.sqrt(Dc * tc)) fails.push("lmsd");
+  return fails;
+}
+
+// 판정 배지 색(calc_verdict.jsx) — compute 의 판정과 같은 기준: 남은 두께 없음·RSF < RSF_a 위험, RSF ≥ RSF_a 충족.
+// 다만 Level 1 적용 조건을 하나라도 어기면 통과도 확정이 아니므로(Level 2·3 필요) 충족으로 칠하지 않는다.
+function calcFfsTone(o, v) {
+  if (o.rsf == null) return o.rt != null && o.rt <= 0 ? "hazard" : null;
+  if (v.rsfa == null) return null;
+  if (o.rsf < v.rsfa) return "hazard";
+  return calcFfsLevel1Fails(v, o.rt, o.lambda, o.tc).length ? null : "safe";
+}
+
 const CALC_DEF_FFS_LTA = {
   key: "ffs_lta",
   group: "integrity",
@@ -33,7 +55,7 @@ const CALC_DEF_FFS_LTA = {
     { key: "mt", label: tr("Folias 계수 M_t", "Folias factor M_t"), term: "folias_factor", unit: "—", digits: 4 },
     { key: "rsf", label: "RSF", term: "rsf", unit: "—", digits: 4 },
     { key: "mawpR", label: tr("감압 MAWP_r", "Reduced MAWP_r"), term: "mawp", dim: "pressure", unit: "Pa", show: "MPa" },
-    { key: "verdict", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict", label: tr("판정", "Assessment"), type: "text", tone: calcFfsTone },
   ],
   compute(v) {
     const tc = v.trd - v.FCA;
@@ -43,13 +65,15 @@ const CALC_DEF_FFS_LTA = {
     const rt = (v.tmm - v.FCA) / tc;
     const lambda = calcMiFlawLambda(v.s, Dc, tc);
     const mt = v.mtMode === "user" ? v.mt : calcMiFoliasMt(lambda);
-    const warnings = [];
     const S = CALC_FFS_SCREEN;
-    if (rt < S.rtMin) warnings.push(tr(`R_t < ${S.rtMin} — Level 1 적용 범위 밖입니다. Level 2·3 평가가 필요합니다.`, `R_t < ${S.rtMin} — outside Level 1; a Level 2 or 3 assessment is needed.`));
-    if ((v.tmm - v.FCA) * 1000 < S.wallMinMm) warnings.push(tr(`t_mm − FCA < ${S.wallMinMm} mm — Level 1 적용 범위 밖입니다.`, `t_mm − FCA < ${S.wallMinMm} mm — outside Level 1.`));
-    if (lambda > S.lambdaMax) warnings.push(tr(`λ > ${S.lambdaMax} — M_t 곡선 범위 밖입니다.`, `λ > ${S.lambdaMax} — beyond the M_t curve range.`));
-    if (v.lmsd != null && v.lmsd < S.lmsdFactor * Math.sqrt(Dc * tc)) warnings.push(tr(`L_msd < ${S.lmsdFactor}√(D t_c) — 구조 불연속부에 너무 가깝습니다. Level 1 로 평가하지 않습니다.`,
-      `L_msd < ${S.lmsdFactor}√(D t_c) — too close to a structural discontinuity for Level 1.`));
+    const failText = {
+      rt: () => tr(`R_t < ${S.rtMin} — Level 1 적용 범위 밖입니다. Level 2·3 평가가 필요합니다.`, `R_t < ${S.rtMin} — outside Level 1; a Level 2 or 3 assessment is needed.`),
+      wall: () => tr(`t_mm − FCA < ${S.wallMinMm} mm — Level 1 적용 범위 밖입니다.`, `t_mm − FCA < ${S.wallMinMm} mm — outside Level 1.`),
+      lambda: () => tr(`λ > ${S.lambdaMax} — M_t 곡선 범위 밖입니다.`, `λ > ${S.lambdaMax} — beyond the M_t curve range.`),
+      lmsd: () => tr(`L_msd < ${S.lmsdFactor}√(D t_c) — 구조 불연속부에 너무 가깝습니다. Level 1 로 평가하지 않습니다.`,
+        `L_msd < ${S.lmsdFactor}√(D t_c) — too close to a structural discontinuity for Level 1.`),
+    };
+    const warnings = calcFfsLevel1Fails(v, rt, lambda, tc).map(k => failText[k]());
     if (rt <= 0) return { tc, rt, lambda, mt, warnings, verdict: tr("남은 두께 없음 — 수리·교체", "No remaining wall — repair or replace") };
     const rsf = calcMiRsf(rt, mt);
     const mawpR = calcMiReducedMawp(v.mawp, rsf, v.rsfa);
@@ -82,4 +106,4 @@ const CALC_DEF_FFS_LTA = {
   keywords: ["API 579", "FFS-1", "LTA", "RSF", "Mt", "Folias"],
 };
 
-Object.assign(window, { CALC_DEF_FFS_LTA, CALC_FFS_SCREEN });
+Object.assign(window, { CALC_DEF_FFS_LTA, CALC_FFS_SCREEN, calcFfsLevel1Fails, calcFfsTone });

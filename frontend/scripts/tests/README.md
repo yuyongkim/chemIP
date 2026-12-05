@@ -15,6 +15,7 @@
 | `static_serve.cjs` | 정적 파일 서버(`--cors`, `--pilot-shim`, gzip 이면 Content-Encoding) |
 | `browser_static_check.cjs` | Playwright: 원본 index.html + `CHEMIP_STATIC` 주입 + `/api/**` 전부 차단 → 검색·물질·규제 탭·실시간 전용 탭 안내 확인, 화면 캡처 |
 | `test_calculators.cjs` | 공학 계산기(`calc_*.jsx` 순수 모듈): 계산기마다 손계산·공개 표값 기준(NIOSH 환산, IAPWS-IF97, ACGIH 403 식, Hagen–Poiseuille, 이분법 Colebrook), 입력 검사, 딥링크·MSDS 분자량 읽기, 숫자 표기. 등록된 계산기가 모두 시험됐는지도 본다 |
+| `test_calc_tones.cjs` · `test_calc_dates.cjs` | (`test_calculators.cjs` 가 부름) 판정 배지 색: tone 을 단 판정 줄 목록·이유 없는 무채색 없음·tone 이 판정 글자를 읽지 않음, 계산기마다 문턱 양쪽(충족·경계 주의·초과, 적용 범위 밖 = 무채색) / 식 수정일 `calc_dates_data.jsx`: 등록된 계산기마다 날짜·모양, `gen_calc_dates.cjs` 로 다시 낸 값과 같음(낡음, git 없으면 건너뜀), 문구 ko·en |
 | `test_fluid_vle.cjs` | 실유체 물성(`fluid_props`, vendored CoolProp 8.0.0 wasm 을 Node 에서 불러 씀)·2성분 VLE(`vle_binary`): CoolProp 문서 값, IAPWS-95/2008/2011 시험값, R134a·CO₂ 상태식 논문 값, Çengel 예제 11-1 냉동 사이클, SVNA 예제 10.1·10.3, UNIFAC(thermo 문서·SVNA 부록 H), 에탄올–물 공비점, ko·en 수치 같음 |
 | `test_fire_explosion.cjs` | 화재·폭발 계산기(`calc_pool_fire`·`calc_bleve`·`calc_vce`·`calc_probit_harm`, 공용 `calc_fire_*`·`calc_blast_curves`): EPA RMP OCA 예제 16·29·참조표 30 [src], ALOHA BST 맞춤식·Pierorazio 화염 속도 표 [src], Finney probit 표 [src], R4 손계산 [calc], ko·en 수치 같음, 이어서 계산 링크 |
 | `test_steam.cjs` | 증기표 IAPWS-IF97(`calc_if97*.jsx`): 공식 검증표(1·2·3·5영역 표 5·15·33·42, B23) 9자리, 역방향 식 검증값((p,h)·(p,s), 3영역 SR3 포함)과 25 mK 안, 교과서 증기표 값, 포화표·CSV, 습공기 코일·혼합(Çengel 14장 예제)·습공기 선도 |
@@ -30,7 +31,8 @@
 | `test_law_viewer.cjs` | 국내 법령 보기·물질 「국내 근거 조문」(`law_core.jsx`·`api_law.jsx`): 주소·조 표기·앵커·법제처 주소, 이름 찾기·말뭉치 찾기, 행정규칙 본문 줄 나누기·조문 줄·찾기·표시·차례, CAS 조각 번호(파이썬과 같은 FNV-1a), 패널 모양, 영어 문구. 내보낸 `law/` 가 있으면 황산·폼알데하이드 실제 근거 조문 |
 | `test_guide_text.cjs` | KOSHA 기술지침 본문 검색(`guide_text_core.jsx`·`api_guide_text.jsx`): 순수 함수, 파이썬 `guide_text_build.py` 와 정규화·조각 번호 같음, 내보낸 `gs/` 가 있으면 실제 검색(구리·HAZOP·없는 말) |
 | `test_tp.cjs` · `test_calc_joback.cjs` | 온도별 물성(`tp_*.jsx`·`api_tp.jsx`): 상관식마다 chemicals(MIT) 구현과 대조(`fixtures/tp_crosscheck.json`), IAPWS 물 값, 라이선스 허용 목록, `tpPsatFn` / Joback: 위키백과 아세톤·Poling 6판 o-크레졸 예, SMILES 552개 원자단 = thermo+RDKit(`fixtures/joback_crosscheck.json`) |
-| `test_nav.cjs` | 사이트 메뉴(`nav_data.jsx` · `nav_core.jsx`, 디자인 표준 4.8): 4묶음·항목 한 번씩·이름 ko/en·NAV-JSON 덩어리가 엄격한 JSON, view 가 `app.jsx` `APP_SCREENS` 화면, static 한/영 경로, 예전 메뉴(`_legacy_menu_v1/app_menu_data.jsx`)와 `nav: true` 화면이 모두 닿는지, 주소·앱 안 전환·눌린 묶음 |
+| `test_nav.cjs` | 사이트 메뉴(`nav_data.jsx` · `nav_core.jsx`, 디자인 표준 4.8): 4묶음·항목 한 번씩·이름 ko/en·NAV-JSON 덩어리가 엄격한 JSON, view 가 `app.jsx` `APP_SCREENS` 화면, static 한/영 경로, 예전 메뉴(`_legacy_menu_v1/app_menu_data.jsx`)와 `nav: true` 화면이 모두 닿는지, 주소·앱 안 전환·눌린 묶음, 바닥글 자료 출처 `NAV_DATA.sources`(주소 = `sources_data.jsx`, 앱 바닥글 = 정적 `layout_footer.py` 가 그린 목록, 한/영) |
+| `test_chem_fact.cjs` | 물질 머리 사실문(`chem_header_fact.jsx` · `chemHdrFactText`, 4.7 #1): 문구 틀 = 정적 `labels.py` KO/EN, 0 항목 빼기·통제 목록·신호어 문장, 정적 내보내기(`E:/dev-cache/chemip-static/out`)를 브라우저 모듈로 조립한 `regCounts` 와 문장 = 정적 생성기 `facts.jsonl` 숫자·`render._summary`(표본 6종, 자료 없으면 SKIP) |
 | `test_lang.cjs` | 화면 언어: (a) `X_KO`/`X_EN` 쌍마다 한글이 든 KO 경로가 EN 에 모두 있는지(함수는 함수로), (b) 문구 파일 밖 `.jsx` 의 문자열·JSX 글자 속 한글(주석·`tr()` 첫 인자 제외) 파일별 개수. 예외는 `lang_allowlist.json`(이유 필수). `--only 접두어,…` `--strict` `--verbose` |
 | `compile_check.cjs` | 모든 jsx 를 빌드와 같은 Babel 설정으로 번역(`dist/` 를 쓰지 않음), `index.html` 목록 누락·중복, 파일 사이 최상위 이름 겹침 |
 | `refactor_snapshot.cjs` | Playwright: 화면별(1440·390 × 밝게·어둡게) 캡처·보이는 글자·콘솔 오류 기록. `/api` 는 운영 백엔드로 넘기되 초당 3회 이하, 응답은 `E:\dev-cache\chemip-refactor\api-cache` 에 남겨 두 번째 실행은 같은 응답으로 |
@@ -50,6 +52,7 @@ node frontend/scripts/tests/test_fire_explosion.cjs          # 화재·폭발 �
 node frontend/scripts/tests/test_steam.cjs                   # 증기표·습공기 선도, 화면 없이
 node frontend/scripts/tests/test_unified_search.cjs          # 화면·서버 없이, 1초
 node frontend/scripts/tests/test_nav.cjs                     # 화면·서버 없이, 1초
+node frontend/scripts/tests/test_chem_fact.cjs               # 화면·서버 없이, 정적 내보내기·facts.jsonl 이 있으면 표본 6종 비교, 파이썬 2회
 node frontend/scripts/tests/test_glossary.cjs                # 화면·서버 없이, 1초
 node frontend/scripts/tests/test_guide_text.cjs              # 내보낸 gs/ 를 디스크에서 읽음, 파이썬 1회
 node frontend/scripts/tests/test_portal_facts.cjs            # 화면·서버 없이(내보내기 결과 읽음), 수 초

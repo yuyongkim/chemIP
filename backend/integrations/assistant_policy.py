@@ -39,6 +39,9 @@ ALLOWED_SOURCES: tuple[AllowedSource, ...] = (
                   "Korean statutes (Copyright Act art. 7) / US public domain"),
     AllowedSource("osha", "cfr_section", "미국 OSHA 29 CFR 1910", "US OSHA 29 CFR 1910",
                   "출처: 미국 eCFR(공공 저작물)", "Source: eCFR (US public domain)", "Public domain (US Government work)"),
+    AllowedSource("chemip", "glossary", "ChemIP 용어사전", "ChemIP glossary",
+                  "출처: ChemIP 용어사전(법령·KOSHA 근거 표기)", "Source: ChemIP glossary (sources cited per term)",
+                  "ChemIP site content (AGPL-3.0 project)"),
     AllowedSource("kosha", "guide_chunk", "KOSHA 기술지침", "KOSHA technical guide", *_KOSHA_CREDIT,
                   "KOSHA public guidance"),
     AllowedSource("msds", "msds_chemical", "KOSHA MSDS", "KOSHA MSDS",
@@ -99,7 +102,8 @@ ANSWER_MAX_CHARS = 3000
 RAG_TIMEOUT_S = 45
 TOTAL_BUDGET_S = 75
 LLM_MIN_TIMEOUT_S = 15
-HEALTH_TIMEOUT_S = 3
+HEALTH_TIMEOUT_S = 5
+STATUS_OK_TTL_S = 30   # a healthy status is reused this long (status is polled by every page view)
 
 # ---- 동시 처리·같은 질문 재사용 ----
 MAX_CONCURRENT = 2          # 집 PC 보호: 동시에 2건까지, 넘으면 429 busy

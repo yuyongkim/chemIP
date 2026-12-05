@@ -2,6 +2,15 @@
 // 순수 식은 calc_wall_math.jsx(calcMiCorrosionRates·calcMiRemainingLife·calcMiInspectionInterval·calcMiMawpThickness).
 
 const CALC_RL_VESSEL_CAP_YEARS = 10;   // API 510 6.5.1.1 내부·운전 중 검사 주기 상한
+const CALC_RL_SHORT_YEARS = 4;         // API 510 6.5.1.1 — 잔여 수명 4년 미만은 짧은 주기·FFS 검토 구간
+
+// 판정 배지 색(calc_verdict.jsx) — compute 의 판정과 같은 구간: 필요 두께 이하(RL ≤ 0) 위험, RL < 4년 주의, 그 밖 충족.
+// 부식 속도가 0 이하(측정 오차 의심, 주기 상한만 적용)는 판정 불가.
+function calcRemainingLifeTone(o) {
+  if (o.cr == null || !(o.cr > 0) || o.rl == null) return null;
+  if (o.rl <= 0) return "hazard";
+  return o.rl < CALC_RL_SHORT_YEARS ? "warn" : "safe";
+}
 
 const CALC_DEF_REMAINING_LIFE = {
   key: "remaining_life",
@@ -30,7 +39,7 @@ const CALC_DEF_REMAINING_LIFE = {
     { key: "rl", label: tr("잔여 수명", "Remaining life"), term: "remaining_life", unit: tr("년", "yr") },
     { key: "interval", label: tr("다음 검사 주기", "Next inspection interval"), term: "inspection_interval", unit: tr("년", "yr") },
     { key: "tMawp", label: tr("다음 검사까지 MAWP 계산 두께 t − 2·CR·주기", "Thickness for MAWP until next inspection t − 2·CR·interval"), term: "mawp", unit: "mm" },
-    { key: "verdict", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict", label: tr("판정", "Assessment"), type: "text", tone: calcRemainingLifeTone },
   ],
   compute(v) {
     const r = calcMiCorrosionRates({ tInit: v.tInit, tPrev: v.tPrev, tAct: v.tAct, yLT: v.yLT, yST: v.yST });
@@ -56,7 +65,7 @@ const CALC_DEF_REMAINING_LIFE = {
       return out;
     }
     out.tMawp = calcMiMawpThickness(v.tAct, r.cr, out.interval);
-    out.verdict = rl < 4 ? tr("잔여 수명 4년 미만 — 짧은 주기·FFS 검토", "Remaining life under 4 years — short interval, consider FFS review")
+    out.verdict = rl < CALC_RL_SHORT_YEARS ?tr("잔여 수명 4년 미만 — 짧은 주기·FFS 검토", "Remaining life under 4 years — short interval, consider FFS review")
       : tr("잔여 수명 내 운전 — 다음 검사 주기 적용", "Within remaining life — apply the next inspection interval");
     return out;
   },
@@ -86,4 +95,4 @@ const CALC_DEF_REMAINING_LIFE = {
   keywords: ["API 510", "API 570", "CML", "LT/ST", "RL", "mm/yr"],
 };
 
-Object.assign(window, { CALC_DEF_REMAINING_LIFE, CALC_RL_VESSEL_CAP_YEARS });
+Object.assign(window, { CALC_DEF_REMAINING_LIFE, CALC_RL_VESSEL_CAP_YEARS, CALC_RL_SHORT_YEARS, calcRemainingLifeTone });

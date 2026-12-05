@@ -8,6 +8,29 @@ function calcVtHeadSize(kind, Dc, Lc) {
   return Lc;
 }
 
+const CALC_VT_THIN_PSE_MAX = 0.385;   // UG-27(c)(1) 얇은 벽 식 범위: P ≤ 0.385SE, t ≤ R/2
+
+// UG-27 얇은 벽 식 범위 밖인가 — v: 기준 단위 입력, tCirc: 원주 응력 두께. 경고와 배지 색이 함께 쓴다.
+function calcVtThick(v, tCirc) {
+  return v.P > CALC_VT_THIN_PSE_MAX * v.S * v.E || tCirc > (v.D / 2 + v.CA) / 2;
+}
+
+// 공칭 두께가 필요 두께보다 얇은 부분(동체·경판) — v: 입력, o: tShell·tHead 가 든 출력. 판정 글자와 배지 색이 함께 쓴다.
+function calcVtShortParts(v, o) {
+  const short = [];
+  if (v.tn != null && v.tn < o.tShell) short.push(tr("동체", "shell"));
+  if (v.head !== "none" && v.thn != null && v.thn < o.tHead) short.push(tr("경판", "head"));
+  return short;
+}
+
+// 판정 배지 색(calc_verdict.jsx) — compute 의 판정과 같은 기준: 공칭 두께 부족 또는 MAWP < 설계 압력 위험, 그 밖 충족.
+// 얇은 벽 식 범위 밖이면(부록 1-2 로 확인) 충족으로 칠하지 않는다. 공칭 두께가 없으면(MAWP 없음) 판정 없음.
+function calcVtTone(o, v) {
+  if (o.mawp == null || v.P == null) return null;
+  if (calcVtShortParts(v, o).length || o.mawp < v.P) return "hazard";
+  return o.tCirc != null && calcVtThick(v, o.tCirc) ? null : "safe";
+}
+
 const CALC_DEF_VESSEL_THICKNESS = {
   key: "vessel_thickness",
   group: "integrity",
@@ -49,7 +72,7 @@ const CALC_DEF_VESSEL_THICKNESS = {
     { key: "mawp", label: tr("용기 MAWP (작은 값)", "Vessel MAWP (lower value)"), term: "mawp", dim: "pressure", unit: "Pa", show: "MPa" },
     { key: "governs", label: tr("MAWP 를 정하는 부분", "Part governing MAWP"), type: "text" },
     { key: "PT", label: tr("수압 시험 압력 P_T (UG-99(b))", "Hydrostatic test pressure P_T (UG-99(b))"), term: "hydrotest", dim: "pressure", unit: "Pa", show: "MPa" },
-    { key: "verdict", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict", label: tr("판정", "Assessment"), type: "text", tone: calcVtTone },
   ],
   compute(v) {
     const R = v.D / 2 + v.CA;                 // 부식 후 안반지름
@@ -58,7 +81,7 @@ const CALC_DEF_VESSEL_THICKNESS = {
     const warnings = [];
     const tCirc = calcMiShellCirc(v.P, R, v.S, v.E);
     const tLong = calcMiShellLong(v.P, R, v.S, v.Ec);
-    if (v.P > 0.385 * v.S * v.E || tCirc > R / 2) warnings.push(tr("P > 0.385SE 또는 t > R/2 입니다. UG-27 얇은 벽 식의 범위 밖이므로 부록 1-2 식으로 확인하십시오.",
+    if (calcVtThick(v, tCirc)) warnings.push(tr("P > 0.385SE 또는 t > R/2 입니다. UG-27 얇은 벽 식의 범위 밖이므로 부록 1-2 식으로 확인하십시오.",
       "P > 0.385SE or t > R/2. This is outside the UG-27 thin-wall range; check with the Appendix 1-2 formulas."));
     const out = { tCirc, tLong, tShell: Math.max(tCirc, tLong) + v.CA, warnings };
 
@@ -94,9 +117,7 @@ const CALC_DEF_VESSEL_THICKNESS = {
     if (out.mawp == null) warnings.push(tr("공칭 두께가 없어 설계 압력으로 수압 시험 압력을 구했습니다(UG-99(b)는 MAWP 기준).",
       "No nominal thickness given, so the test pressure uses the design pressure (UG-99(b) is based on MAWP)."));
 
-    const short = [];
-    if (v.tn != null && v.tn < out.tShell) short.push(tr("동체", "shell"));
-    if (hasHead && v.thn != null && v.thn < out.tHead) short.push(tr("경판", "head"));
+    const short = calcVtShortParts(v, out);
     if (out.mawp != null) {
       out.verdict = short.length || out.mawp < v.P
         ? tr(`공칭 두께 부족(${short.join(", ") || "MAWP < P"})`, `Nominal thickness insufficient (${short.join(", ") || "MAWP < P"})`)
@@ -130,4 +151,4 @@ const CALC_DEF_VESSEL_THICKNESS = {
   keywords: ["MAWP", "UG-27", "UG-32", "UG-99", "ASME VIII", "PR/(SE-0.6P)"],
 };
 
-Object.assign(window, { CALC_DEF_VESSEL_THICKNESS, calcVtHeadSize });
+Object.assign(window, { CALC_DEF_VESSEL_THICKNESS, calcVtHeadSize, calcVtThick, calcVtShortParts, calcVtTone });

@@ -20,7 +20,8 @@ INTL_DIRECTION = {
 KR_DIRECTION = {"ko": {"import": "수입", "export": "수출", "both": "수출입"},
                 "en": {"import": "Import", "export": "Export", "both": "Import/Export"}}
 
-# fixed site-level sources (per-list source URLs come from the data itself)
+# fixed sources of the substance page's own "sources" section and source lines (per-list source URLs come from the data itself).
+# The site footer's "data sources" column is a different, shared list: nav_data.sources (frontend/public/chemip/nav_data.jsx).
 SOURCES = [
     {"id": "kosha", "ko": "안전보건공단 물질안전보건자료(MSDS) — 공공데이터포털", "en": "KOSHA MSDS — Korea Public Data Portal",
      "short": {"ko": "KOSHA MSDS", "en": "KOSHA MSDS"}, "url": "https://www.data.go.kr/"},

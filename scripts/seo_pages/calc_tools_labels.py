@@ -26,6 +26,7 @@ KO = {
                  "위 단추는 이 페이지의 예시 기본값을 채운 계산기 화면을 엽니다."),
     "calc_groups_nav": "묶음으로 바로 가기",
     "calc_disclaimer": ("교육·검토용 계산입니다. 설계·법정 판단에는 원 문헌과 현장 조건을 함께 확인하십시오."),
+    "formula_date": "식 수정일 {date}",
     # calculator hub
     "calc_hub_title": "화학·안전공학 계산기 {n}종 · 식과 근거 문헌 | ChemIP",
     "calc_hub_desc": "ppm↔mg/m³ 환산, 혼합물 인화점, 연소 범위, 누출·확산, 배관 압력손실 등 화학·안전공학 계산기 {n}종. 식과 근거 문헌을 함께 보여 줍니다. 무료.",
@@ -72,6 +73,7 @@ EN = {
                  "The button above opens the calculator filled with the example defaults on this page."),
     "calc_groups_nav": "Jump to a group",
     "calc_disclaimer": "For learning and review. For design or regulatory decisions, check the original references and actual site conditions.",
+    "formula_date": "Formula last changed {date}",
     "calc_hub_title": "{n} chemical & safety engineering calculators | ChemIP",
     "calc_hub_desc": "{n} chemical and process safety calculators: ppm to mg/m3, mixture flash point, flammability limits, release and dispersion, pipe pressure drop. Formulas and references shown. Free.",
     "calc_hub_h1": "Chemical and safety engineering calculators",

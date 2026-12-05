@@ -5,6 +5,20 @@ function calcBriefScala(h) {
   return h > 8 ? (8 / h) * ((24 - h) / 16) : 1;
 }
 
+// 노출기준 초과 여부 — o: 출력(E·Tsum·Eobs·oelAdj), oel: 입력 노출기준. 측정 시간이 8 h 를 넘으면 측정 시간 평균,
+// 아니면 8시간 TWA 를 (보정) 노출기준과 비교한다. 노출기준이 없으면 null. 판정 글자와 배지 색(calc_verdict.jsx)이 함께 쓴다.
+function calcTwaExceeds(o, oel) {
+  if (!oel) return null;
+  const limit = o.oelAdj ?? oel;
+  const avg = o.Tsum > 8 ? o.Eobs : o.E;
+  return avg > limit;
+}
+
+function calcTwaTone(o, v) {
+  const x = calcTwaExceeds(o, v.oel);
+  return x == null ? null : x ? "hazard" : "safe";
+}
+
 const CALC_DEF_TWA8H = {
   key: "twa8h",
   group: "safety",
@@ -31,7 +45,7 @@ const CALC_DEF_TWA8H = {
     { key: "ratio", label: tr("TWA ÷ 노출기준", "TWA ÷ exposure limit"), term: "oel", unit: "—", digits: 3 },
     { key: "rf", label: tr("Brief & Scala 감소 계수 RF", "Brief & Scala reduction factor RF"), term: "brief_scala", unit: "—", digits: 3 },
     { key: "oelAdj", label: tr("보정 노출기준", "Adjusted exposure limit"), term: "brief_scala", unit: tr("행과 같은 단위", "same unit as rows"), digits: 4 },
-    { key: "verdict", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict", label: tr("판정", "Assessment"), type: "text", tone: calcTwaTone },
   ],
   compute(v) {
     const Tsum = v.rows.reduce((s, r) => s + r.T, 0);
@@ -45,14 +59,13 @@ const CALC_DEF_TWA8H = {
       "Sampled time exceeds 8 h. ΣC·T ÷ 8 assumes an 8-hour shift and overstates exposure. Judge extended shifts together with the adjusted exposure limit."));
     const rf = v.shift ? calcBriefScala(v.shift) : undefined;
     const oelAdj = v.oel && rf != null ? v.oel * rf : undefined;
-    let verdict;
-    if (v.oel) {
-      const limit = oelAdj ?? v.oel;
-      const avg = Tsum > 8 ? dose / Tsum : E;
-      verdict = avg > limit ? tr("노출기준 초과", "Exceeds exposure limit") : tr("노출기준 이내", "Within exposure limit");
-      if (oelAdj != null) verdict += tr(" (측정 시간 평균 ÷ 보정 노출기준으로 판정)", " (judged as sampled-time average vs. adjusted limit)");
+    const out = { E, Tsum, Eobs: dose / Tsum, ratio: v.oel ? E / v.oel : undefined, rf, oelAdj, warnings };
+    const exceeds = calcTwaExceeds(out, v.oel);
+    if (exceeds != null) {
+      out.verdict = exceeds ? tr("노출기준 초과", "Exceeds exposure limit") : tr("노출기준 이내", "Within exposure limit");
+      if (oelAdj != null) out.verdict += tr(" (측정 시간 평균 ÷ 보정 노출기준으로 판정)", " (judged as sampled-time average vs. adjusted limit)");
     }
-    return { E, Tsum, Eobs: dose / Tsum, ratio: v.oel ? E / v.oel : undefined, rf, oelAdj, verdict, warnings };
+    return out;
   },
   formula: [
     "E = (C₁·T₁ + C₂·T₂ + … + Cₙ·Tₙ) / 8",
@@ -76,4 +89,4 @@ const CALC_DEF_TWA8H = {
   ],
 };
 
-Object.assign(window, { CALC_DEF_TWA8H, calcBriefScala });
+Object.assign(window, { CALC_DEF_TWA8H, calcBriefScala, calcTwaExceeds, calcTwaTone });

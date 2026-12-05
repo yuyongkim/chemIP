@@ -10,6 +10,9 @@
 //                   static = 정적 화면 경로(언어별). 앱은 view 를 먼저, 정적 화면은 static 을 먼저 쓴다(nav_core.jsx · nav_data.py)
 //     related[]     다른 묶음 항목의 k — 펼침 패널 오른쪽 "관련" 칸에 링크만 건다
 //   utility[]       바닥글 보조 줄(예전 상단 위 작은 줄): 요청 게시판·자료 출처·연구·개발. 소스 코드·패밀리 사이트는 바닥글이 따로 붙인다
+//   sources[]       바닥글 "자료 출처" 열 { k, label{ko,en}, url } — 앱 바닥글(site_footer.jsx)과 정적 바닥글(layout_footer.py)이 같은 목록을 그린다.
+//                   k 는 sources_data.jsx 의 출처 id, url 은 그 항목 url 과 같아야 한다(test_nav.cjs 가 맞춰 본다).
+//                   물질 정적 페이지 "출처" 절·출처 줄(scripts/seo_pages/labels.SOURCES)은 긴 이름을 쓰는 다른 목록이라 따로 둔다
 // 문구가 ko/en 두 벌을 함께 들고 있어 test_lang 예외(lang_allowlist.json files)로 둔다 — intl_regions.jsx 와 같은 방식.
 // 새 화면을 메뉴에 올리려면 묶음 items 에 한 줄. 점검: node frontend/scripts/tests/test_nav.cjs
 
@@ -97,6 +100,17 @@ const NAV_DATA = /*NAV-JSON-BEGIN*/{
     { "k": "board", "view": "board", "label": { "ko": "요청 게시판", "en": "Requests" } },
     { "k": "sources", "view": "sources", "label": { "ko": "자료 출처·라이선스", "en": "Sources and licences" } },
     { "k": "dev", "view": "dev", "label": { "ko": "연구·개발", "en": "R&D" } }
+  ],
+  "sources": [
+    { "k": "kosha_msds", "label": { "ko": "KOSHA MSDS", "en": "KOSHA MSDS" }, "url": "https://www.data.go.kr/data/15157612/openapi.do" },
+    { "k": "ncis", "label": { "ko": "NCIS 화학물질 정보", "en": "NCIS chemical data" }, "url": "https://www.data.go.kr/data/15149420/openapi.do" },
+    { "k": "law_go_kr", "label": { "ko": "국가법령정보센터", "en": "Korea Law Information Center" }, "url": "https://www.law.go.kr/" },
+    { "k": "customs_226", "label": { "ko": "관세청 세관장확인", "en": "Korea Customs checks" },
+      "url": "https://www.law.go.kr/행정규칙/관세법제226조에따른세관장확인물품및확인방법지정고시" },
+    { "k": "ecics", "label": { "ko": "EU ECICS·HS 부호", "en": "EU ECICS / HS codes" },
+      "url": "https://taxation-customs.ec.europa.eu/online-services/online-services-and-databases-customs/ecics-european-customs-inventory-chemical-substances_en" },
+    { "k": "echa", "label": { "ko": "ECHA (EU)", "en": "ECHA (EU)" }, "url": "https://echa.europa.eu/legal-notice" },
+    { "k": "epa_lol", "label": { "ko": "US EPA", "en": "US EPA" }, "url": "https://www.epa.gov/epcra" }
   ]
 }/*NAV-JSON-END*/;
 

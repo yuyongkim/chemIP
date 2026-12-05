@@ -56,7 +56,9 @@ class ChemEngRagClient:
 
 class OllamaChatClient:
     def __init__(self, base_url: str | None = None, model: str = ASSISTANT_MODEL, timeout: float = TOTAL_BUDGET_S):
-        self.base_url = (base_url or settings.LLM_BASE_URL).rstrip("/")
+        # localhost -> 127.0.0.1: on Windows httpx tries IPv6 ::1 first and loses ~2.3 s per call (measured 2026-12-06),
+        # which made the 3 s health check report "offline" and slowed every answer.
+        self.base_url = (base_url or settings.LLM_BASE_URL).rstrip("/").replace("://localhost", "://127.0.0.1")
         self.model = model
         self.timeout = timeout
 

@@ -1,6 +1,21 @@
 // 계산기: 배관 내압 두께·허용 압력·수압 시험 — ASME B31.3 304.1.2 식 (3a), 304.1.1 여유, 345.4.2 식 (24).
 // 순수 식은 calc_wall_math.jsx(calcMiPipe*), 공용 주의는 calc_integrity_common.jsx.
 
+const CALC_PW_THIN_PSE_MAX = 0.385;   // 304.1.2(b): t ≥ D/6 또는 P/(SE) > 0.385 이면 식 (3a) 밖(따로 검토)
+
+// 식 (3a) 적용 범위 밖인가 — v: 기준 단위 입력(P·D·S·E), t: 내압 설계 두께. 경고와 배지 색이 함께 쓴다.
+function calcPipeWallThick(v, t) {
+  return t >= v.D / 6 || v.P / (v.S * v.E) > CALC_PW_THIN_PSE_MAX;
+}
+
+// 판정 배지 색(calc_verdict.jsx) — compute 의 판정과 같은 기준: 허용 압력 < 설계 압력 위험, 그 밖 충족.
+// 식 (3a) 범위 밖이면(304.1.2(b) 별도 검토) 충족으로 칠하지 않는다. 공칭 두께가 없으면 판정 없음.
+function calcPipeWallTone(o, v) {
+  if (o.Pmax == null || v.P == null) return null;
+  if (o.Pmax < v.P) return "hazard";
+  return o.t != null && calcPipeWallThick(v, o.t) ? null : "safe";
+}
+
 const CALC_DEF_PIPE_WALL = {
   key: "pipe_wall",
   group: "integrity",
@@ -38,7 +53,7 @@ const CALC_DEF_PIPE_WALL = {
     { key: "PT", label: tr("수압 시험 압력 P_T", "Hydrostatic test pressure P_T"), term: "hydrotest", dim: "pressure", unit: "Pa", show: "MPa" },
     { key: "rr", label: tr("응력비 R_r = S_T / S (1 ~ 6.5)", "Stress ratio R_r = S_T / S (1 to 6.5)"), unit: "—", digits: 3 },
     { key: "hoopTest", label: tr("시험 압력의 원주 응력 (Barlow)", "Hoop stress at test pressure (Barlow)"), dim: "pressure", unit: "Pa", show: "MPa" },
-    { key: "verdict", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict", label: tr("판정", "Assessment"), type: "text", tone: calcPipeWallTone },
   ],
   compute(v) {
     const t = calcMiPipeT(v.P, v.D, v.S, v.E, v.W, v.Y);
@@ -46,7 +61,7 @@ const CALC_DEF_PIPE_WALL = {
     const keep = 1 - v.mt / 100;
     if (keep <= 0) return { error: tr("제작 공차가 100 % 이상입니다.", "Mill tolerance is 100 % or more.") };
     const warnings = [];
-    if (t >= v.D / 6 || v.P / (v.S * v.E) > 0.385) warnings.push(tr("t ≥ D/6 또는 P/(SE) > 0.385 입니다. 304.1.2(b) 에 따라 파손 이론·피로·열응력을 따로 검토해야 합니다.",
+    if (calcPipeWallThick(v, t)) warnings.push(tr("t ≥ D/6 또는 P/(SE) > 0.385 입니다. 304.1.2(b) 에 따라 파손 이론·피로·열응력을 따로 검토해야 합니다.",
       "t ≥ D/6 or P/(SE) > 0.385. Per 304.1.2(b), failure theory, fatigue and thermal stress need special consideration."));
     const out = { t, tm, tNom: tm / keep, warnings };
     const test = calcMiPipeHydrotest(v.P, v.ST, v.S);
@@ -95,4 +110,4 @@ const CALC_DEF_PIPE_WALL = {
   keywords: ["B31.3", "PD/2(SEW+PY)", "304.1.2", "Sch 40", "NPS", "P_T"],
 };
 
-Object.assign(window, { CALC_DEF_PIPE_WALL });
+Object.assign(window, { CALC_DEF_PIPE_WALL, calcPipeWallThick, calcPipeWallTone });

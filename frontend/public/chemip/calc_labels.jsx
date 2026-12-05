@@ -29,6 +29,7 @@ const CALC_LABELS_KO = {
   waiting: "입력을 고치면 결과가 나옵니다.",
   help: { more: "용어 설명" },
   sourceLine: (n) => (n ? `출처: 위 근거 문헌 ${n}건을 바탕으로 ChemIP 작성 · 계산은 이 브라우저 안에서만 합니다` : "출처: ChemIP 작성 · 계산은 이 브라우저 안에서만 합니다"),
+  formulaDate: (d) => `식 수정일 ${d}`,
   prefill: (from) => (from ? `주소로 받은 값 — ${from}` : "주소로 받은 값"),
   unitAria: (label) => `${label} 단위`,
   errors: {

@@ -4,6 +4,8 @@
 // 3) 빠짐 없음: 예전 메뉴(_legacy_menu_v1/app_menu_data.jsx 의 APP_MENU·APP_UTIL_MENU)에서 갈 수 있던 화면과
 //    nav: true 화면이 모두 새 메뉴(묶음 항목·바닥글 보조 줄·로고)에서 닿는다
 // 4) 순수 함수: 주소(navAppHref), 앱 안 전환(navInApp), 눌린 묶음(navActiveGroup)
+// 5) 바닥글 "자료 출처" 열: NAV_DATA.sources 모양(k 한 번씩, 이름 ko/en, https 주소, 주소 = sources_data.jsx 같은 id 의 url),
+//    앱 바닥글(site_footer.jsx → navFooterSources)과 정적 바닥글(scripts/seo_pages/layout_footer.py 가 그린 HTML)이 한/영 모두 같은 목록
 // 정적 화면 쪽 같은 데이터 읽기·주소는 scripts/seo_pages/nav_data.py(자체 점검 check())가 본다.
 //
 //   node frontend/scripts/tests/test_nav.cjs
@@ -12,6 +14,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const { execFileSync } = require("child_process");
 
 const CHEMIP = path.join(__dirname, "..", "..", "public", "chemip");
 const BABEL_OPTIONS = { presets: ["react", "env"], plugins: ["transform-class-properties", "transform-object-rest-spread", "transform-flow-strip-types"], targets: { browsers: undefined }, compact: false, comments: false };
@@ -43,6 +46,22 @@ const results = [];
 function check(name, ok, note = "") {
   results.push(Boolean(ok));
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${note ? ` — ${note}` : ""}`);
+}
+
+// 정적 바닥글을 실제로 그려 "자료 출처" 열의 [이름, 주소] 를 꺼낸다(scripts/seo_pages/layout_footer.py footer(lang))
+function staticFooterSources() {
+  const seo = path.join(__dirname, "..", "..", "..", "scripts", "seo_pages");
+  const code = [
+    "import sys, json, re, html", `sys.path.insert(0, ${JSON.stringify(seo)})`, "import labels, layout_footer",
+    "out = {}",
+    "for lang, L in (('ko', labels.KO), ('en', labels.EN)):",
+    "    ft = layout_footer.footer(lang)",
+    "    head = '<p class=\"site-ft-h\">' + html.escape(L['foot_sources']) + '</p>'",
+    "    col = ft.split(head, 1)[1].split('</ul>', 1)[0]",
+    "    out[lang] = [[html.unescape(t), html.unescape(h)] for h, t in re.findall(r'<a href=\"([^\"]*)\"[^>]*>([^<]*)</a>', col)]",
+    "print(json.dumps(out, ensure_ascii=False))",
+  ].join("\n");
+  return JSON.parse(execFileSync("python", ["-I", "-B", "-X", "utf8", "-c", code], { cwd: seo }).toString("utf8"));
 }
 
 function main() {
@@ -113,6 +132,27 @@ function main() {
   check("navText falls back to ko", W.navText({ ko: "가" }, "en") === "가" && WE.navText(byK("calc").label) === "Engineering calculators");
   const rel = W.navRelatedItems(D.groups.find(g => g.k === "regulation"), D).map(i => i.k);
   check("related of regulation = applicability", rel.join(",") === "applicability");
+
+  // 5) 바닥글 자료 출처 — 한 목록, 두 바닥글
+  const src = D.sources || [];
+  check("footer sources present", src.length >= 4, String(src.length));
+  const srcKeys = src.map(s => s.k);
+  check("footer source keys once", new Set(srcKeys).size === srcKeys.length, srcKeys.join(","));
+  const badSrc = src.filter(s => !(s.label && s.label.ko && s.label.en && /^https:\/\//.test(s.url || ""))).map(s => s.k);
+  check("footer sources: ko/en name + https url", !badSrc.length, badSrc.join(","));
+  const DS = load(["lang.jsx", "sources_data.jsx", "sources_data_en.jsx"]).DATA_SOURCES;
+  const drift = src.filter(s => { const d = DS.find(x => x.id === s.k); return !d || d.url !== s.url; }).map(s => s.k);
+  check("footer source = sources_data.jsx entry with the same url", !drift.length, drift.join(","));
+  const footerText = fs.readFileSync(path.join(CHEMIP, "site_footer.jsx"), "utf8");
+  check("app footer reads navFooterSources(NAV_DATA)", footerText.includes("navFooterSources(NAV_DATA)") && !footerText.includes("DATA_SOURCES)"));
+  const stat = staticFooterSources();
+  for (const [lang, Wl] of [["ko", W], ["en", WE]]) {
+    const app = Wl.navFooterSources(Wl.NAV_DATA).map(s => [`${s.label} ↗`, s.href]);
+    const same = JSON.stringify(app) === JSON.stringify(stat[lang]);
+    check(`app footer sources = static footer sources (${lang}, ${app.length})`, same,
+      same ? "" : `app ${JSON.stringify(app)} / static ${JSON.stringify(stat[lang])}`);
+  }
+  check("EN footer source names have no Hangul", !/[가-힣]/.test(stat.en.map(x => x[0]).join(" ")));
 
   const failed = results.filter(r => !r).length;
   console.log(`\n${results.length - failed}/${results.length} passed`);

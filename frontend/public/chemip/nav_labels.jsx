@@ -12,8 +12,7 @@ const NAV_LABELS_KO = {
     aria: "사이트 정보",
     about: "화학물질 실무자를 위한 무료 화학물질 규제 안내 도구입니다. 소스 코드는 GNU AGPL-3.0 으로 공개되어 있습니다.",
     sourcesTitle: "자료 출처",
-    // 바닥글 자료 출처 열(id 는 sources_data.jsx, 주소도 거기서 읽는다) — 짧은 이름만 여기 둔다
-    sources: [["kosha_msds", "KOSHA MSDS"], ["ncis", "NCIS 화학물질 정보"], ["law_go_kr", "국가법령정보센터"], ["customs_226", "관세청 세관장확인"], ["echa", "ECHA (EU)"], ["epa_lol", "US EPA"]],
+    // 바닥글 자료 출처 열의 이름·주소는 nav_data.jsx NAV_DATA.sources(정적 바닥글과 같은 목록)
     utilAria: "보조 링크",
     bottom: "© 2026 ChemIP 기여자 · AGPL-3.0",
     cite: "인용: Kim, ACS Chemical Health & Safety (2026), DOI",

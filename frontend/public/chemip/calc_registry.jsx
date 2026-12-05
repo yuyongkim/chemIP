@@ -11,8 +11,12 @@
 //     { key, type: "table", label, columns: [{ key, label, unit?, text?, optional?, positive?, min?, max?, term? }],
 //       rows: [기본 행], minRows?, maxRows?, hint?, term? }                                      행 표(혼합물)
 //   ]
-//   outputs: [{ key, label, unit, dim?, show?, digits?, type?: "text" | "table", term? }]   compute 가 값을 안 주면 그 줄은 숨긴다
+//   outputs: [{ key, label, unit, dim?, show?, digits?, type?: "text" | "table", term?, status?, tone? }]   compute 가 값을 안 주면 그 줄은 숨긴다
 //        type "table" 의 값은 { columns: [{ key, label, digits? }], rows: [{ <열 key>: 수 | 글자 | null }] } — 결과 표(CalcOutTable)
+//        판정 줄(type "text" 이고 key 가 verdict… 또는 status: true)은 상태 배지로 그린다(calc_verdict.jsx). 배지 색은
+//        tone(outputs, values) → "safe" | "warn" | "hazard" | null 이 정한다 — 수치 출력·기준 단위 입력으로 그 계산기의 판정 기준을
+//        다시 적용하고, 판정 글자는 읽지 않는다. 충족만 safe, 초과·불합격은 hazard, 계산기가 정한 경계 구간만 warn, 판정 불가는 null.
+//        시험: scripts/tests/test_calc_tones.cjs(문턱 양쪽 값).
 //   term: "<용어 key>" — 있으면 칸 이름·표 머리·결과 이름 옆에 "?" 용어 설명(TermHint, term_hint.jsx)을 붙인다.
 //         key 는 term_glossary.jsx 의 TERM_GLOSSARY 에 있어야 한다(없으면 시험이 실패한다). 정의 문구는 거기 한 곳에만 둔다.
 //   compute(values, { units }) → { <출력 key>: 값, warnings?: [문구], error?: 문구 }   values 는 기준 단위 숫자·선택값·행 배열,

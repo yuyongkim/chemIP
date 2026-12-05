@@ -2,6 +2,14 @@
 
 const CALC_NPSH_MARGIN_MIN = 1.1;   // ANSI/HI 9.6.1 권장 최소 여유비(NPSHa / NPSH3)
 
+// 판정 배지 색(calc_verdict.jsx) — compute 의 판정과 같은 기준: 여유 < 0(NPSHa < NPSHr) 위험, 여유비 < 1.1 주의, 그 밖 충족.
+// NPSHr 을 비우면 여유·여유비가 없어 판정도 없다.
+function calcNpshTone(o) {
+  if (o.margin == null || o.ratio == null) return null;
+  if (o.margin < 0) return "hazard";
+  return o.ratio < CALC_NPSH_MARGIN_MIN ? "warn" : "safe";
+}
+
 const CALC_DEF_NPSHA = {
   key: "npsha",
   group: "fluid",
@@ -22,7 +30,7 @@ const CALC_DEF_NPSHA = {
     { key: "hp", label: tr("압력 수두 (P_s − P_v)/(ρg)", "Pressure head (P_s − P_v)/(ρg)"), dim: "length", unit: "m", show: "m" },
     { key: "margin", label: tr("여유 NPSHa − NPSHr", "Margin NPSHa − NPSHr"), dim: "length", unit: "m", show: "m" },
     { key: "ratio", label: tr("여유비 NPSHa / NPSHr", "Margin ratio NPSHa / NPSHr"), unit: "—", digits: 3 },
-    { key: "verdict", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict", label: tr("판정", "Assessment"), type: "text", tone: calcNpshTone },
   ],
   compute(v) {
     if (v.Pv >= v.Ps) return { error: tr("증기압이 액면 압력 이상입니다. 액체가 끓는 조건이라 NPSHa 가 0 이하입니다.",
@@ -59,4 +67,4 @@ const CALC_DEF_NPSHA = {
   ],
 };
 
-Object.assign(window, { CALC_DEF_NPSHA });
+Object.assign(window, { CALC_DEF_NPSHA, calcNpshTone });

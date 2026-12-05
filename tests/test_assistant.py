@@ -115,7 +115,7 @@ def test_rag_request_disables_forbidden_sources():
     for key in ("chemeng_k", "stackex_k", "reddit_k", "libretexts_k", "graph_k"):
         assert RAG_REQUEST[key] == 0
     assert RAG_REQUEST["auxiliary_k"]["substance_chain"] == 0
-    assert {s.source for s in ALLOWED_SOURCES} == {"kosha", "msds", "osha", "incidents", "reg_versions"}
+    assert {s.source for s in ALLOWED_SOURCES} == {"kosha", "msds", "osha", "incidents", "reg_versions", "chemip"}
 
 
 # ---- prompt ----
@@ -143,8 +143,8 @@ def test_answer_cleanup_not_found_and_instruction_leak():
     assert P.clean_answer("근거 자료에서 찾지 못했습니다", "ko") == P.NOT_FOUND["ko"]
     leaked = P._RULES["en"]
     assert P.leaks_instructions(leaked) and P.clean_answer(leaked, "en") == P.NOT_FOUND["en"]
-    assert P.clean_answer("## 답\n환기한다 [1]", "ko") == "답\n환기한다 [1]"
-    assert P.clean_answer("LOPA 는 방호계층을 평가한다 [1]. 근거 자료에서 찾지 못했습니다.", "ko") == "LOPA 는 방호계층을 평가한다 [1]."
+    assert P.clean_answer("## 답\n환기한다 [1]", "ko") == "답\n환기합니다 [1]"      # 2026-12-06: Korean endings made polite
+    assert P.clean_answer("LOPA 는 방호계층을 평가한다 [1]. 근거 자료에서 찾지 못했습니다.", "ko") == "LOPA 는 방호계층을 평가합니다 [1]."
     assert P.cited_numbers("a [2] b [9] c [2] d [1]", 3) == [2, 1]
 
 
@@ -325,3 +325,43 @@ def test_named_substance_uses_own_msds_and_drops_other_msds(monkeypatch):
     prompt = llm.calls[0][1]["content"]
     assert "TWA 500 ppm" in prompt and "톨루엔 (Toluene)" not in prompt      # toluene MSDS from search is dropped
     assert out["citations"][0]["title"].startswith("Acetone MSDS 8.")
+
+
+def test_polite_korean_endings():
+    assert P.polite_ko("평가해야 한다 [2].") == "평가해야 합니다 [2]."
+    assert P.polite_ko("기준은 18% 이상이다.\n필요하지 않다.") == "기준은 18% 이상입니다.\n필요하지 않습니다."
+    assert P.polite_ko("한다는 점") == "한다는 점"            # not a sentence end: unchanged
+    assert P.clean_answer("측정한다 [1].", "ko") == "측정합니다 [1]." and P.clean_answer("It is done [1].", "en") == "It is done [1]."
+
+
+def test_glossary_terms_named_in_question_become_first_evidence(monkeypatch):
+    from backend.integrations import assistant_glossary as G
+    entries = [{"key": "twa", "abbr": "", "ko": {"term": "시간가중평균 (TWA)", "alias": [], "def": "8시간 평균 노출 농도입니다.", "use": ["작업환경측정에 씁니다."], "faq": []},
+                "en": {"term": "Time-weighted average (TWA)", "alias": [], "def": "8-hour average exposure.", "use": [], "faq": []},
+                "url_ko": "https://chemip.org/glossary/twa", "url_en": "https://chemip.org/en/glossary/twa"},
+               {"key": "stelx", "abbr": "", "ko": {"term": "스텔라", "alias": [], "def": "관계없는 용어입니다.", "use": [], "faq": []},
+                "en": {"term": "Stellar", "alias": [], "def": "Unrelated.", "use": [], "faq": []}, "url_ko": "", "url_en": ""}]
+    assert [e["key"] for e in G.match("What is a TWA?", entries)] == ["twa"]          # word boundary: 'stellar' not matched
+    assert G.match("twain", entries) == []
+    monkeypatch.setattr(G, "load", lambda: tuple(entries))
+    llm = FakeLlm(answer="TWA is the 8-hour average [1].")
+    out = AssistantService(FakeRag(), llm).ask("What is a TWA?", "en")
+    assert "8-hour average exposure." in llm.calls[0][1]["content"]
+    assert out["citations"][0]["title"] == "ChemIP glossary: Time-weighted average (TWA)" and out["citations"][0]["url"].endswith("/en/glossary/twa")
+
+
+def test_cjk_full_stop_normalised():
+    assert P.clean_answer("정해져 있습니다[1]。 평가해야 한다[4]。", "ko") == "정해져 있습니다[1]. 평가해야 합니다[4]."
+
+
+def test_ollama_client_avoids_localhost_and_status_is_cached():
+    from backend.integrations.assistant_client import OllamaChatClient
+    assert OllamaChatClient(base_url="http://localhost:11434").base_url == "http://127.0.0.1:11434"
+    rag = FakeRag(); svc = AssistantService(rag, FakeLlm())
+    t = [100.0]
+    assert svc.status(clock=lambda: t[0])["available"] is True
+    rag.error = RuntimeError("down")                     # within the TTL a good status is reused
+    t[0] += 10
+    assert svc.status(clock=lambda: t[0])["available"] is True
+    t[0] += 60                                           # after the TTL the real check runs again
+    assert svc.status(clock=lambda: t[0]) == {"available": False, "offline": True}

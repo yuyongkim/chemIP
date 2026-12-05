@@ -14,6 +14,7 @@ from typing import Any, Callable, Protocol
 
 from backend.integrations import assistant_filter as F
 from backend.integrations import assistant_msds as M
+from backend.integrations import assistant_glossary as G
 from backend.integrations import assistant_policy as POLICY
 from backend.integrations import assistant_prompt as P
 from backend.integrations.assistant_errors import AssistantBusy
@@ -73,9 +74,14 @@ class AssistantService:
         self.cache = cache if cache is not None else AnswerCache()
         self._slots = threading.BoundedSemaphore(max_concurrent)
 
-    def status(self) -> dict[str, Any]:
+    def status(self, clock: Callable[[], float] = time.monotonic) -> dict[str, Any]:
+        now = clock()
+        if now - getattr(self, "_status_ok_at", float("-inf")) < POLICY.STATUS_OK_TTL_S:
+            return {"available": True, "offline": False}
         rag_ok = self.rag.healthy()
         llm_ok = rag_ok and self.llm.healthy()
+        if rag_ok and llm_ok:
+            self._status_ok_at = now
         return {"available": rag_ok and llm_ok, "offline": not (rag_ok and llm_ok)}
 
     def ask(self, question: str, ui_lang: str = "ko", cas: str = "", name: str = "") -> dict[str, Any]:
@@ -102,6 +108,8 @@ class AssistantService:
         evidence = F.allowed_hits(response)
         if not (cas or name or any(w in q.lower() for w in POLICY.INCIDENT_QUESTION_WORDS)):
             evidence = [ev for ev in evidence if ev.source != POLICY.INCIDENT_SOURCE]
+        # terms named in the question: ChemIP glossary entries first (definition, practice notes, FAQ; assistant_glossary.py)
+        evidence = (G.glossary_evidence(q, lang) + evidence)[:POLICY.MAX_CITATIONS]
         if cas:  # the substance's own KOSHA MSDS first; other substances' MSDS dropped (assistant_msds.py)
             evidence = M.merge_for_substance(cas, M.msds_evidence(cas), evidence, POLICY.MAX_CITATIONS)
         dropped = F.dropped_count(response)

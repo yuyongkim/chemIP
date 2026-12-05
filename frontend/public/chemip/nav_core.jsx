@@ -24,6 +24,11 @@ function navAppHref(item, lang = CHEMIP_LANG) {
   return navText(item.static, lang);
 }
 
+// 바닥글 "자료 출처" 열: NAV_DATA.sources → [{ k, label(화면 언어), href }](주소 있는 것만). 정적 바닥글 같은 목록: nav_data.py sources()
+function navFooterSources(data = NAV_DATA, lang = CHEMIP_LANG) {
+  return (data.sources || []).filter(s => s.url).map(s => ({ k: s.k, label: navText(s.label, lang), href: s.url }));
+}
+
 // 누르면 setView 로 앱 안에서 바로 바꾸는 항목인지(APP_SCREENS 의 nav, 추가 칸 없음). 아니면 주소로 연다 —
 // 그런 화면은 처음 열 때 주소 값(?chem= 등)을 읽으므로, 보던 주소가 남은 채 바꾸면 엉뚱한 값으로 채워진다.
 function navInApp(item, screens) {
@@ -49,4 +54,4 @@ function navClick(item, screens, setView, after) {
   };
 }
 
-Object.assign(window, { navText, navAllItems, navRelatedItems, navAppHref, navInApp, navActiveGroup, navClick });
+Object.assign(window, { navText, navAllItems, navRelatedItems, navAppHref, navFooterSources, navInApp, navActiveGroup, navClick });

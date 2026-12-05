@@ -1,10 +1,11 @@
 """Site footer of every static page, same columns and look as the app footer (design standard 4.9; app: site_footer.jsx).
 
-Columns: brand blurb | the 4 menu groups (shared data: nav_data.py ← frontend/public/chemip/nav_data.jsx) | data sources.
+Columns: brand blurb | the 4 menu groups (shared data: nav_data.py ← frontend/public/chemip/nav_data.jsx) | data sources
+(the same shared file's "sources" list, nav_data.sources — the app footer draws the same list).
 Below: secondary links (requests board, data sources, R&D from the shared data; app home; source code, licence, README),
 then licence · paper citation (config.PAPER_DOI) · "not legal advice". A data-update status line is not shown yet (there is
-no single source of per-source update dates). Strings: labels.KO / labels.EN; source names and URLs: labels.SOURCES;
-external URLs: config. CSS: styles.py (.site-ft*).
+no single source of per-source update dates). Strings: labels.KO / labels.EN; footer source names and URLs: nav_data.sources
+(labels.SOURCES is the substance page's own "sources" section, a different list); external URLs: config. CSS: styles.py (.site-ft*).
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ def _inline(links: list[tuple[str, str, str]], aria: str) -> str:
 def footer(lang: str) -> str:
     L = labels.EN if lang == "en" else labels.KO
     groups = "".join(_col(g["label"], [(it["label"], it["href"]) for it in g["items"]]) for g in nav_data.groups(lang))
-    sources = _col(L["foot_sources"], [(s["short"][lang] + " ↗", s["url"]) for s in labels.SOURCES], "nofollow noopener")
+    sources = _col(L["foot_sources"], [(s["label"] + " ↗", s["href"]) for s in nav_data.sources(lang)], "nofollow noopener")
     repo = config.REPO_URL
     util = ([(it["label"], it["href"], "") for it in nav_data.utility(lang)]
             + [(L["nav_home"], urls.app_path(lang), ""), (L["foot_repo"] + " ↗", repo, "noopener"),

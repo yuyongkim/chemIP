@@ -101,6 +101,14 @@ const PRODUCT_LABELS_EN = {
       hazardTitle: "Hazards",
       hazardSource: "Source: KOSHA MSDS section 2 (hazards)",
       structTitle: "Structure and identifiers",
+      fact: {
+        summary: "Regulatory coverage of {name} (CAS {cas}): {clauses}.",
+        none: "No listing of {name} (CAS {cas}) was found in the lists collected by ChemIP.",
+        cl: { kr: "{kr} lists under {laws} Korean laws", permits: "{permits} permits or notifications", oblig: "{oblig} import/export obligations", foreign: "{foreign} foreign lists in {juris} jurisdictions" },
+        join: ", ",
+        ctl: " It is also on {n} trade-control lists.",
+        msds: " The KOSHA MSDS signal word is '{signal}' with {h} hazard statements.",
+      },
       tally: {
         aria: "Regulatory summary — each item opens its section",
         laws: "Korean laws", lists: "Lists", permits: "Permits & notifications", oblig: "Import/export duties",
@@ -434,17 +442,19 @@ const PRODUCT_LABELS_EN = {
       year: { m: "Year", sub: "Reporting year" },
     },
     company: "Facility",
-    cols: { address: "Location", release: "Release", transfer: "Transfer", total: "Total" },
+    cols: { address: "Location", release: "Release (kg)", transfer: "Transfer (kg)", total: "Total (kg)" },
     empty: { scroll: "Scroll down to look it up.", loading: "Querying PRTR…", failed: (e) => `Lookup failed: ${e}`, none: "No facility has filed a PRTR release/transfer report for this substance." },
     topN: (n) => `Top ${n}`,
     reported: (n) => ` / ${PRODUCT_EN_PLURAL(n, "reporting facility", "reporting facilities")}`,
     sortNote: " · sorted by release + transfer total",
-    collapse: "Collapse",
-    showAll: (n) => `Show all ${n}`,
     accidents: "Chemical accident history",
     accidentCount: (n) => PRODUCT_EN_PLURAL(n, "accident", "accidents"),
     gyeonggi: "Gyeonggi-do hazardous materials handlers",
     gyeonggiCount: (n) => PRODUCT_EN_PLURAL(n, "site", "sites"),
+  },
+  table: {
+    more: (n) => `Show ${n} more`,
+    less: "Show fewer",
   },
 };
 

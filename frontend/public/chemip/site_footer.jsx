@@ -1,18 +1,12 @@
 // 모든 화면 맨 아래 바닥글(디자인 표준 4.9). 열: 소개 | 4묶음(NAV_DATA.groups, 머리글 메뉴와 같은 배열) | 자료 출처.
 // 그 아래 보조 줄(NAV_DATA.utility: 요청 게시판·자료 출처·연구·개발 + 소스 코드 + 패밀리 사이트), 맨 아래 라이선스·논문 DOI·법적 자문 아님 고지.
 // 자료 갱신 상태 줄은 아직 없다 — 출처별 갱신 날짜를 한 파일로 모은 자료가 없어서(생기면 이 파일에 한 줄로 붙인다).
-// 문구: NAV_LABELS.footer(nav_labels*.jsx), 출처 주소: DATA_SOURCES(sources_data.jsx), 패밀리 사이트: FAMILY_SITES(family_sites.jsx),
+// 문구: NAV_LABELS.footer(nav_labels*.jsx), 자료 출처 열: NAV_DATA.sources(navFooterSources — 정적 바닥글과 같은 목록), 패밀리 사이트: FAMILY_SITES(family_sites.jsx),
 // 저장소 주소: LANDING_LABELS.repoUrl, 논문 주소: LANDING_PAPER_LABELS.links[0]. 정적 화면 같은 바닥글: scripts/seo_pages/layout_footer.py. 스타일: nav.css .site-ft*
-
-// [id, 짧은 이름] → 주소가 있는 출처만 { id, label, href }. (landing_footer.jsx landingFooterSources 와 같은 일 — 처음 화면 바닥글을 없애면 하나만 남는다)
-function siteFooterSources(pairs, sources) {
-  const byId = Object.fromEntries((sources || []).map(s => [s.id, s.url]));
-  return (pairs || []).filter(([id]) => byId[id]).map(([id, label]) => ({ id, label, href: byId[id] }));
-}
 
 function SiteFooter({ view, setView, screens }) {
   const F = NAV_LABELS.footer;
-  const sources = siteFooterSources(F.sources, window.DATA_SOURCES);
+  const sources = navFooterSources(NAV_DATA);
   const paper = ((window.LANDING_PAPER_LABELS || {}).links || [])[0];
   const repo = (window.LANDING_LABELS || {}).repoUrl;
   const family = FAMILY_SITES.filter(s => !s.self);
@@ -41,7 +35,7 @@ function SiteFooter({ view, setView, screens }) {
             <div>
               <h2 className="site-ft-h">{F.sourcesTitle}</h2>
               <ul className="site-ft-list">
-                {sources.map(s => <li key={s.id}><a href={s.href} target="_blank" rel="noopener">{s.label} ↗</a></li>)}
+                {sources.map(s => <li key={s.k}><a href={s.href} target="_blank" rel="noopener">{s.label} ↗</a></li>)}
               </ul>
             </div>
           )}

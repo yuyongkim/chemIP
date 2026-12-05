@@ -149,6 +149,12 @@ def _list_section(sid: str, heading: str, items: list[str], cls: str, tag: str =
     return f'<h2 id="{sid}">{esc(heading)}</h2><{tag} class="{cls}">' + "".join(f"<li>{esc(x)}</li>" for x in items) + f"</{tag}>"
 
 
+def _formula_date(c: dict, L: dict) -> str:
+    """'식 수정일 YYYY-MM-DD' line: last change of the calculator's definition file (the SPA's CALC_DATES via calc_export)."""
+    d = c.get("formula_date") or ""
+    return f'<p class="note"><time datetime="{esc(d)}">{esc(L["formula_date"].format(date=d))}</time></p>' if d else ""
+
+
 def _related(c: dict, ctx: dict, L: dict, lang: str) -> str:
     """Same-group calculators, tools and glossary terms as a summary list of text link rows."""
     body = sheet_kit.summary([(L["rel_same_group"], sheet_kit.link_row(same_group(c, ctx, lang))),
@@ -171,10 +177,16 @@ def calc_page(c: dict, data: dict, ctx: dict, lang: str, updated: str) -> str:
             f'{components.button(urls.calc_hub_path(lang) + "#g-" + c["group"], L["calc_all"])}</div>'
             f'<p class="note">{esc(L["calc_how"])}</p>')
     formula = f'<h2 id="formula">{esc(S["formula"])}</h2>{sheet_kit.fx(c["formula"])}' if c["formula"] else ""
+    refs = _list_section("refs", S["refs"], c["reference"], "refs", "ol")
+    # formula date closes the references (as the SPA's source line does); without references it closes the formula
+    if refs:
+        refs += _formula_date(c, L)
+    elif formula:
+        formula += _formula_date(c, L)
     sections = [("inputs", S["inputs"], _inputs(c, L, S)), ("outputs", S["results"], _outputs(c, L, S)),
                 ("formula", S["formula"], formula),
                 ("notes", S["notes"], _list_section("notes", S["notes"], c["notes"], "bul")),
-                ("refs", S["refs"], _list_section("refs", S["refs"], c["reference"], "refs", "ol")),
+                ("refs", S["refs"], refs),
                 ("related", L["toc_related"], _related(c, ctx, L, lang))]
     sections = [s for s in sections if s[2]]
     toc = components.toc([(sid, label, None) for sid, label, _ in sections], L["calc_toc_title"], L["toc_label"], sheet=True)

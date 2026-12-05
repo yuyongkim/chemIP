@@ -2,6 +2,8 @@
 // Loads the SPA's pure calculator modules (index.html order, the same file filter as frontend/scripts/tests/test_calculators.cjs)
 // in a vm sandbox once per language, with the shims glossary_export.cjs uses, and writes each definition's visible data as
 // JSON. Nothing is copied or invented: a calculator whose title or summary is missing in a language is left out of it.
+// formula_date is the SPA's own CALC_DATES (calc_dates_data.jsx, made by frontend/scripts/gen_calc_dates.cjs — regenerate
+// it before building the pages so the date is not stale).
 //
 //   node scripts/seo_pages/calc_export.cjs <out.json>
 "use strict";
@@ -96,6 +98,7 @@ function definition(W, def, lang, dropped) {
       unit: o.type ? "" : keep(unitLabel(W, o.dim, o.show || o.unit)) })),
     formula: list(def.formula), notes: list(def.notes), reference: list(def.reference), keywords: list(def.keywords),
     terms: terms(def), href: link(W, def),
+    formula_date: (W.CALC_DATES || {})[def.key] || "",   // 식 수정일 — calc_dates_data.jsx(gen_calc_dates.cjs 가 만든 파일)
   };
 }
 

@@ -5,6 +5,7 @@
 // - chemHdrStructure: 물성 파일의 미리 그린 구조식(structure.svg, 2026-12-05) 먼저, 없으면 PubChem 그림 → { img, smiles, own }
 // - chemHdrRegFlags: MSDS 15항·2항에서 찾은 규제 표시(regChips 그대로)
 // - chemHdrTally: 집계 줄(2026-12-06 디자인 표준 4.7 #2) — 수출입 통제 자료 수입·수출(regCounts, 정적 페이지와 같은 정의) → 항목 [{ k, n, j, tab, anchor }]
+// - chemHdrFactText: 사실문(4.7 #1) — 정적 물질 페이지 요약 문장(render.py _summary)과 같은 틀·같은 숫자(regCounts)
 // - chemAskHref: "이 물질에 대해 질문 →" 주소(질문 화면이 등록돼 있고 CHEM_ASK.enabled 일 때만, 아니면 "")
 
 const CHEM_HDR_H_MAX = 6;
@@ -42,9 +43,14 @@ function chemHdrCleanText(t) {
   return s.replace(/\s{2,}/g, " ").trim();
 }
 
+// MSDS 2항의 H 문구(코드가 H 로 시작하는 것만, 같은 코드는 ghsParseStatements 가 이미 한 번씩)
+function chemHdrHCodes(g) {
+  return ((g && g.hazards) || []).filter(h => /^H\d/.test(h.code));
+}
+
 // ghsSection2 결과 → { shown: [{ code, text }], more }. 영어 화면은 GHS 문구표(phrases)를 먼저, 한국어 화면은 MSDS 글을 먼저.
 function chemHdrHazards(g, phrases, lang, max = CHEM_HDR_H_MAX) {
-  const all = ((g && g.hazards) || []).filter(h => /^H\d/.test(h.code));
+  const all = chemHdrHCodes(g);
   const text = (h) => {
     const table = ghsPhraseFor(h.code, lang, phrases).text;
     return chemHdrCleanText(lang === "en" ? (table || h.text) : (h.text || table));
@@ -94,6 +100,25 @@ function chemHdrTally(imp, exp) {
   return out;
 }
 
+// 틀 채우기: "{name}(CAS {cas})…" 의 {키} 를 values 값으로(없는 키는 그대로 둔다)
+function chemHdrFill(tpl, values) {
+  return String(tpl || "").replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m));
+}
+
+// 사실문 한 문장(2026-12-06 디자인 표준 4.7 #1). 정적 물질 페이지 scripts/seo_pages/render.py _summary 와 같은 규칙:
+// 0 이 아닌 항목만 잇고(국내 목록 → 인허가 → 의무 → 해외), 하나도 없으면 "확인되지 않았습니다" 문장, 통제 목록·MSDS 신호어 문장을 덧붙인다.
+// c = regCounts(imp, exp)(두 방향 다 온 것), hz = { signal: 화면 언어 신호어("" 이면 그 문장 뺌), h: H 문구 수 },
+// T = PRODUCT_LABELS.chem.hdr.fact(틀의 {키} 는 정적 labels.py 와 같은 이름).
+function chemHdrFactText(name, cas, c, hz, T) {
+  const n = { laws: c.laws, kr: c.lists, permits: c.permits, oblig: c.obligations, juris: c.juris, foreign: c.foreign };
+  const clauses = [["kr", n.kr], ["permits", n.permits], ["oblig", n.oblig], ["foreign", n.foreign]]
+    .filter(([, v]) => v).map(([k]) => chemHdrFill(T.cl[k], n)).join(T.join);
+  let text = clauses ? chemHdrFill(T.summary, { name, cas, clauses }) : chemHdrFill(T.none, { name, cas });
+  if (c.controlled) text += chemHdrFill(T.ctl, { n: c.controlled });
+  if (hz && hz.signal) text += chemHdrFill(T.msds, { signal: hz.signal, h: hz.h });
+  return text;
+}
+
 // 질문 화면 연결(2026-12-06). enabled 를 끄면 링크 자리는 남고 보이지 않는다. 화면이 등록돼 있지 않아도 보이지 않는다.
 const CHEM_ASK = { enabled: true, view: "assistant" };
 function chemAskHref(selected, name, screens) {
@@ -104,6 +129,6 @@ function chemAskHref(selected, name, screens) {
 }
 
 Object.assign(window, {
-  CHEM_HDR_H_MAX, chemHdrCleanText, chemHdrIds, chemHdrHazards, chemHdrStructureSrc, chemHdrStructure, chemHdrRegFlags,
-  chemHdrTally, CHEM_ASK, chemAskHref,
+  CHEM_HDR_H_MAX, chemHdrCleanText, chemHdrIds, chemHdrHCodes, chemHdrHazards, chemHdrStructureSrc, chemHdrStructure, chemHdrRegFlags,
+  chemHdrTally, chemHdrFill, chemHdrFactText, CHEM_ASK, chemAskHref,
 });

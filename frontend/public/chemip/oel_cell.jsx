@@ -2,9 +2,9 @@
 
 function OelCell({ values }) {
   const L = OEL_LABELS;
-  if (!values.length) return <td className="muted pd-oel-val">{L.empty}</td>;
+  if (!values.length) return <td className="muted pd-oel-val num">{L.empty}</td>;
   return (
-    <td className="pd-oel-val">
+    <td className="pd-oel-val num">
       {values.map((v, i) => (
         <div key={i} className="pd-oel-line" title={v.derived ? L.derivedTitle : undefined}>
           <span className="mono tnum">{v.derived ? `${L.derivedMark} ` : ""}{oelFmt(v.value, v.derived)}</span>{" "}

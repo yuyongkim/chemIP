@@ -58,6 +58,11 @@ def utility(lang: str) -> list[dict]:
     return [_link(it, lang) for it in data()["utility"]]
 
 
+def sources(lang: str) -> list[dict]:
+    """Footer "data sources" column [{k, label, href}] — the same list the app footer draws (nav_core.jsx navFooterSources)."""
+    return [{"k": s["k"], "label": text(s["label"], lang), "href": s["url"]} for s in data().get("sources", []) if s.get("url")]
+
+
 def check() -> list[str]:
     """Problems of the shared menu data as the static pages use it ([] = fine): every view must be a registered app
     screen (app.jsx APP_SCREENS); every static path must be a hub this build writes, in the right language."""
@@ -70,6 +75,9 @@ def check() -> list[str]:
     d = data()
     items = [it for g in d["groups"] for it in g["items"]] + d["utility"] + [d["home"]]
     out = [f"view {it['view']!r} is not an app screen" for it in items if it.get("view") and it["view"] not in screens]
+    for s in d.get("sources", []):
+        if not (s.get("k") and s.get("url", "").startswith("https://") and (s.get("label") or {}).get("ko") and s["label"].get("en")):
+            out.append(f"footer source {s.get('k')!r} needs k, https url and ko/en label")
     for it in items:
         for lang, path in (it.get("static") or {}).items():
             if path not in built.get(lang, ()):

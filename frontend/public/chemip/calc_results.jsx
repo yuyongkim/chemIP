@@ -36,7 +36,7 @@ function CalcResults({ def, result }) {
           return (
             <div key={o.key} className={`calc-out${o.dim ? " has-select" : ""}${o.type === "text" ? " is-text" : ""}`}>
               <span className="calc-out-k">{o.label}{o.term && <TermHint term={o.term} />}</span>
-              <CalcResultValue o={o} val={val} tone={calcVerdictTone(o, result.outputs)} unit={units[o.key]}
+              <CalcResultValue o={o} val={val} tone={calcVerdictTone(o, result.outputs, result.values)} unit={units[o.key]}
                 onUnit={u => setUnits(s => ({ ...s, [o.key]: u }))} />
             </div>
           );

@@ -11,6 +11,7 @@
 //   foreign / juris  상대국 법령 목록(intl_lists/, 수출입 통제 자료) 중 등재된 목록 수 / 그 관할 수 — 두 방향의 합,
 //                 재고 목록(inventory_list_ids: 유통 여부만 말하고 규제가 아니다)·미등재 안내(absent) 뺌.
 //                 국가별 규제 DB(/api/regulations/international 의 EPCRA·CERCLA·KR_OSHA_PSM 등)는 세지 않는다(국가별 규제 탭이 따로 보인다)
+//   controlled    수출입 통제 목록(CWC·호주그룹·마약류 원료물질 등, 수입 응답 controlled_lists_any) 등재 수(list_id 로 한 번씩) — 사실문(4.7 #1)
 //
 // 아래 REG-COUNT-JSON-BEGIN 과 REG-COUNT-JSON-END 사이는 엄격한 JSON 이다 — 정적 페이지 생성기(scripts/seo_pages/config.py)가
 // 그대로 json.loads 해서 같은 값을 쓴다. 값을 바꾸면 두 쪽이 함께 바뀐다.
@@ -52,7 +53,7 @@ function regUniqueBy(items, key) {
 }
 
 // imp·exp: 수출입 통제 응답(상대국 없음). exp 가 없으면 수입 쪽만 센다.
-// → { laws, lists, permits, obligations, common, foreign, juris, hs }
+// → { laws, lists, permits, obligations, common, foreign, juris, controlled, hs }
 function regCounts(imp, exp) {
   const dirs = [imp, exp].filter(Boolean);
   const groups = ((imp && imp.kr_law_lists) || [])
@@ -70,6 +71,7 @@ function regCounts(imp, exp) {
     common,
     foreign: foreign.length,
     juris: new Set(foreign.map(m => m.jurisdiction || "")).size,
+    controlled: regUniqueBy(((imp && imp.controlled_lists_any) || []).filter(m => m && m.list_id), m => m.list_id).length,
     hs: regUniqueBy(((imp && imp.hs) || []).filter(h => h.hs6), h => h.hs6).length,
   };
 }

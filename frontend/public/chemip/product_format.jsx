@@ -1,4 +1,4 @@
-// 물질 상세 아래 패널의 숫자 표기 — 순수 함수(질량 kg·t, 달러).
+// 물질 상세 아래 패널의 숫자 표기 — 순수 함수(질량 kg·t, 표 칸용 kg 숫자, 달러).
 
 // 임계량(kg) → "5 kg" / "50 t"
 function fmtMass(kg) {
@@ -16,6 +16,13 @@ function fmtKg(kg) {
   return `${n.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}kg`;
 }
 
+// 표 칸용 PRTR 배출·이동량(kg, 단위는 표 머리에 — 디자인 표준 4.6) → "0" / "12.5" / "3,400"
+function fmtKgNum(kg) {
+  const n = Number(kg || 0);
+  if (!isFinite(n)) return "—";
+  return n.toLocaleString("ko-KR", { maximumFractionDigits: 1 });
+}
+
 // EPA 벌금(달러) → "$1.2M" / "$350K" / "$900"
 function fmtUsd(v) {
   const n = Number(v || 0);
@@ -24,4 +31,4 @@ function fmtUsd(v) {
   return `$${n.toLocaleString("en-US")}`;
 }
 
-Object.assign(window, { fmtMass, fmtKg, fmtUsd });
+Object.assign(window, { fmtMass, fmtKg, fmtKgNum, fmtUsd });
