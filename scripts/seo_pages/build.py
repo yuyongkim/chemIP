@@ -12,6 +12,8 @@ import calc_pages
 import config
 import glossary_pages
 import hub
+import incidents
+import kosha_guides  # 2026-12-06 KOSHA guides on glossary term pages
 import styles
 import layout
 import localize
@@ -126,6 +128,11 @@ def generate(sel: dict, src: dict, log) -> dict:
             write(structure.svg_file(c), structs[c]["svg"])
     log(f"structures {sum(1 for c in gen if c in structs)}/{len(gen)} pages")
     en_set = {c for c in gen if tiers[c] in config.EN_TIERS} if config.ENABLE_EN else set()
+    cases = incidents.load(set(gen))  # related accident cases, per language (render shows only the page language's)
+    for c, v in cases.items():
+        facts[c]["incidents"] = v
+    log(f"incidents {sum(1 for v in cases.values() if 'ko' in v)}/{len(gen)} pages, "
+        f"en {sum(1 for c, v in cases.items() if 'en' in v and c in en_set)}/{len(en_set)}")
     for c in gen:
         f = facts[c]
         rel_facts = [facts[r] for r in rel.get(c, [])]
@@ -163,7 +170,8 @@ def generate(sel: dict, src: dict, log) -> dict:
     for p, html in cl_pages + tl_pages:
         write(urls.file_for(p), html)
     log(f"calculators {calc_report} -> {len(cl_pages)} pages; tools {tl_stats}")
-    gl_pages, gl_sitemap = glossary_pages.build(gl_data, updated, calc_keys, calc_data)
+    gl_kosha = kosha_guides.load(gl_data["entries"], log=log)  # 2026-12-06 KOSHA guides per term (kosha_guides.py)
+    gl_pages, gl_sitemap = glossary_pages.build(gl_data, updated, calc_keys, calc_data, gl_kosha)
     for p, html in gl_pages:
         write(urls.file_for(p), html)
     log(f"glossary {glossary_pages.counts(gl_data)} -> {len(gl_pages)} pages")

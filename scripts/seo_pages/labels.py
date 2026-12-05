@@ -37,6 +37,28 @@ SOURCES = [
      "url": "https://taxation-customs.ec.europa.eu/online-services/online-services-and-databases-customs/ecics-european-customs-inventory-chemical-substances_en"},
 ]
 
+# incident record sources (render._incidents): short name on each case, credit + licence in the section note.
+# Links go to the source's homepage from the incident DB's own source table; licence links from config.INCIDENT_LICENCE_URL.
+# eMARS (CC BY 4.0) requires its attribution line verbatim and changes indicated (summaries are shortened).
+INCIDENT_SOURCES = {
+    "csb": {"short": {"ko": "미국 CSB", "en": "US CSB"},
+            "credit": {"ko": "미국 화학안전조사위원회(CSB) 조사 보고서", "en": "US Chemical Safety Board (CSB) investigations"},
+            "licence": {"ko": "퍼블릭 도메인", "en": "public domain"}},
+    "emars": {"short": {"ko": "EU eMARS", "en": "EU eMARS"},
+              "credit": {"ko": "Source: eMARS, European Commission JRC / EEA", "en": "Source: eMARS, European Commission JRC / EEA"},
+              "licence": {"ko": "CC BY 4.0", "en": "CC BY 4.0"},
+              "changes": {"ko": "요약은 원문을 줄인 것", "en": "summaries shortened"}},
+    "kosha": {"short": {"ko": "KOSHA 재해사례", "en": "KOSHA accident cases"},
+              "credit": {"ko": "한국산업안전보건공단 국내재해사례(공공데이터포털)", "en": "KOSHA domestic accident cases (Korea Public Data Portal)"},
+              "licence": {"ko": "이용 제한 없음", "en": "no use restrictions"}},
+    "nics": {"short": {"ko": "화학물질안전원", "en": "NICS"},
+             "credit": {"ko": "화학물질안전원 화학사고 정보(공공데이터포털)", "en": "NICS chemical accident data (Korea Public Data Portal)"},
+             "licence": {"ko": "이용 제한 없음", "en": "no use restrictions"}},
+    "rmp": {"short": {"ko": "미국 EPA RMP", "en": "US EPA RMP"},
+            "credit": {"ko": "미국 EPA RMP 사고 이력(Data Liberation Project)", "en": "US EPA RMP accident history (Data Liberation Project)"},
+            "licence": {"ko": "퍼블릭 도메인", "en": "public domain"}},
+}
+
 # signal word (Korean or localized English) -> badge colour of the hero and the MSDS section
 SIGNAL_KIND = {"위험": "danger", "Danger": "danger", "경고": "warn", "Warning": "warn"}
 
@@ -80,6 +102,13 @@ KO = {
     "toc_struct": "구조식", "sec_struct": "구조식", "struct_alt": "{name} 구조식",
     "struct_find": "비슷한 구조 찾기", "struct_find_note": "구조식 검색에서 이 구조와 닮은 물질을 찾습니다.",
     "struct_note": "PubChem의 구조 정보(SMILES)를 RDKit으로 그렸습니다. 입체 배치 표시는 생략될 수 있습니다.",
+    # related accident cases (render._incidents, incidents.py)
+    "toc_incidents": "사고 사례", "sec_incidents": "관련 사고 사례",
+    "inc_count": "사고 기록 {total}건", "inc_count_part": "사고 기록 {total}건 중 {shown}건",
+    "inc_order": "요약이 있는 기록을 먼저, 최근 사고부터 보여 줍니다.",
+    "inc_reported": "보고", "inc_causes": "원인", "inc_sources": "출처", "inc_en_only": "",
+    "inc_note": ("사고 기록은 공개 자료를 원문 그대로 옮기고 길이만 줄인 참고 자료이며, 이 물질의 위험성 평가 결과가 아닙니다. "
+                 "물질 연결은 원 기록의 물질 정보와 본문 검색을 따르므로 다른 물질이 주원인인 사고가 섞일 수 있습니다."),
     "signal": "신호어", "pictograms": "그림문자", "hazard_classes": "유해성·위험성 분류", "h_statements": "유해·위험 문구",
     "msds_none": "MSDS에 유해·위험 문구가 기재되어 있지 않습니다.",
     "msds_src": "안전보건공단 MSDS 제2항(유해성·위험성) 기준",
@@ -175,6 +204,14 @@ EN = {
     "toc_struct": "Structure", "sec_struct": "Chemical structure", "struct_alt": "Chemical structure of {name}",
     "struct_find": "Find similar structures", "struct_find_note": "Opens structure search with this structure.",
     "struct_note": "Drawn with RDKit from the PubChem structure (SMILES). Stereo layout may be simplified.",
+    "toc_incidents": "Incidents", "sec_incidents": "Related incidents",
+    "inc_count": "{total} records", "inc_count_part": "{shown} of {total} records",
+    "inc_order": "Records with a written account first, most recent first.",
+    "inc_reported": "reported", "inc_causes": "Causes", "inc_sources": "Sources",
+    "inc_en_only": "Korean-language records (KOSHA, NICS) are listed on the Korean page.",
+    "inc_note": ("Incident records are quoted from public sources, shortened only, for reference; they are not a hazard "
+                 "assessment of this substance. Substances are linked by the record's own substance data and by text search, "
+                 "so incidents mainly caused by another substance may appear."),
     "hazard_classes": "Hazard classes", "h_statements": "Hazard statements",
     "msds_none": "No hazard statements are listed in the MSDS.", "msds_src": "KOSHA MSDS section 2",
     "msds_absent": "The KOSHA MSDS collection in ChemIP has no record for this substance (CAS {cas}). Check the supplier's MSDS.",

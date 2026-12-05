@@ -21,6 +21,7 @@ const CALC_LABELS_EN = {
     separation: { name: "Separations", sub: "" },
     sizing: { name: "Equipment sizing", sub: "" },
     control: { name: "Process control", sub: "" },
+    integrity: { name: "Mechanical integrity & SIS", sub: "" },
     env: { name: "Environment & emissions", sub: "" },
   },
   sections: { inputs: "Inputs", results: "Results", formula: "Formula", notes: "Notes", refs: "References" },

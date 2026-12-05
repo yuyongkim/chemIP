@@ -21,7 +21,7 @@ python -I -B G:\MSDS\scripts\static_export\run_all.py --steps facts_portal      
 E:\dev-cache\r2-venv\Scripts\python -B G:\MSDS\scripts\static_export\upload_r2_s3.py --src E:\dev-cache\chemip-static\out\v1\f --prefix v1/f --gzip-all   # after a re-export delete reports\r2_s3_uploaded_v1_f.txt first
 python -I -B G:\MSDS\scripts\static_export\run_all.py --steps oel                     # oel/<CAS>.json + g/oel_summary.json (exposure-limit comparison, seconds)
 E:\dev-cache\r2-venv\Scripts\python -B G:\MSDS\scripts\static_export\upload_r2_s3.py --src E:\dev-cache\chemip-static\out\v1\oel --prefix v1/oel --gzip-all   # summary: upload g/oel_summary.json to v1/g
-python -I -B G:\MSDS\scripts\static_export\run_all.py --steps provisions               # pv/<CAS>.json (EPC 근거 조문; needs 127.0.0.1:15412, ~40 s, resumable)
+python -I -B G:\MSDS\scripts\static_export\run_all.py --steps provisions               # pv/<CAS>.json (EPC 근거 조문; needs 127.0.0.1:15412, ~20 min for ~4,300 calls, resumable)
 python -I -B G:\MSDS\scripts\static_export\upload_r2_s3.py --src E:\dev-cache\chemip-static\out\v1\pv --prefix v1/pv --gzip-all
 python -I -B G:\MSDS\scripts\static_export\run_all.py --steps guide_index              # g/guide_index.json (KOSHA guide list for the unified search, <1 s)
 python -I -B G:\MSDS\scripts\static_export\upload_r2_s3.py --src E:\dev-cache\chemip-static\out\v1\g --prefix v1/g --gzip-all   # resumable: uploads only g/ files not yet uploaded
@@ -61,7 +61,7 @@ python -I -B G:\MSDS\scripts\static_export\upload_r2_s3.py --src E:\dev-cache\ch
 | `portal_facts.py` · `portal_facts_build.py` | writes `f/<CAS>.json` (identifiers, properties, transport, oel of one CAS), `f/id_<n>.json` (EC/KE/InChIKey → CAS) and `g/un_index.json` from `data/portal_facts.db` (built by `scripts/portal_build/`), `reports/portal_facts_index.csv` / pure assembly (best row first, link id, UN summary, id shards) |
 | `structures.mjs` | (2026-12-05) RDKit.js in Node: SMILES (`portal_build/pubchem_smiles.py`) → drawing SVG + Morgan/pattern fingerprints → `data/struct_cache/structures.json` (read by `portal_facts.py` into `f/<CAS>.json` "structure") and `g/struct_index.json` · `g/struct_pat.json`. Order: `pubchem_smiles.py` → `structures.mjs` → `run_all.py --steps facts_portal` |
 | `oel.py` | writes `oel/<CAS>.json` (exposure limits by source: MOEL notice, KOSHA MSDS §8, OSHA, NIOSH, EU; link-only ACGIH/GESTIS) and `g/oel_summary.json` from `data/portal_facts.db` (built by `scripts/portal_build/oel_build.py`) |
-| `provisions.py` | writes `pv/<CAS>.json` (EPC statutory provisions per country, body = `/api/integrations/provisions/{cas}?country=&name=`) for SEO tier 1 ∪ the benchmark list, from the EPC query service (4 parallel, resumable), `reports/provisions_index.csv` |
+| `provisions.py` | writes `pv/<CAS>.json` (EPC statutory provisions per country, body = `/api/integrations/provisions/{cas}?country=&name=`) for SEO tier 1 ∪ the benchmark list, from the EPC query service (2 parallel, one request per country covering its statute/KOSHA/eCFR/deep/permit indexes, resumable), `reports/provisions_index.csv` |
 | `trade_assembly_ref.py` | reference **client** assembly of a country trade view from `p/` + `g/` |
 | `live_api.py` | gentle GET client for the production API |
 | `jsondiff.py` | first differing JSON path |

@@ -35,7 +35,7 @@
 //   - 수치·key·계산 흐름은 언어와 무관하다. 시험(test_calculators.cjs)은 같은 사례를 ko·en 두 번 돌려 수치가 같은지,
 //     en 결과·정의에 한글이 남았는지(tr 로 감싸지 않은 한글 글자)를 함께 본다.
 
-const CALC_GROUPS = ["basic", "safety", "flammability", "release", "fire", "chem", "thermo", "fluid", "heat", "process", "reaction", "sizing", "separation", "control", "env"];
+const CALC_GROUPS = ["basic", "safety", "flammability", "release", "fire", "chem", "thermo", "fluid", "heat", "process", "reaction", "sizing", "separation", "control", "integrity", "env"];
 
 const CALC_REGISTRY = [
   CALC_DEF_PPM_MGM3,
@@ -104,6 +104,11 @@ const CALC_REGISTRY = [
   CALC_DEF_PROBIT_HARM,
   CALC_DEF_FLUID_PROPS,
   CALC_DEF_VLE_BINARY,
+  CALC_DEF_VESSEL_THICKNESS,
+  CALC_DEF_PIPE_WALL,
+  CALC_DEF_REMAINING_LIFE,
+  CALC_DEF_FFS_LTA,
+  CALC_DEF_SIL_PFD,
 ];
 
 function calcFind(key) {

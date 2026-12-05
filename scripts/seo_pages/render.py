@@ -144,6 +144,64 @@ def _msds(f: dict, L: dict, lang: str) -> str:
     return "".join(out)
 
 
+def _incident_cases(f: dict) -> dict | None:
+    """This page language's incident block {total, items} (incidents.load), or None."""
+    return (f.get("incidents") or {}).get(f["_lang"])
+
+
+def _incident_item(c: dict, L: dict, lang: str) -> str:
+    """One case: title (linked to the record when it has its own URL), date · place · source, summary, causes."""
+    title = esc(c["title"])
+    if c["url"]:
+        title = f'<a href="{esc(c["url"])}" rel="nofollow noopener">{title}</a>'
+    date = ""
+    if c["date"]:
+        date = (f'{esc(L["inc_reported"])} ' if c["date_kind"] == "report" else "") + f'<span class="mono">{esc(c["date"])}</span>'
+    src = labels.INCIDENT_SOURCES.get(c["source"], {}).get("short", {}).get(lang, c["source"])
+    body = f'<span class="r-sub">{" · ".join(x for x in (date, esc(c["place"]), esc(src)) if x)}</span>'
+    if c["summary"]:
+        body += f'<span class="r-sub inc-sum">{esc(c["summary"])}</span>'
+    if c["causes"]:
+        body += f'<span class="r-sub">{esc(L["inc_causes"])}: {esc("; ".join(c["causes"]))}</span>'
+    return f'<li data-incident="{esc(c["id"])}"><span class="r-main"><strong>{title}</strong>{body}</span></li>'
+
+
+def _incident_credits(sources: list[str], homepages: dict, lang: str) -> str:
+    """'name (licence[, changes])' per source on the list, name linked to the source, licence to its licence text."""
+    out = []
+    for s in sources:
+        lab = labels.INCIDENT_SOURCES.get(s)
+        if not lab:
+            continue
+        name = esc(lab["credit"][lang])
+        if homepages.get(s):
+            name = f'<a href="{esc(homepages[s])}" rel="nofollow noopener">{name}</a>'
+        lic = esc(lab["licence"][lang])
+        if config.INCIDENT_LICENCE_URL.get(s):
+            lic = f'<a href="{esc(config.INCIDENT_LICENCE_URL[s])}" rel="license nofollow noopener">{lic}</a>'
+        changes = f', {esc(lab["changes"][lang])}' if lab.get("changes") else ""
+        out.append(f"{name} ({lic}{changes})")
+    return " · ".join(out)
+
+
+def _incidents(f: dict, L: dict, lang: str) -> str:
+    """Related accident cases (incidents.py): only when this language has a case to show."""
+    inc = _incident_cases(f)
+    if not inc:
+        return ""
+    shown, total = len(inc["items"]), inc["total"]
+    sub = (L["inc_count_part"] if total > shown else L["inc_count"]).format(total=total, shown=shown)
+    items = "".join(_incident_item(c, L, lang) for c in inc["items"])
+    used = sorted({c["source"] for c in inc["items"]})
+    out = [_h2("incidents", L["sec_incidents"], total, sub), f'<ul class="rows incidents">{items}</ul>',
+           f'<p class="note">{esc(L["inc_sources"])}: {_incident_credits(used, f["incidents"].get("sources", {}), lang)}</p>',
+           f'<p class="note">{esc(L["inc_order"])} {esc(L["inc_note"])}</p>']
+    ko_total = (f["incidents"].get("ko") or {}).get("total", 0)
+    if lang == "en" and ko_total > total and L["inc_en_only"]:
+        out.append(f'<p class="note">{esc(L["inc_en_only"])}</p>')
+    return "".join(out)
+
+
 def _group(title_html: str, rows: str, attrs: str = "") -> str:
     """One titled block of rows (a law, a jurisdiction)."""
     return f'<div class="grp"><h3{attrs}>{title_html}</h3><ul class="rows">{rows}</ul></div>'
@@ -280,6 +338,8 @@ def _toc(f: dict, L: dict, related: list[dict]) -> str:
     items = [("structure", L["toc_struct"], None)] if f.get("structure") else []
     items += [("msds", L["toc_msds"], len(f["hazards"]["h_statements"]) if f["has_msds"] else None),
              ("kr", L["toc_kr"], c["kr_lists"])]
+    if _incident_cases(f):
+        items.insert(-1, ("incidents", L["toc_incidents"], _incident_cases(f)["total"]))
     if f["permits"]:
         items.append(("permits", L["toc_permits"], len(f["permits"])))
     items += [("obligations", L["toc_oblig"], len(f["obligations"])), ("controlled", L["toc_controlled"], len(f["controlled"])),
@@ -326,7 +386,7 @@ def page(f: dict, *, lang: str, indexable: bool, related: list[dict], list_pages
     switch = (layout.lang_switch(L["lang_other"], L["lang_other_code"], urls.cas_path(f["cas"], L["lang_other_code"]))
               if has_en else "")
     f = {**f, "_lang": lang}
-    sections = [_structure(f, L, name), _msds(f, L, lang), _kr(f, L, list_pages, lang), _permits(f, L), _obligations(f, L, lang),
+    sections = [_structure(f, L, name), _msds(f, L, lang), _incidents(f, L, lang), _kr(f, L, list_pages, lang), _permits(f, L), _obligations(f, L, lang),
                 _controlled(f, L, lang), _intl(f, L, lang), _hs(f, L, lang), _related(related, L, lang)]
     content = "".join(components.card(s) for s in sections) + _sources(f, L, lang, updated)
     body = [

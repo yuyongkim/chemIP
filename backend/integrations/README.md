@@ -9,6 +9,8 @@ ChemIP 를 허브로 두고, 같은 PC 의 다른 프로젝트 자료를 CAS 로
 | `equipment_disciplines.py` | 사고 설비 이름 → EPC 설계 검증 분야·기준, Chem_Eng 경험 그래프 설비 키 (데이터 표) | - |
 | `incident_store.py` | CAS → 사고 사례·설비별 분야 집계 | Chem_Eng `data/incidents.db` (CSB·eMARS·KOSHA·NICS·EPA RMP) |
 | `epc_regulation_text.py` | 나라 + CAS → 법령 본문 조문 검색 | EPC engineering 질의 서비스 127.0.0.1:15412 |
+| `epc_sources.py` | 나라 → 묻는 EPC 색인(법령 본문·KOSHA·eCFR·`deep_*` 기술기준·`permit_*` 인허가)과 색인별 상한·일치 조건 (데이터 표, 여기서만 정의) | EPC `frontend/lib/jurisdictions/codes.ts` `codesForCountry` 와 같은 코드 |
+| `epc_provision_merge.py` | 색인별 결과 합치기: 표 순서(법령 먼저)·색인별 상한·같은 조문 한 번·보조 색인은 물질 이름/CAS 일치만 (순수 함수) | - |
 | `echo_enforcement_store.py` | CAS → 미국 EPA 집행 사건 | `data/echo_cas_index.db` (`scripts/build_echo_cas_index.py` 가 Environment 의 ECHO 원본에서 만듦) |
 | `tceq_point_kinds.py` | TCEQ 배출점 이름 → 종류(플레어·탱크·안전밸브·누출·기타) → `equipment_disciplines` 설비 키 (데이터 표, 원인 아님) | - |
 | `tceq_event_store.py` | CAS → 텍사스 TCEQ 배출사고 보고(건수·연도·파운드 신고값 합계·배출점 종류 분포·EPC 분야·카운티·최근 보고) | `data/tceq_event_cas_index.db` (`scripts/build_tceq_event_index.py` 가 Environment `data/processed/track_11_events`·`p1p/cache` CSV 에서 만듦. 이름 → CAS 는 `scripts/tceq_event_mapping.py`) |
@@ -17,6 +19,7 @@ ChemIP 를 허브로 두고, 같은 PC 의 다른 프로젝트 자료를 CAS 로
 나라별 임계량 kg 환산은 연동이 아니라 ChemIP 자체 데이터라 `backend/core/intl_quantity.py` 에 있다.
 
 - eMARS 사례는 CC BY 4.0 이라 화면에 출처 문구를 붙인다(`incident_store.ATTRIBUTION`).
+- 근거 조문은 나라당 한 번의 요청으로 그 나라 색인 전부를 묻는다(`epc_sources.EPC_SOURCES`). 표나 합치는 규칙을 바꾸면 `SEARCH_VERSION` 을 올린다 — 그래야 `run_all.py --steps provisions` 가 예전 답을 다시 묻는다.
 - EPC 질의 서비스가 꺼져 있으면 조문 패널만 "연결하지 못했습니다"로 바뀌고 나머지는 정상이다. 정해 둔 물질(SEO 1단계 ∪ 검색 벤치마크 목록)은 정적 배포용 `pv/<CAS>.json` 에 미리 받아 두므로 PC 가 꺼져도 보인다("미리 받아 둔 조문, <날짜> 기준"). 다시 받을 때는 `run_all.py --steps provisions`(EPC 서비스가 켜져 있어야 한다).
 - 다른 사이트가 ChemIP 로 들어오는 링크 형식·`anchor` 키, ChemIP 가 내보내는 링크: `docs/integration/LINK_CONTRACT_v5.md`.
 - ECHO 원본이 갱신되면 `python scripts/build_echo_cas_index.py` 를 다시 돌린다.

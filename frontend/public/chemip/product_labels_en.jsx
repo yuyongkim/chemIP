@@ -330,6 +330,7 @@ const PRODUCT_LABELS_EN = {
       none: "No matching provisions.",
       source: "Original ↗",
       staticAsOf: (d) => `Pre-fetched provisions, as of ${d}`,
+      layers: { statute: "Law", kosha: "KOSHA", ecfr: "eCFR", technical: "Technical rule · guidance", permit: "Permitting" },
       note: "Results of searching that country's law text (including subordinate and state legislation) by substance name and CAS. They may not be the direct legal basis of the listing; check the original text.",
     },
     thresholds: {

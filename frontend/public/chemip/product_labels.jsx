@@ -270,6 +270,7 @@ const PRODUCT_LABELS_KO = {
       none: "일치하는 조문이 없습니다.",
       source: "원문 ↗",
       staticAsOf: (d) => `미리 받아 둔 조문, ${d} 기준`,
+      layers: { statute: "법령", kosha: "KOSHA", ecfr: "eCFR", technical: "기술기준·지침", permit: "인허가" }, // 조문이 나온 색인(backend epc_sources.py layer)
       note: "물질명·CAS로 그 나라 법령 본문(하위 법령·주 법령 포함)을 검색한 결과입니다. 목록 등재의 직접 근거가 아닐 수 있으니 원문을 확인하십시오.",
     },
     thresholds: {

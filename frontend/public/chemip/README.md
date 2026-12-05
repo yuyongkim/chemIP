@@ -236,6 +236,8 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `calc_out_table.jsx` | 결과 표 `CalcOutTable` — 출력 `type: "table"`(`{ columns, rows }`, 형식은 `calc_registry.jsx` 머리 주석)을 그린다. 스타일 `calc.css` `.calc-out-table`·`.calc-result-table` |
 | `calc_pump_system.jsx` · `calc_control_valve.jsx` · `calc_compressor.jsx` · `calc_hx_ntu.jsx` · `calc_fittings_dp.jsx` · `calc_separator.jsx` | **설비 사이징** 묶음(`sizing`) — 펌프 곡선×계통 곡선 운전점·상사법칙 / 조절밸브 Kv·Cv(IEC 60534-2-1 액체·기체, 초크·FP·FR) / 압축기 등엔트로피·폴리트로픽·다단 중간 냉각 / 열교환기 ε-NTU 평가·설계·총괄 U / 피팅 손실 K·2-K·3-K + Moody 선도 / 기액분리기 Souders–Brown. 시험 사례 `scripts/tests/test_calc_sizing_cases.cjs`(`test_calculators.cjs` 가 부른다) |
 | `calc_sizing_common.jsx` · `calc_fittings_data.jsx` | 설비 사이징 공용 순수 함수(Darcy 마찰계수·이분법·등간격·2차 최소제곱) / 2-K(Hooper 1981)·3-K(Darby) 피팅 계수 자료(데이터만) |
+| `calc_vessel_thickness.jsx` · `calc_pipe_wall.jsx` · `calc_remaining_life.jsx` · `calc_ffs_lta.jsx` · `calc_sil_pfd.jsx` | **설비 건전성·안전계장** 묶음(`integrity`, 용어 분류 psm, 공학적 선별용) — 압력용기 동체·경판 두께·MAWP·수압 시험(ASME VIII-1 UG-27·UG-32·UG-99(b)) / 배관 내압 두께·허용 압력·수압 시험(B31.3 식 (3a)·(24)) / 장기·단기 부식 속도·잔여 수명·검사 주기·MAWP 두께(API 510·570) / 국부 감육 RSF·감압 MAWP(API 579-1 Part 5 Level 1 꼴, Folias 근사 또는 사용자 M_t) / SIL PFDavg 1oo1·1oo2·2oo2·2oo3·RRF·HFT·SFF(IEC 61508-6 B.3.2). 허용 응력·이음 효율·Y·배관 등급 상한 같은 코드 표 값은 싣지 않고 사용자가 넣는다. 아크 플래시(IEEE 1584-2018)는 계수 표가 필요해 계산기 없이 용어만. 시험 사례 `scripts/tests/test_calc_integrity_cases.cjs`(`test_calculators.cjs` 가 부른다) |
+| `calc_wall_math.jsx` · `calc_sil_math.jsx` · `calc_integrity_common.jsx` | 위 묶음 순수 함수(`calcMi*`: UG-27·UG-32·B31.3·API 510 부식·Folias·RSF) / PFDavg 단순식·SIL 띠·SFF(`calcSil*`, `CALC_SIL_ARCH`) / 공용 주의 문구 `CALC_MI_NOTES`(선별용·코드 표 값·판 확인) |
 | `calc_engine.jsx` | 정의 + 화면 상태 → 검사(빈칸·숫자·범위)·단위 환산·계산(`calcEvaluate`), 처음 상태, 숫자 표기 |
 | `calc_link.jsx` | 딥링크 읽기·만들기(`calcReadLink`·`calcHref`), MSDS 9항 분자량 읽기·물질 → 계산기 주소(`calcSubstanceHref`) |
 | `calc_labels.jsx` | 계산기 화면 공용 문구 한국어(`CALC_LABELS_KO`) |
@@ -376,7 +378,7 @@ jsx·index.html 을 고친 뒤에는 이 빌드를 다시 돌려야 운영 화�
 | `product_intl_helpers.jsx` | 국가별 규제 순수 함수(지도 색인·목록 묶음·지도 칸 색·임계량 축) |
 | `product_intl_map.jsx` | 국가별 규제 지도와 관할 버튼 줄 |
 | `product_thresholds.jsx` | 나라별 임계량 비교 |
-| `product_provisions.jsx` | 나라별 근거 조문 검색 결과(EPC, 미리 받아 둔 답이면 기준 날짜 표시). KR 이면 법제처 본문 기반 「국내 근거 조문」(`#kr-law`)으로 가는 안내 줄 |
+| `product_provisions.jsx` | 나라별 근거 조문 검색 결과(EPC, 미리 받아 둔 답이면 기준 날짜 표시). 조문마다 나온 색인 칩(법령·KOSHA·eCFR·기술기준·인허가, 문구 `PRODUCT_LABELS.intl.provisions.layers`). 나라 목록 `EPC_JURISDICTIONS` 는 backend `epc_sources.EPC_SOURCES` 와 같아야 한다(테스트가 확인). KR 이면 법제처 본문 기반 「국내 근거 조문」(`#kr-law`)으로 가는 안내 줄 |
 | `product_intl.jsx` | 국가별 규제 패널 셸(통계·지도·목록 배치) |
 | `intl_merge.jsx` · `api_intl.jsx` | 국가별 규제 자료 정리 순수 함수(`intlDedupe`: 같은 목록의 이름 표기만 다른 줄 하나로·aka·형태별 forms, `intlNamedItems`·`intlCombine`: 상대국 법령 목록 intl_lists/ 합치기) / 그 자료 받기(`fetchIntlCombined`: 정적 p 파일 intl + intl_lists + g/rulebook.json, /api 면 named_lists). 서버 쪽 같은 규칙 `backend/core/intl_dedupe.py` |
 | `api_static_intl.jsx` | 정적 자료에 p/ 뒤 덧붙인 조각 합치기: `g/intl_add*`(상대국 법령 목록 추가분)·`g/intl_reg_add*`(국가별 규제 DB 코드 추가분) 읽기, 정적 `staticIntl`(서버와 같은 모양: 이름 합침·코드 순·`named_lists`)·`staticTradeControls`(조각이 있으면 규칙집으로 다시 조립). PC 꺼짐 = PC 켜짐 시험 `frontend/scripts/tests/test_static_trade.cjs` |

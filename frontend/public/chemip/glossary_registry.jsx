@@ -20,7 +20,7 @@ const GLOSSARY_CATS = [
 const GLOSSARY_ABBR_CAT = "abbr";
 
 // 계산기 묶음(CALC_GROUPS) → 용어사전 분류
-const GLOSSARY_CALC_GROUP_CAT = { safety: "ih", flammability: "fire", release: "psm", fire: "fire", chem: "thermo", fluid: "fluid", heat: "fluid", process: "thermo", reaction: "thermo", sizing: "fluid", env: "reg" };
+const GLOSSARY_CALC_GROUP_CAT = { safety: "ih", flammability: "fire", release: "psm", fire: "fire", chem: "thermo", fluid: "fluid", heat: "fluid", process: "thermo", reaction: "thermo", sizing: "fluid", integrity: "psm", env: "reg" };
 // 묶음과 다른 분류로 둘 계산기 용어
 const GLOSSARY_CALC_TERM_CAT = {
   release_grade: "fire", release_characteristic: "fire", hypothetical_volume: "fire", lfl_safety_factor: "fire", ventilation_efficiency_factor: "fire",

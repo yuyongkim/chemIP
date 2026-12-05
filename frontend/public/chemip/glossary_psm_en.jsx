@@ -285,6 +285,102 @@ const GLOSSARY_PSM_EN = {
     alias: ["flare", "flare stack", "knock-out drum", "Knock-out drum"],
     def: "A system that collects flammable gas discharged from relief valves or emergency depressuring and burns it at a safe location. It consists of a knock-out drum to remove liquid, a seal drum and purge gas against flashback, and an elevated or ground flare.",
   },
+
+  design_pressure: {
+    term: "Design pressure",
+    alias: ["design pressure"],
+    def: "The pressure that sets the wall thickness and pressure rating of vessels and piping. It is the most severe coincident pressure and temperature expected in normal operation, usually the maximum operating pressure plus a margin. Lower parts that hold liquid are designed with the static head added; together with relief set pressure and MAWP it forms the pressure hierarchy.",
+  },
+  mawp: {
+    term: "Maximum allowable working pressure (MAWP)",
+    alias: ["MAWP", "maximum allowable working pressure"],
+    def: "The highest gauge pressure the weakest part of a pressure vessel can take at a stated temperature. It is the lowest of the allowable pressures of the shell, heads, nozzles and other parts calculated with corroded thickness, stated at the top of the vessel in its operating position without static head. Relief set pressure normally does not exceed it, and it is recalculated when inspection finds metal loss.",
+  },
+  mdmt: {
+    term: "Minimum design metal temperature (MDMT)",
+    alias: ["MDMT", "minimum design metal temperature"],
+    def: "The lowest metal temperature at which a pressure vessel is designed to carry pressure. Carbon and low-alloy steels can fail by sudden brittle fracture at low temperature, so the material curve and thickness decide whether impact testing is needed. Check not only winter ambient but also auto-refrigeration from depressuring or flashing liquefied gas, which can cool the metal below the MDMT.",
+  },
+  allowable_stress: {
+    term: "Allowable stress",
+    alias: ["allowable stress", "design stress"],
+    def: "The maximum stress allowed in a material at design temperature. It is the lowest of the tensile, yield and creep strengths each divided by its margin, and falls as temperature rises. Vessels use ASME II Part D and process piping uses ASME B31.3 Appendix A, read by material specification and temperature and entered in the thickness formula.",
+  },
+  joint_efficiency: {
+    term: "Weld joint efficiency (E)",
+    alias: ["joint efficiency", "weld joint efficiency", "joint quality factor"],
+    def: "The strength of a welded joint relative to the base metal; it multiplies the allowable stress in thickness formulas. For pressure vessels it comes from the UW-12 table by joint type (double- or single-welded butt, etc.) and extent of radiography (full, spot, none); process piping uses the longitudinal weld joint quality factor for the pipe-making method. Seamless pipe is 1.",
+  },
+  corrosion_allowance: {
+    term: "Corrosion allowance (CA)",
+    alias: ["CA", "corrosion allowance"],
+    def: "Extra thickness added to the calculated thickness for the metal expected to be lost to corrosion or erosion over the design life. The owner sets it from the fluid, material and design life; 1.5–3 mm is common for carbon steel in general service. It is left out of the required thickness used for remaining-life calculations in inspection.",
+  },
+  hydrotest: {
+    term: "Hydrostatic test",
+    alias: ["hydrotest", "hydrostatic pressure test"],
+    def: "A test after fabrication, repair or alteration in which the equipment is filled with water and pressurized above design to confirm there is no leak or distortion. The minimum test pressure is 1.3 × MAWP × (allowable stress ratio at test and design temperature) for pressure vessels and 1.5 × design pressure × stress ratio for process piping. Where water cannot be used a pneumatic test is done, under stricter conditions because of the stored energy.",
+  },
+  corrosion_rate: {
+    term: "Corrosion rate (CR)",
+    alias: ["CR", "corrosion rate", "long-term corrosion rate", "short-term corrosion rate"],
+    def: "Thickness lost at the same condition monitoring location (CML) divided by the time between readings. The long-term rate (LT, against the first reading) and short-term rate (ST, against the previous reading) are both calculated, and normally the larger sets remaining life and inspection interval. After a change in operating conditions the short-term rate better reflects reality.",
+  },
+  remaining_life: {
+    term: "Remaining life (RL)",
+    alias: ["RL", "remaining life"],
+    def: "Time left until the current thickness falls to the minimum needed for pressure and structural loads: remaining life = (current thickness − required thickness) / corrosion rate, with no corrosion allowance in the required thickness. The next inspection interval is usually the lesser of half the remaining life and the code cap (10 years for pressure vessels).",
+  },
+  ffs: {
+    term: "Fitness-for-service (FFS) assessment",
+    alias: ["FFS", "fitness-for-service", "API 579"],
+    def: "A quantitative assessment of whether equipment with damage such as corrosion, metal loss, cracks or distortion can keep operating safely. API 579-1/ASME FFS-1 sets the procedure for each damage type, in Level 1 (screening), Level 2 (detailed calculation) and Level 3 (numerical analysis). The outcome is continued service, derated operation (MAWP_r), repair or replacement, or a shorter inspection interval.",
+  },
+  rsf: {
+    term: "Remaining strength factor (RSF)",
+    alias: ["RSF", "remaining strength factor"],
+    def: "The limit load (failure pressure) of the damaged component divided by that of the undamaged one. For local metal loss it is RSF = R_t / [1 − (1 − R_t)/M_t] from the remaining thickness ratio R_t and the Folias factor M_t. At or above the allowable RSF_a (usually 0.90) the component stays at its MAWP; below it the MAWP is reduced to MAWP_r = MAWP × RSF / RSF_a.",
+  },
+  lta: {
+    term: "Local thin area (LTA)",
+    alias: ["LTA", "local thin area", "local metal loss"],
+    def: "A local region thinner than its surroundings because of corrosion or erosion. Unlike general metal loss, the damaged area is small and the thicker metal around it shares the load, so its remaining strength is assessed separately from the minimum measured thickness and its longitudinal and circumferential extent.",
+  },
+  hft: {
+    term: "Hardware fault tolerance (HFT)",
+    alias: ["HFT", "hardware fault tolerance"],
+    def: "The number of dangerous faults a subsystem can tolerate without losing its safety function. For an M-out-of-N architecture HFT = N − M, so 1oo1 and 2oo2 have 0, 1oo2 and 2oo3 have 1, and 1oo3 has 2. Higher SILs need more HFT, which is checked as an architectural constraint separately from PFDavg.",
+  },
+  sff: {
+    term: "Safe failure fraction (SFF)",
+    alias: ["SFF", "safe failure fraction"],
+    def: "The share of a device's total failure rate made up of safe failures and dangerous failures detected by diagnostics: SFF = (λ_S + λ_DD) / (λ_S + λ_DD + λ_DU). In Route 1H of IEC 61508-2 it sets, together with HFT, the highest SIL a device can claim.",
+  },
+  beta_factor: {
+    term: "Common cause failure factor (β)",
+    alias: ["beta factor", "common cause failure", "CCF"],
+    def: "The fraction of failures in which one cause (shared environment, design defect, maintenance error) fails several redundant channels together. It is the main term that pushes the PFDavg of a redundant system back up, and is reduced by physical separation, diversity and independent maintenance. The β for undetected and β_D for detected failures are set with the scoring tables of IEC 61508-6 Annex D.",
+  },
+  proof_test_interval: {
+    term: "Proof test interval (T₁)",
+    alias: ["proof test", "proof test interval", "functional test interval"],
+    def: "The interval between functional tests that reveal dangerous failures the device's own diagnostics cannot detect. For a single device PFDavg is about λ_DU × T₁/2, so halving the interval halves PFDavg. If the test does not reveal every failure (proof test coverage below 100 %), the remaining failures accumulate until an overhaul or replacement.",
+  },
+  knockout_drum: {
+    term: "Knock-out drum",
+    alias: ["knock-out drum", "KO drum", "flare knock-out drum"],
+    def: "A vessel in a flare or vent system that separates liquid droplets from the relieved gas by gravity and collects them. Liquid carried into the flare stack can fall burning or make combustion unstable, so the cross-section and residence time are chosen to let droplets above a set size settle, and the collected liquid must be removable.",
+  },
+  arc_flash: {
+    term: "Arc flash",
+    alias: ["arc flash", "arc flash hazard", "incident energy"],
+    def: "A sudden release of intense heat, light and pressure when an arc forms between phases or from phase to ground in electrical equipment. The incident energy (cal/cm²) at the working distance is calculated with IEEE 1584 to set the arc flash boundary and the protective clothing category; before work on energized parts, de-energize where possible and assess the risk first.",
+  },
+  qra: {
+    term: "Quantitative risk assessment (QRA)",
+    alias: ["QRA", "quantitative risk assessment", "CPQRA"],
+    def: "An assessment that calculates, for each accident scenario, the frequency (fault tree and event tree analysis) and the consequences (release, dispersion, fire and explosion effect models) as numbers and combines them into individual and societal risk. The results are compared with risk criteria (ALARP, F-N curves) to judge whether the layout and safeguards are adequate.",
+  },
 };
 
 Object.assign(window, { GLOSSARY_PSM_EN });

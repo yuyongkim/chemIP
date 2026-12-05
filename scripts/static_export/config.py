@@ -79,7 +79,7 @@ TCEQ_PARAMS = {"limit": 6}
 # 127.0.0.1:15412). The only area that calls a live service: it is a shared PC service, so few threads.
 PROVISIONS_DIR = os.path.join(OUT, "pv")       # -> R2 (gzip bytes, .json name)
 PROVISIONS_FORMAT = 1                          # "v" field inside every pv/ object
-PROVISIONS_CONCURRENCY = 4                     # parallel requests to the EPC query service
+PROVISIONS_CONCURRENCY = 2                     # parallel requests to the EPC query service (each asks all of a country's indexes)
 # Bounded CAS set: SEO tier 1 (indexable rows of the SEO build's facts report) ∪ the substance search benchmark list.
 SEO_FACTS = r"E:\dev-cache\chemip-seo\reports\facts.jsonl"
 BENCHMARK_SUBSTANCES = os.path.join(PROJECT, "scripts", "substance_search_benchmark", "data", "common_substances.json")

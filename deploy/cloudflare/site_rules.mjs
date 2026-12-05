@@ -59,6 +59,10 @@ export const HEADERS = [
   { path: `/${UI.bundleDir}/*`, headers: { "Cache-Control": LONG } },
   { path: "/seo-assets/*", headers: { "Cache-Control": LONG } }, // SEO pages' stylesheet, name carries a content hash (scripts/seo_pages config.SITE_CSS_DIR)
   { path: `/${UI.assetDir}/vendor/*`, headers: { "Cache-Control": "public, max-age=604800" } },
+  // 2026-12-06: the Ketcher iframe page sets <base> to the Pages origin (vendor_ketcher_base.js), so Cloudflare's
+  // injected analytics beacon posted to pages.dev/cdn-cgi/rum and failed CORS (console error). no-transform = no
+  // beacon injection; joined with the rule above → "public, max-age=604800, no-transform".
+  ...["/", "/index.html"].map((p) => ({ path: `/${UI.assetDir}/vendor/ketcher${p}`, headers: { "Cache-Control": "no-transform" } })),
   { path: `/${UI.assetDir}/data/*`, headers: { "Cache-Control": DAY } },
   { path: `${DATA}/${V}/search/*`, headers: { "Cache-Control": WEEK } }, // .json → application/json (Pages default)
   { path: SITE.appPath, headers: { "Cache-Control": "public, max-age=0, must-revalidate" } }, // the app page (/)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from collections import Counter
 
@@ -166,6 +167,36 @@ def _formulas(e: dict, ctx: dict, L: dict, lang: str) -> str:
     return f'<h2 id="formulas">{esc(L["formulas"])}</h2><p class="note">{esc(L["formulas_intro"])}</p>' + "".join(blocks)
 
 
+_SAFE_FX = re.compile(r"(?:[^<>&]|&(?:lt|gt|amp|quot|#x27);|</?su[bp]>)*")
+
+
+def _kosha_guides(e: dict, ctx: dict, L: dict, lang: str) -> str:
+    """"관련 KOSHA 기술지침" (2026-12-06): guides matched to this term by kosha_guides_export.py (title matches first).
+    Licence unconfirmed, so only code, title, year, a short excerpt and verified formulas. No per-guide link: the
+    data.go.kr file links (portal.kosha.or.kr/openapi/v1/file/down/…) answered "파일이 존재하지 않습니다" on 2026-12-06
+    checks, so the note links the KOSHA portal once (config.KOSHA_PORTAL_URL) and the reader searches by guide number.
+    English pages: no Korean title or excerpt (guides are Korean), only "KOSHA Guide <code>", the year and formulas."""
+    guides = ctx.get("kosha", {}).get(e["key"]) or []
+    items = []
+    for g in guides[:config.GLOSSARY_KOSHA_GUIDES]:
+        label = g["title"] if lang == "ko" else L["kosha_guide"].format(code=g["code"])
+        sub = f'<span class="r-sub">{esc(g["excerpt"])}</span>' if lang == "ko" and g.get("excerpt") else ""
+        fx = [f'<li><code class="mono">{f["html"]}</code>'
+              + (f' <span class="sub">{esc(L["kosha_eq"].format(eq=f["eq"]))}</span>' if f.get("eq") else "") + "</li>"
+              for f in g.get("formulas") or [] if _SAFE_FX.fullmatch(f.get("html") or "")]
+        if fx:
+            sub += f'<span class="r-sub">{esc(L["kosha_formulas"])}</span><ul class="fx">{"".join(fx)}</ul>'
+        # the guide number ends with its revision year; a separate year (publication date) could disagree with it
+        meta = [f'<span class="mono">{esc(g["code"])}</span>'] if lang == "ko" else []
+        items.append(f'<li><div class="r-main"><strong>{esc(label)}</strong>{sub}</div>'
+                     f'<div class="r-meta">{"".join(meta)}</div></li>')
+    if not items:
+        return ""
+    return (f'<h2 id="kosha-guides">{esc(L["kosha"])}</h2><p class="note">{esc(L["kosha_intro"])}</p>'
+            f'<ul class="rows">{"".join(items)}</ul><p class="note">{esc(L["kosha_note"])} '
+            f'<a href="{esc(config.KOSHA_PORTAL_URL)}" rel="nofollow noopener">{esc(L["kosha_portal"])}</a></p>')
+
+
 def _neighbours(e: dict, cat_sorted: list[dict], n: int) -> list[dict]:
     """Up to n other terms with pages from the same category, centred on this term's position."""
     pages = [x for x in cat_sorted if has_page(x)]
@@ -203,6 +234,7 @@ def term_page(e: dict, data: dict, ctx: dict, lang: str, updated: str) -> str:
     fx = _formulas(e, ctx, L, lang)
     if fx:
         body.append(components.card(fx))
+    body.append(components.card(_kosha_guides(e, ctx, L, lang)))  # empty -> no card
     if near:
         body.append(components.card(
             f'<h2>{esc(L["same_cat"])}</h2><ul class="grid">'
@@ -332,10 +364,11 @@ def hub_page(data: dict, by_cat: dict, by_key: dict, lang: str, updated: str) ->
 
 # ---- build ----
 def build(data: dict, updated: str, calc_keys: dict | None = None,
-          calc_data: dict | None = None) -> tuple[list[tuple[str, str]], list[tuple]]:
+          calc_data: dict | None = None, kosha: dict | None = None) -> tuple[list[tuple[str, str]], list[tuple]]:
     """Returns ([(path, html)], sitemap entries with ko/en alternates). calc_keys: lang -> calculator keys that have a
     static page (calc_pages.calc_keys); a term's calculator row links there instead of the SPA. calc_data: the
-    calculator export (calc_pages.load); term pages show the formulas of the calculators that use the term."""
+    calculator export (calc_pages.load); term pages show the formulas of the calculators that use the term.
+    kosha: term key -> KOSHA Guides (kosha_guides.load); None or {} = no "관련 KOSHA 기술지침" section."""
     entries = data["entries"]
     by_key = {e["key"]: e for e in entries}
     by_cat = {lang: {c: sort_entries([e for e in entries if e["cat"] == c], lang) for c in data["cat_order"]} for lang in ("ko", "en")}
@@ -347,7 +380,7 @@ def build(data: dict, updated: str, calc_keys: dict | None = None,
             for t in c.get("terms") or []:
                 by_term[lang].setdefault(t, []).append(c["key"])
     ctx = {"by_key": by_key, "by_cat": by_cat, "dup_names": dup, "calc_keys": calc_keys or {}, "calcs": calcs,
-           "calc_by_term": by_term}
+           "calc_by_term": by_term, "kosha": kosha or {}}
     pages, sm = [], []
 
     def add(ko_path, en_path, make):

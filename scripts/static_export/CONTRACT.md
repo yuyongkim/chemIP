@@ -149,7 +149,8 @@ switched off (`base` empty) the client calls the API as before. Served by the Wo
 Optional, additive (format root stays `v1/`). Key: `v1/pv/<CAS>.json` with the dashed CAS. Written by `provisions.py`,
 which calls the backend function of `GET /api/integrations/provisions/{cas}?country=<CC>&name=<name>`
 (`backend/integrations/epc_regulation_text.find_provisions` → EPC engineering query service 127.0.0.1:15412). This is the
-only area built from a live (home-PC) service; the exporter sends at most `config.PROVISIONS_CONCURRENCY` (4) requests at once.
+only area built from a live (home-PC) service; the exporter sends at most `config.PROVISIONS_CONCURRENCY` (2) requests at once
+(each request asks all EPC indexes of one country).
 
 ```
 {v: 1, cas, name, exported_at: "YYYY-MM-DD", countries: {"<CC>": <exact API body>, ...}}
@@ -159,14 +160,21 @@ only area built from a live (home-PC) service; the exporter sends at most `confi
   benchmark list `scripts/substance_search_benchmark/data/common_substances.json` (329): 474 CAS. A CAS gets a file only
   when the panel can ask for it (413 on 2026-10-30; the other 61 are listed in no EPC index country).
 - **countries:** the requests the UI can send. The map's jurisdiction selector offers the jurisdictions the CAS is listed in
-  (`p/<CAS>.json` `intl.jurisdictions`), and the panel asks only for EPC index countries (`EPC_JURISDICTION` keys
-  KR US EU NL MX IN PK VN, mirrored by `product_provisions.jsx` `EPC_JURISDICTIONS`). So `countries` = those keys ∩ listings.
+  (`p/<CAS>.json` `intl.jurisdictions`), and the panel asks only for EPC index countries (`epc_sources.EPC_SOURCES` keys
+  KR US EU NL MX IN PK VN CN JP AU TW SG CA GB CH TR SA, mirrored by `product_provisions.jsx` `EPC_JURISDICTIONS`). So
+  `countries` = those keys ∩ listings.
+- **body (since 2026-12-06, `search_version` 2):** `{country, jurisdiction (first index), indexes: [EPC codes asked],
+  search_version, query, available, hits}`. Each hit: `reference, instrument, amended_on, language, authoritative, snippet,
+  source_url, source (EPC code), layer (statute | kosha | ecfr | technical | permit)`. Hits are ordered by the source table
+  (statutory text first) with per-index caps and at most 10 per answer; the UI shows `layer` as a chip. Answers without
+  `search_version`/`indexes` (older files) are still valid for the client and simply lack the chip.
 - **name:** the UI sends `selected.name_en || ""`, and it is part of the search query (`"<name> <cas>"`), so it changes the
   answer. The exporter takes it the way a `?chem=<CAS>` link does (`resolveLinkChemId`: the search item with that CAS,
   has_msds first, then KOSHA; then `detail.name_en` from its `p/` file). A search click sends the item's `name_en`; for every
   CAS of the set it is the same value.
 - Only successful answers (`available: true`) are stored. A failed call is left out (reported in `reports/provisions.json`)
-  and asked again on the next run; answers already in a file with the same `name` are kept (resumable).
+  and asked again on the next run; answers already in a file with the same `name` and the current `indexes` +
+  `search_version` are kept (resumable; a mapping change re-asks everything).
 - `exported_at` = the date the file's answers were last changed.
 
 Client (`api_static_extras.jsx` `staticProvisions(cas, country, name)`): returns `countries[country]` with an added

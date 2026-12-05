@@ -22,6 +22,7 @@ const CALC_LABELS_KO = {
     sizing: { name: "설비 사이징", sub: "Equipment sizing" },
     separation: { name: "분리공정", sub: "Separations" },
     control: { name: "공정제어", sub: "Process control" },
+    integrity: { name: "설비 건전성·안전계장", sub: "Mechanical integrity & SIS" },
     env: { name: "환경·배출", sub: "Environment" },
   },
   sections: { inputs: "입력", results: "결과", formula: "식", notes: "주의", refs: "근거 문헌" },

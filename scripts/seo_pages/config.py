@@ -23,6 +23,25 @@ FAVICON_FILE = os.path.join(PROJECT, "frontend", "public", "beaker-favicon.svg")
 STRUCT_JSON = os.path.join(PROJECT, "data", "struct_cache", "structures.json")
 STRUCT_INDEX = r"E:\dev-cache\chemip-static\out\v1\g\struct_index.json"
 
+# related accident cases (2026-12-06, incidents.py): the Chem_Eng incident DB (CSB, eMARS, KOSHA, NICS, EPA RMP), opened
+# with mode=ro and never written. Missing file = no incident section.
+INCIDENTS_DB = r"C:\Users\USER\Desktop\Chem_Eng\Chem_Eng\data\incidents.db"
+INCIDENT_TEXT_LINK_SOURCES = ("csb", "kosha")  # sources whose substance links may come from text matching (no reported substances)
+INCIDENTS_PER_PAGE = 5            # cases shown per substance page (per language)
+INCIDENT_SUMMARY_MAX = 300        # summary cut at a sentence/word boundary, "…" appended
+INCIDENT_CAUSE_MAX = 140          # one cause line, cut the same way
+INCIDENT_CAUSES = 3               # cause lines per case
+# order of preference: written accounts first, then one-line summaries, then structured records; newest first inside
+INCIDENT_SOURCE_RANK = {"csb": 0, "emars": 0, "kosha": 0, "nics": 1, "rmp": 2}
+# cause rows used, best first: (kind, category). Long report sentences and narratives are left out.
+INCIDENT_CAUSE_KINDS = (("report_section", "root cause"), ("report_section", "contributing cause"),
+                        ("classified", "plant/equipment"), ("classified", "organisational"), ("classified", "human"),
+                        ("classified", "external"), ("classified", "reported"), ("classified", "contributing factor"))
+INCIDENT_CAUSE_SKIP = frozenset({"other"})        # classified values that say nothing
+INCIDENT_PLACE_SOURCES = ("csb",)                 # location shown only where it is a place (others hold street addresses)
+INCIDENT_URL_SHARED_MAX = 10      # a URL shared by more incidents is a listing page, not the record: title not linked
+INCIDENT_LICENCE_URL = {"emars": "https://creativecommons.org/licenses/by/4.0/"}
+
 # ---- output (never under G:\MSDS) ----
 OUT_BASE = r"E:\dev-cache\chemip-seo"
 OUT = os.path.join(OUT_BASE, "out")              # publish root (maps to the Pages site root)
@@ -206,6 +225,38 @@ GLOSSARY_HUB_PICKS = ("psm", "hazop", "lopa", "sif", "sil", "bleve", "flash_poin
                       "twa", "stel", "ld50", "msds", "ghs", "reach", "ppm")
 GLOSSARY_HUB_CAT_SAMPLE = 4  # sample terms on each category tile of the hub
 GLOSSARY_TERM_CALCS = 2      # calculators whose formulas are shown on a term page (its own calculator first)
+# 2026-12-06 "관련 KOSHA 기술지침" on term pages (kosha_match.py rules, kosha_guides_export.py writes, kosha_guides.py loads).
+# Source = the EPC project's KOSHA Guide full-text DB and API index, read-only (mode=ro); never written. Licence (공공누리
+# type) unconfirmed: pages show code, title, year, the KOSHA link and at most a short excerpt, never full text.
+KOSHA_GUIDE_DB = r"C:\Users\USER\Desktop\EPC engineering\datasets\kosha_guide\extracted\kosha_guide_fulltext.sqlite3"
+KOSHA_GUIDE_INDEX = r"C:\Users\USER\Desktop\EPC engineering\datasets\kosha_guide\guides.json"  # data.go.kr API rows
+KOSHA_GUIDES_JSON = os.path.join(REPORTS, "kosha_guides.json")  # matches; reused when the DB is missing
+GLOSSARY_KOSHA_GUIDES = 3        # guides per term page (title matches first, newer first)
+KOSHA_PORTAL_URL = "https://portal.kosha.or.kr/"  # one link under the guide list (per-guide file links were dead, 2026-12-06)
+KOSHA_EXCERPT_MAX = 200          # characters of the matched passage (ellipses included); Korean pages only
+KOSHA_FORMULAS = 2               # verified formulas per term page (glyph_match only, title-matched guides only)
+KOSHA_FORMULA_MAX = 60           # a formula longer than this as plain text is left out
+KOSHA_MIN_HANGUL = 2             # a Korean name needs this many Hangul letters to be matched in titles
+KOSHA_FTS_MIN_HANGUL = 3         # ... and this many to be looked for in guide text
+KOSHA_MIN_LATIN = 8              # letters of a multi-word English name to be looked for (abbreviations: 3+ capitals)
+KOSHA_TITLE_BROAD = 6            # a name in more titles than this is broad: only titles mostly about it count
+KOSHA_TITLE_BROAD_COVERAGE = 0.5 # ... share of the title subject the name must be
+KOSHA_FTS_MIN_HITS = 6           # mentions in one guide's text to count it (text matches are the weaker signal)
+KOSHA_FTS_STRONG_HITS = 20       # one guide alone counts with this many mentions; otherwise >= KOSHA_FTS_MIN_GUIDES guides
+KOSHA_FTS_MIN_GUIDES = 2
+KOSHA_FTS_MAX_DF = 150           # a name found in more guides than this is a common word: no text matching
+KOSHA_ALIAS_WEIGHT = 0.75        # an alias title match counts this share of its coverage; alias text matches need 2x hits
+KOSHA_GENERIC_NAMES = frozenset({  # names never matched (common words in guide titles and text)
+    "안전", "보건", "관리", "작업", "위험", "설비", "공정", "화재", "폭발", "가스", "압력", "온도", "농도", "노출",
+    "독성", "건강", "기준", "시험", "측정", "분석", "평가", "설계", "검사", "점검", "사고", "장치", "시설", "물질",
+    "화학물질", "근로자", "사업장", "유해", "위험성", "증기", "액체", "고체", "기체", "용기", "배관", "밸브", "펌프",
+    "탱크", "반응", "공기", "전기", "방호", "누출", "급성", "만성", "환기",
+    # homonyms seen in the 2026-12-06 review (the guide uses the word in another sense: 오프셋 printing, 상승시간
+    # diving ascent, 활동도 health index, 재현성 spirometry, 레이저 press guards, 허용기준 EMC limits, …)
+    "위험도", "활동도", "오프셋", "상승시간", "정착시간", "재현성", "저장소", "안전거리", "안전관리자", "정기점검",
+    "대기압", "위험등급", "레이저", "허용기준",
+    "system", "process", "safety", "hazard", "pressure", "temperature"})
+KOSHA_GUIDE_URL_HOSTS = ("portal.kosha.or.kr", "www.kosha.or.kr", "kosha.or.kr")  # only public KOSHA links are shown
 
 # ---- static calculator and tool pages (2026-11-29; calc_pages.py, tool_pages.py) ----
 # Calculator data is exported from the SPA's own definitions (calc_registry.jsx) by calc_export.cjs; tool copy is tools_data.py.
