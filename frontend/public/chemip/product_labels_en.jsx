@@ -217,6 +217,7 @@ const PRODUCT_LABELS_EN = {
     comptoxNoKeyShort: "API key not set",
     kotraReach: "· REACH items",
     kotraNone: "No KOTRA items about REACH.",
+    kotraUnavailable: "KOTRA items could not be loaded right now. Please reopen this tab shortly.",
     krClass: "Korean regulation & classification",
     kischemCount: (n) => `${n} exposure / emergency records`,
     ncisCount: (n) => `${n} classification records`,

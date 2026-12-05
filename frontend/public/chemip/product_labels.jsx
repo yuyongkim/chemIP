@@ -211,6 +211,7 @@ const PRODUCT_LABELS_KO = {
     comptoxNoKeyShort: "API key 미설정",
     kotraReach: "· REACH 자료",
     kotraNone: "REACH 관련 KOTRA 자료가 없습니다.",
+    kotraUnavailable: "KOTRA 자료를 지금 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.",
     krClass: "국내 규제·분류",
     kischemCount: (n) => `${n} 노출·응급 자료`,
     ncisCount: (n) => `${n} 분류 자료`,

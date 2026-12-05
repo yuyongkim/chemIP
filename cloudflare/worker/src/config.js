@@ -59,6 +59,12 @@ export const DEFAULTS = {
   KIPRIS_IN_AI: "false",
   // Upstream HTTP timeout (backend HTTP_TIMEOUT_SECONDS=10).
   UPSTREAM_TIMEOUT_MS: 10000,
+  // KOTRA (data.go.kr) — 2026-12-05: one 10 s try gave an occasional 502 (KOTRA sometimes takes >10 s; this Worker runs in a US
+  // colo, ~3.5 s normally). Now 7 s per try, one retry on timeout/5xx/network error (2 × 7 s < the UI's 15 s), and successful
+  // answers kept in the colo cache (backend kept them 300 s and retried 3 times).
+  KOTRA_TIMEOUT_MS: 7000,
+  KOTRA_RETRIES: 1,
+  KOTRA_CACHE_SEC: 43200,
   // CORS: comma-separated allowed origins ("*" allows all, no credentials are used).
   CORS_ORIGINS: `https://${PUBLIC_HOST},https://chemip.yule.pics,http://localhost:7000,http://127.0.0.1:7000`,
 };
@@ -146,6 +152,9 @@ export const FEED = {
 // when possible; never a bulk or pre-crawl (ECHA legal notice 5.1.1: no systematic automated collection of the database).
 // Same ECHA CHEM endpoints and summary rules as scripts/trade_controls/intl/parse_echa_reach.py and
 // backend/core/reach_registration.py; change together.
+// KOTRA answer cache key base (Cache API key, never fetched; on the zone the Worker serves). Lifetime: DEFAULTS.KOTRA_CACHE_SEC.
+export const KOTRA_CACHE_KEY_BASE = `https://${PUBLIC_HOST}/__cache/kotra/v1?`;
+
 export const REACH = {
   LIST_ID: "EU_REACH_REGISTERED",
   BASE: "https://chem.echa.europa.eu",
