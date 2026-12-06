@@ -102,7 +102,7 @@ a.ld-feed-title:hover { color: var(--link); text-decoration: underline; text-und
 .ld-tool-title::after { content: "→"; margin-left: auto; font-weight: 400; color: var(--cat, var(--accent)); transition: transform .12s; }
 .ld-tool:hover .ld-tool-title { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 .ld-tool:hover .ld-tool-title::after { transform: translateX(2px); }
-.ld-tool-count { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 500; color: var(--fg-muted); }
+.ld-tool-count { flex: none; white-space: nowrap; font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 500; color: var(--fg-muted); }
 .ld-tool-desc { font-size: var(--t-sm); line-height: 1.5; color: var(--fg-muted); word-break: keep-all; overflow-wrap: anywhere; }
 /* 자주 찾는 용어(지식 칸 아래) — 이름표 + 글자 링크 줄(알약 없음) */
 .ld-tool-terms-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-2); margin-top: var(--s-3); }
