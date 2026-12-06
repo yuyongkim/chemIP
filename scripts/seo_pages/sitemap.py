@@ -15,9 +15,18 @@ import config
 import glossary_terms
 import layout
 
-ROBOTS = """User-agent: *
-Allow: /
+# 2026-12-06: 앱 주소(/?view=…, 사이트맵에 없음)는 크롤러가 받지 않게 막는다 — AI 크롤러가 하루 수만 번 받아 Cloudflare Workers
+# 무료 한도(하루 10만 건)를 넘겼다. 읽을 내용은 정적 페이지(/cas/·/glossary/ 등)에 있다. Disallow 를 Allow 보다 먼저(첫 줄 일치 크롤러용).
+# 같은 내용: frontend/public/robots.txt(배포가 이쪽을 올린다) — 바꾸면 둘 다.
+ROBOTS = """User-agent: MJ12bot
+Disallow: /
+
+User-agent: *
 Disallow: /api/
+Disallow: /data/
+Disallow: /?
+Disallow: /chemip?
+Allow: /
 
 Sitemap: {site}/sitemap.xml
 """
