@@ -5,7 +5,9 @@
    2026-12-06 디자인 표준(design/CHEMIP_DESIGN_BENCHMARK_v1.md 2·4.4·5.3): 블록 사이 --s-8, 글자 --t-*, 카드는 통째로 누르는 독립 항목
    (바로 가기·예시 판)에만 — 나라 칸은 2026-12-06 밀도 재구성에서 헤어라인 목록으로 바꿈, 나머지 절은 헤어라인으로 나눈 평평한 글 목록. 아이콘 칸·알약·왼쪽 색띠·영문 대문자 고정폭 머리말 없음.
    2026-12-06 밀도 재구성: 블록 사이는 위아래 여백 --s-6 + 위 선(합쳐 --s-8 = 64px), 짧은 절은 두 칸 줄(.ld-pair, landing_pair.jsx),
-   바로 가기는 4열 격자 하나, 사례 FAQ 캡처는 글 오른쪽 작은 그림. 이전 스타일: _legacy_landing_v1/landing.css */
+   바로 가기는 4열 격자 하나, 사례 FAQ 캡처는 글 오른쪽 작은 그림. 이전 스타일: _legacy_landing_v1/landing.css
+   2026-12-06 색 강조(사장님 "밋밋하다", 디자인 표준 v2 4.2): 절 머리말·사용 방법 번호·FAQ 문답 표시·오늘의 물질 칸·무료 안내 띠에 파랑,
+   사고 소식은 주황, 기능 안내는 메뉴 4묶음 색 칸(--cat-*). 이전: _legacy_landing_v2/landing.css */
 
 /* ── 틀 ── */
 .ld-page { background: var(--bg-paper); }
@@ -31,7 +33,8 @@
 /* ── 절 머리(landing_section_head.jsx) ── */
 .ld-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-5); margin-bottom: var(--s-5); }
 .ld-head-main { min-width: 0; }
-.ld-eyebrow { font-size: var(--t-sm); font-weight: 600; color: var(--fg-muted); margin-bottom: var(--s-2); }
+.ld-eyebrow { font-size: var(--t-sm); font-weight: 700; color: var(--accent-ink); margin-bottom: var(--s-2); }
+.ld-page section[aria-labelledby="ld-feed-title"] .ld-eyebrow { color: var(--hazard-ink); }
 .ld-page .section h2.ld-h2, .ld-page .section.ld-sec-tight h2.ld-h2 {
   font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.3; font-weight: 700;
   letter-spacing: -0.02em; max-width: 40ch; margin: 0; text-wrap: balance;
@@ -40,8 +43,6 @@
 .ld-head-more { flex: none; font-size: var(--t-sm); font-weight: 600; color: var(--link); white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .ld-head-more:hover { color: var(--fg); }
 
-/* 카드 — 통째로 눌러 다른 화면으로 가는 독립 항목(바로 가기)만 */
-.ld-tool { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-3); }
 
 /* ── 자주 찾는 물질(landing_popular — 머리 오른쪽 칸 .ld-hero-aside 안, landing_hero.css)·오늘의 물질(landing_today — 사용 방법 아래) ── */
 .ld-disc-card { min-width: 0; display: flex; flex-direction: column; padding-top: var(--s-3); border-top: 1px solid var(--border-strong); }
@@ -60,6 +61,8 @@
 .ld-popular-name { font-size: var(--t-md); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ld-popular-cas { flex: none; font-family: var(--font-mono); font-size: var(--t-xs); color: var(--fg-muted); }
 
+.ld-disc-card.ld-today { padding: var(--s-4) var(--s-5); border: 0; border-radius: var(--r-3); background: var(--accent-soft); }
+.ld-disc-card.ld-today .ld-eyebrow { color: var(--accent-ink); font-size: var(--t-sm); }
 .ld-today-name { margin: 0 0 var(--s-3); font-family: var(--font-display); font-size: var(--t-xl); letter-spacing: -0.02em; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); }
 .ld-today-name a { color: var(--fg); text-decoration: none; }
 .ld-today-name a:hover { color: var(--link); text-decoration: underline; }
@@ -70,43 +73,73 @@
 /* ── 최근 화학사고 소식(landing_feed_slot) — 헤어라인 목록 ── */
 .ld-feed-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
 .ld-feed-item { display: grid; grid-template-columns: calc(var(--unit) * 24) minmax(0, 1fr) auto; gap: var(--s-4); align-items: baseline; padding: var(--s-3) 0; border-bottom: 1px solid var(--border); font-size: var(--t-md); }
-.ld-feed-date { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--fg-muted); }
+.ld-feed-date { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; color: var(--hazard-ink); }
 .ld-feed-title { color: var(--fg); min-width: 0; overflow-wrap: anywhere; }
 a.ld-feed-title:hover { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 .ld-feed-src { font-size: var(--t-xs); color: var(--fg-muted); white-space: nowrap; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; }
 
-/* ── 바로 가기(landing_tools) — 묶음 순서 그대로 4열 격자 하나(카드 머리에 묶음 이름), 그 아래 자주 찾는 용어 한 줄 ── */
-.ld-tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); }
-.ld-tools > li { min-width: 0; }
-.ld-tool { height: 100%; display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3) var(--s-4) var(--s-4); color: var(--fg); text-decoration: none; transition: border-color .12s; }
-.ld-tool:hover { border-color: var(--accent); }
-.ld-tool:hover .ld-tool-title { color: var(--link); }
-.ld-tool-group-tag { font-size: var(--t-xs); font-weight: 500; color: var(--fg-muted); }
+/* ── 기능 안내(landing_tools) — 메뉴 4묶음 색 칸(2026-12-06 색 강조). 물질·규제·지식은 한 칸씩, 도구·질문(항목 7개)은 두 칸 폭에 안쪽 2열.
+   칸 윗선·묶음 이름이 묶음 색(--cat-*), 항목은 칸 안 헤어라인 목록(이름 + 한 줄 설명). 이전: _legacy_landing_v2/landing.css ── */
+.ld-tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr); gap: var(--s-3); align-items: stretch; }
+.ld-tool-group[data-group="substance"]  { --cat: var(--cat-substance);  --cat-soft: var(--cat-substance-soft);  --cat-ink: var(--cat-substance-ink); }
+.ld-tool-group[data-group="regulation"] { --cat: var(--cat-regulation); --cat-soft: var(--cat-regulation-soft); --cat-ink: var(--cat-regulation-ink); }
+.ld-tool-group[data-group="knowledge"]  { --cat: var(--cat-knowledge);  --cat-soft: var(--cat-knowledge-soft);  --cat-ink: var(--cat-knowledge-ink); }
+.ld-tool-group[data-group="tools"]      { --cat: var(--cat-tools);      --cat-soft: var(--cat-tools-soft);      --cat-ink: var(--cat-tools-ink); }
+.ld-tool-group {
+  min-width: 0; display: flex; flex-direction: column; padding: var(--s-4) var(--s-4) var(--s-3);
+  background: var(--bg-elevated); border: 1px solid var(--border); border-top: 4px solid var(--cat, var(--accent)); border-radius: var(--r-3);
+}
+.ld-page .section h3.ld-tool-group-name { margin: 0; font-size: var(--t-lg); font-weight: 700; letter-spacing: -0.01em; color: var(--cat-ink, var(--fg)); }
+.ld-tool-group-lede {
+  margin: var(--s-1) 0 var(--s-3); padding: var(--s-2) var(--s-3); border-radius: var(--r-2); background: var(--cat-soft, var(--bg-sunken));
+  font-size: var(--t-sm); line-height: 1.5; color: var(--fg); word-break: keep-all; overflow-wrap: anywhere;
+}
+.ld-tool-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--s-4); }
+.ld-tool-group[data-group="tools"] .ld-tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ld-tool-list > li { min-width: 0; border-bottom: 1px solid var(--border); }
+.ld-tool { display: flex; flex-direction: column; gap: 2px; padding: var(--s-2) 0; color: var(--fg); text-decoration: none; }
 .ld-tool-title { font-size: var(--t-md); font-weight: 600; display: flex; align-items: baseline; gap: var(--s-2); word-break: keep-all; overflow-wrap: anywhere; }
+.ld-tool-title::after { content: "→"; margin-left: auto; font-weight: 400; color: var(--cat, var(--accent)); transition: transform .12s; }
+.ld-tool:hover .ld-tool-title { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.ld-tool:hover .ld-tool-title::after { transform: translateX(2px); }
 .ld-tool-count { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 500; color: var(--fg-muted); }
-.ld-tool-desc { font-size: var(--t-sm); line-height: 1.55; color: var(--fg-muted); word-break: keep-all; overflow-wrap: anywhere; }
-/* 자주 찾는 용어(용어사전) — 이름표 + 글자 링크 줄(알약 없음) */
-.ld-tool-terms-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); margin-top: var(--s-4); }
-.ld-tool-terms-label { font-size: var(--t-sm); font-weight: 600; color: var(--fg-muted); }
+.ld-tool-desc { font-size: var(--t-sm); line-height: 1.5; color: var(--fg-muted); word-break: keep-all; overflow-wrap: anywhere; }
+/* 자주 찾는 용어(지식 칸 아래) — 이름표 + 글자 링크 줄(알약 없음) */
+.ld-tool-terms-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-2); margin-top: var(--s-3); }
+.ld-tool-terms-label { font-size: var(--t-xs); font-weight: 600; color: var(--cat-ink, var(--fg-muted)); }
 .ld-tool-terms { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) 0; font-size: var(--t-sm); }
 .ld-tool-terms li + li::before { content: "·"; margin: 0 var(--s-2); color: var(--fg-muted); }
 .ld-tool-terms a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .ld-tool-terms a:hover { color: var(--fg); }
-@media (max-width: 1100px) { .ld-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .ld-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .ld-tools { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); } .ld-tool { padding: var(--s-3); gap: 2px; } }
+@media (max-width: 1100px) {
+  .ld-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ld-tool-group[data-group="tools"] { grid-column: 1 / -1; }
+  .ld-tool-group[data-group="tools"] .ld-tool-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ld-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ld-tool-group[data-group="tools"] .ld-tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* 휴대폰: 칸은 한 줄에 하나, 칸 안은 이름만 2열(한 줄 설명은 칸 머리 한 줄이 맡는다) — 처음 화면이 너무 길어지지 않게 */
+@media (max-width: 560px) {
+  .ld-tools { grid-template-columns: minmax(0, 1fr); }
+  .ld-tool-list, .ld-tool-group[data-group="tools"] .ld-tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ld-tool-desc { display: none; }
+  .ld-tool-title { font-size: var(--t-sm); }
+}
 
 /* ── 알려 주는 8가지(landing_outputs) — 2열 헤어라인 글 목록 ── */
 .ld-outputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); }
 .ld-output { padding: var(--s-3) 0; border-top: 1px solid var(--border); }
 .ld-output h3 { margin: 0 0 var(--s-1); font-size: var(--t-md); font-weight: 600; letter-spacing: 0; }
+.ld-output h3::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--s-2); border-radius: var(--r-1); background: var(--accent); vertical-align: 0.1em; }
 .ld-output p { margin: 0; font-size: var(--t-sm); line-height: 1.65; color: var(--fg-muted); }
 
 /* ── 사용 방법(landing_steps) — 번호 + 글, 위에서 아래로(두 칸 줄의 왼쪽 칸) ── */
 .ld-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-.ld-steps li { display: grid; grid-template-columns: calc(var(--unit) * 9) minmax(0, 1fr); align-items: baseline; padding: var(--s-3) 0; border-top: 1px solid var(--border); }
+.ld-steps li { display: grid; grid-template-columns: calc(var(--unit) * 10) minmax(0, 1fr); align-items: start; padding: var(--s-3) 0; border-top: 1px solid var(--border); }
 .ld-steps li:first-child { border-top-color: var(--border-strong); }
-.ld-step-n { font-family: var(--font-mono); font-size: var(--t-sm); font-weight: 600; color: var(--accent-ink); }
+.ld-step-n { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 700; color: var(--on-accent); }
 .ld-steps h3 { margin: 0 0 var(--s-1); font-size: var(--t-md); font-weight: 600; letter-spacing: 0; }
 .ld-steps p { margin: 0; font-size: var(--t-sm); line-height: 1.6; color: var(--fg-muted); }
 
@@ -116,11 +149,12 @@ a.ld-feed-title:hover { color: var(--link); text-decoration: underline; text-und
 .ld-faq-item { padding: var(--s-4) 0; min-width: 0; border-top: 1px solid var(--border); }
 .ld-faq-item.has-shot { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--unit) * 44); gap: var(--s-4); align-items: start; }
 .ld-faq-text { min-width: 0; }
-.ld-faq-role { display: block; font-size: var(--t-sm); font-weight: 600; color: var(--fg-muted); margin-bottom: var(--s-1); }
+.ld-faq-role { display: block; font-size: var(--t-sm); font-weight: 700; color: var(--accent-ink); margin-bottom: var(--s-1); }
 .ld-faq-q { margin: 0 0 var(--s-2); font-size: var(--t-md); font-weight: 600; color: var(--fg); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
 .ld-faq-a { margin: 0; font-size: var(--t-sm); color: var(--fg-muted); line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
 .ld-faq-mark { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: var(--r-1); font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; margin-right: var(--s-2); border: 1px solid var(--border-strong); color: var(--fg-muted); }
-.ld-faq-mark-a { border-color: var(--fg); color: var(--fg); }
+.ld-faq-q .ld-faq-mark { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.ld-faq-mark-a { border-color: transparent; background: var(--safe-soft); color: var(--safe-ink); }
 /* 질문별 실제 조회 결과 화면(벤젠). 원본은 밝은 바탕이라 흰 틀에 둔다. 누르면 원본 그림. */
 .ld-faq-shot { margin: 0; display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
 .ld-faq-shot a { display: block; }
@@ -177,7 +211,7 @@ a.ld-feed-title:hover { color: var(--link); text-decoration: underline; text-und
 .ld-figs-source { grid-column: 1 / -1; margin: 0; font-size: var(--t-xs); color: var(--fg-muted); }
 
 /* ── 무료·오픈소스 안내(landing_sme.jsx, about.css 의 .about-sme 위에 덧씀) — 평면(카드·알약 없음) ── */
-.ld-page .section.about-sme { background: var(--bg-paper); }
+.ld-page .section.about-sme { background: var(--accent-soft); border-top-color: transparent; }
 .ld-page .about-sme-grid { padding: 0; background: none; border: 0; border-radius: 0; gap: var(--s-7); }
 .ld-page .section h2.about-sme-title { margin: var(--s-2) 0; }
 .ld-page .about-sme-body { margin-bottom: 0; }

@@ -93,6 +93,18 @@
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
   --section-gap-landing: var(--section-gap); /* 처음 화면 전용 이름(자료 화면의 절 사이는 --s-7) */
   --link: var(--accent-ink);              /* 본문 링크 글자(밑줄 1px) */
+
+  /* 2026-12-06 처음 화면 색 강조(사장님 "밋밋하다") — 머리 색 띠와 메뉴 4묶음 색. 디자인 표준 v2 4.2(design/CHEMIP_DESIGN_BENCHMARK_v2.md) */
+  --hero-bg: oklch(0.33 0.11 255);          /* 처음 화면 머리 띠(단색, 그라디언트 없음) */
+  --hero-fg: oklch(0.99 0.003 240);         /* 띠 위 제목·본문 */
+  --hero-fg-muted: oklch(0.87 0.03 250);    /* 띠 위 보조 글(대비 약 7:1) */
+  --hero-line: oklch(1 0 0 / .22);          /* 띠 위 선 */
+  --hero-link: oklch(0.91 0.06 215);        /* 띠 위 링크(밑줄과 함께) */
+  /* 메뉴 4묶음 색(NAV_DATA groups[].k) — 묶음 이름·칸 윗선에만. 상태색을 빌려 쓰되 같은 묶음은 어디서나 같은 색 */
+  --cat-substance: var(--accent);   --cat-substance-soft: var(--accent-soft);   --cat-substance-ink: var(--accent-ink);
+  --cat-regulation: var(--hazard);  --cat-regulation-soft: var(--hazard-soft);  --cat-regulation-ink: var(--hazard-ink);
+  --cat-knowledge: var(--safe);     --cat-knowledge-soft: var(--safe-soft);     --cat-knowledge-ink: var(--safe-ink);
+  --cat-tools: var(--warn);         --cat-tools-soft: var(--warn-soft);         --cat-tools-ink: var(--warn-ink);
 }
 @media (max-width: 720px) {
   :root { --gutter: 16px; --section-gap: 64px; }
@@ -125,6 +137,7 @@
   --shadow-1: 0 1px 0 oklch(0 0 0 / .4);
   --shadow-2: 0 8px 24px -8px oklch(0 0 0 / .5);
   --bg-paper: oklch(0.12 0.012 250);
+  --hero-bg: oklch(0.25 0.07 255);
 }
 
 /* Accent hue tweak — mono/teal/copper (indigo 는 2026-12-06 디자인 표준 4.2 로 뺐다) */

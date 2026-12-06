@@ -3,16 +3,24 @@
    2026-12-06 디자인 표준(design/CHEMIP_DESIGN_BENCHMARK_v1.md 2·4.1·4.3·5.3): 종이 바탕만(점 격자·마스크 없음), 왼쪽 정렬,
    H1 은 --t-3xl 한 번, 글자 크기 --t-*, 간격 --s-*, 모서리 --r-1~3, 모노는 CAS·코드·숫자에만, 그림자는 떠 있는 제안 목록에만.
    2026-12-06 밀도 재구성: 머리 = 제목 줄 + [왼쪽 검색 | 오른쪽 자주 찾는 물질 칸], 위아래 여백 --s-6(첫 화면에 바로 가기까지 보이게).
-   해외 규제 범위는 반 칸에 2열 헤어라인 목록. 예시 결과 절은 두 칸 줄 안에서 머리 위·판 아래로 쌓는다. 이전: _legacy_landing_v1/landing_hero.css */
+   해외 규제 범위는 반 칸에 2열 헤어라인 목록.
+   2026-12-06 색 강조(디자인 표준 v2 4.2): 머리 = 진한 파랑 단색 띠 + 흰 검색칸·흰 물질 칸, 자료 규모 줄 = 옅은 파랑 띠·숫자 진한 파랑, 나라 코드 = 옅은 파랑 바탕.
+   이전: _legacy_landing_v2/landing_hero.css 예시 결과 절은 두 칸 줄 안에서 머리 위·판 아래로 쌓는다. 이전: _legacy_landing_v1/landing_hero.css */
 
 /* ── 머리 ── */
-.ld-hero { padding: var(--s-6) 0 var(--s-6); border-bottom: 1px solid var(--border); background: var(--bg-paper); }
+.ld-hero { padding: var(--s-7) 0; border-bottom: 0; background: var(--hero-bg); color: var(--hero-fg); }
+/* 2026-12-06 색 강조: 머리는 진한 파랑 띠(--hero-bg). 띠 위 글·링크는 글자색 변수만 바꿔 쓴다 — 흰 검색칸(.ld-sbox)과 오른쪽 물질 칸은 원래 색 그대로. */
+.ld-hero-head, .ld-hero-col > :not(.ld-sbox) {
+  --fg: var(--hero-fg); --fg-muted: var(--hero-fg-muted); --fg-subtle: var(--hero-fg-muted); --link: var(--hero-link); --border: var(--hero-line);
+}
+.ld-hero .ld-recent-link { color: var(--hero-link); }
 .ld-hero-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: var(--s-7); align-items: start; }
 .ld-hero-head { grid-column: 1 / -1; }
 .ld-hero-col { min-width: 0; display: flex; flex-direction: column; align-items: stretch; text-align: left; }
 .ld-hero-col > * { max-width: 100%; }
 /* 오른쪽 칸 — 자주 찾는 물질(landing_discover.jsx · landing_popular.jsx). 검색칸 탭 높이만큼 내려 입력칸 윗선과 맞춘다. */
-.ld-hero-aside { min-width: 0; padding-top: var(--s-1); }
+.ld-hero-aside { min-width: 0; padding: var(--s-4) var(--s-5) var(--s-3); background: var(--bg-elevated); border-radius: var(--r-3); }
+.ld-hero-aside .ld-eyebrow { color: var(--cat-substance-ink); }
 .ld-hero-aside .ld-eyebrow { margin-bottom: var(--s-1); }
 .ld-aside-h { margin: 0 0 var(--s-3); font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.4; font-weight: 700; letter-spacing: -0.01em; color: var(--fg); word-break: keep-all; }
 .ld-title {
@@ -43,8 +51,12 @@
   background: transparent; border: 2px solid transparent; border-bottom: 0; border-radius: var(--r-3) var(--r-3) 0 0; cursor: pointer;
 }
 .ld-sbox-tab:hover { color: var(--fg); }
+.ld-hero .ld-sbox-tab { color: var(--hero-fg-muted); }
+.ld-hero .ld-sbox-tab:hover { color: var(--hero-fg); }
 /* 고른 탭은 아래 2px 가 입력칸 윗선 위에 겹쳐(.ld-sbox-tabs margin-bottom: -2px) 선을 가린다 — 탭과 칸이 한 면으로 보인다 */
 .ld-sbox-tab.is-on { color: var(--fg); background: var(--bg-elevated); border-color: var(--fg); padding-bottom: 2px; }
+.ld-hero .ld-sbox-tab.is-on { color: var(--fg); border-color: var(--bg-elevated); }
+.ld-hero .ld-sbox-field { border-color: var(--bg-elevated); }
 .ld-sbox-field {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
   height: 68px; padding: 0 var(--s-2) 0 var(--s-5);
@@ -155,13 +167,13 @@
 .ld-ex-skel { display: inline-block; width: calc(var(--unit) * 14); height: 1em; vertical-align: middle; border-radius: var(--r-1); background: var(--bg-sunken); }
 
 /* ── 자료 규모 줄(숫자 칸 대신 한 줄: 라벨 + 숫자, 가운뎃점) ── */
-.ld-stats { background: var(--bg-paper); border-bottom: 1px solid var(--border); }
+.ld-stats { background: var(--accent-soft); border-bottom: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
 .ld-stats-row { margin: 0 auto; padding-top: var(--s-3); padding-bottom: var(--s-3); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) 0; }
 .ld-stat { display: inline-flex; align-items: baseline; gap: var(--s-2); min-width: 0; }
 .ld-stat + .ld-stat::before { content: "·"; margin: 0 var(--s-3); color: var(--fg-muted); }
 .ld-stat dd, .ld-stat dt { margin: 0; }
-.ld-stat-label { font-size: var(--t-sm); color: var(--fg-muted); }
-.ld-stat .ld-stat-n { font-size: var(--t-lg); font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ld-stat-label { font-size: var(--t-sm); color: var(--accent-ink); }
+.ld-stat .ld-stat-n { font-size: var(--t-xl); font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
 
 /* ── 해외 규제 범위 — 2열 헤어라인 목록(한 줄 = 코드 · 이름 영문 이름 · 목록 수, 누르면 그 나라 목록 화면) ── */
 .ld-jur-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); border-top: 1px solid var(--border-strong); }
@@ -174,7 +186,7 @@ a.ld-jur:hover .ld-jur-code { border-color: var(--accent); color: var(--accent-i
 .ld-jur-code {
   min-width: calc(var(--unit) * 11); padding: 0 calc(var(--unit) * 1.5); text-align: center;
   font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; letter-spacing: .02em; line-height: 1.6;
-  border: 1px solid var(--border-strong); border-radius: var(--r-1); background: var(--bg-elevated);
+  border: 1px solid transparent; border-radius: var(--r-1); background: var(--accent-soft); color: var(--accent-ink);
 }
 .ld-jur-names { display: flex; align-items: baseline; gap: var(--s-2); min-width: 0; }
 .ld-jur-name { flex: none; max-width: 100%; font-size: var(--t-md); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
