@@ -24,6 +24,7 @@ const LANDING_DISCOVER_KO = {
     count: (n) => `${n}개`,
     open: "열기",
     // 용어사전 칸 용어 단추 글(key = LANDING_GLOSSARY_PICKS)
+    termsLabel: "자주 찾는 용어",
     terms: { flash_point: "인화점", lfl: "폭발 하한", designated_quantity: "지정수량", hazop: "HAZOP", psm: "PSM", twa: "TWA", msds: "MSDS", ghs: "GHS" },
     // 묶음 이름(메뉴 4묶음, 디자인 표준 4.8)
     groups: { substance: "물질", reg: "규제", knowledge: "지식", tools: "도구·질문" },

@@ -139,6 +139,23 @@ function main() {
   check("찾기(en): designated quantity → designated_quantity", hitsEn[0] && hitsEn[0].key === "designated_quantity", hitsEn.slice(0, 3).map(h => h.key).join(","));
   const hz = W.usRankDocs("HAZOP", W.glSearchDocs(E));
   check("찾기: 약어 HAZOP(다른 이름)", hz[0] && hz[0].key === "hazop", hz.slice(0, 3).map(h => h.key).join(","));
+  // 자주 묻는 질문·실무 활용도 찾는다(2026-12-06). 이름 맞춤이 늘 앞, 질문에서만 맞은 용어는 그 질문을 돌려준다.
+  const fq = W.usRankDocs("측정해야", W.glSearchDocs(E, null, "ko"));
+  check("찾기: 자주 묻는 질문 글로도 찾음(측정해야 → 결과 있음)", fq.length > 0, fq.slice(0, 3).map(h => h.key).join(","));
+  const cs = W.usRankDocs("어디를 측정해야", W.glSearchDocs(E, null, "ko"));
+  check("찾기: '어디를 측정해야' → 밀폐공간 포함", cs.some(h => h.key === "confined_space"), cs.slice(0, 5).map(h => h.key).join(","));
+  const fpNameFirst = W.usRankDocs("인화점", W.glSearchDocs(E, null, "ko"));
+  check("찾기: FAQ 를 더해도 이름 맞춤이 1위(인화점)", fpNameFirst[0] && fpNameFirst[0].key === "flash_point");
+  const csE = W.glFind(E, "confined_space");
+  const fh = W.glFaqHit(csE, "어디를 측정해야", "ko");
+  check("FAQ 맞춤: 질문에서만 맞으면 그 질문", fh && /측정/.test(fh.q) && fh.a.length > 0, fh && fh.q);
+  check("FAQ 맞춤: 이름이 맞으면 null", W.glFaqHit(csE, "밀폐공간", "ko") === null && W.glFaqHit(csE, "", "ko") === null);
+  check("실무 안내 칸: 없는 key 는 빈 목록, 있는 key 는 질문 무게 0.6",
+    W.glGuideFields("no_such_key", "ko").length === 0 && W.glGuideFields("confined_space", "ko").some(f => f.w === W.GL_GUIDE_WEIGHT.faqQ));
+  const t0 = Date.now();
+  for (let i = 0; i < 5; i++) W.usRankDocs("산소 농도", W.glSearchDocs(E, null, "ko"));
+  const ms = (Date.now() - t0) / 5;
+  check("찾기 속도: FAQ 포함 한 번 200ms 미만", ms < 200, `${ms.toFixed(1)}ms`);
   const ab = W.glFind(E, "k_reach");
   check("약어 항목: key 소문자, 자료 출처 화면", ab && ab.abbr === "K-REACH" && ab.view === "sources" && ab.cat === "abbr");
   const sorted = W.glSort([{ key: "b", shown: { term: "나" } }, { key: "a", shown: { term: "가" } }], "ko");

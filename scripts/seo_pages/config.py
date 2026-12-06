@@ -103,6 +103,14 @@ def app_usearch_link(q: str = "") -> str:
     return f"{APP_PATH}?view={USEARCH_VIEW}" + (f"&q={q}" if q else "")
 
 
+# SPA question assistant (?view=assistant&q=, assistant_core.jsx assistantHref) — "ask more" link under a glossary FAQ.
+ASSISTANT_VIEW = "assistant"
+
+
+def app_assistant_link(q: str = "") -> str:
+    return f"{APP_PATH}?view={ASSISTANT_VIEW}" + (f"&q={quote(q)}" if q else "")
+
+
 # SPA GHS label maker for a KOSHA substance (?view=ghslabel&chem=<chem_id>, app.jsx APP_SCREENS) — secondary page button
 def app_ghslabel_link(chem_id: str) -> str:
     return f"{APP_PATH}?view=ghslabel&chem={chem_id}"

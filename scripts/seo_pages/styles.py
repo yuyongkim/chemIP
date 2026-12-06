@@ -216,6 +216,7 @@ border-radius:var(--r-2);background:var(--bg-sunken);font:var(--t-sm,13px)/1.6 v
 .gx-faq{counter-reset:gxq}.gx-faq h3{counter-increment:gxq;display:flex;gap:var(--s-3,12px);font-size:var(--t-md,15px);margin:var(--s-4,16px) 0 var(--s-1,4px)}
 .gx-faq h3::before{content:"Q" counter(gxq);flex:none;min-width:2.5em;font:500 var(--t-md,15px)/1.4 var(--font-mono);color:var(--fg-muted)}
 .gx-faq p{max-width:68ch;margin:0 0 var(--s-2,8px) calc(2.5em + var(--s-3,12px));font-size:var(--t-base,16px)}
+.gx-faq p.gx-ask{margin:var(--s-4,16px) 0 0;font-size:var(--t-sm,14px)}
 .gx-cats{list-style:none;margin:0;padding:0;columns:3 220px;column-gap:var(--s-6,32px)}
 .gx-cats li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-3,12px);padding:var(--s-2,8px) 0;
 border-bottom:1px solid var(--border);break-inside:avoid;font-size:var(--t-md,15px)}

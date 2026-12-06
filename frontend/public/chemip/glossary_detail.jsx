@@ -13,6 +13,7 @@ function GlossaryDetail({ st, entry, go, onBack, headRef }) {
       formulas: glCalcsForTerm(entry, CALC_REGISTRY, S.calcMax),
       calcs: glCalcsForTerm(entry, CALC_REGISTRY, S.calcLinksMax),
       guide: glGuideParts(glossaryGuide(entry.key, CHEMIP_LANG)),
+      ask: glAskHref(entry, typeof APP_SCREENS !== "undefined" ? APP_SCREENS : []),
       same: glSameCat(GLOSSARY_ENTRIES, entry, S.sameCatMax, see.map(e => e.key)),
     };
   }, [entry]);
@@ -26,7 +27,7 @@ function GlossaryDetail({ st, entry, go, onBack, headRef }) {
       <div className="gls-sheet">
         <GlossaryDetailHead entry={entry} headRef={headRef} go={go} />
         <GlossaryDetailDef entry={entry} />
-        <GlossaryDetailGuide parts={data.guide} />
+        <GlossaryDetailGuide parts={data.guide} askHref={data.ask} />
         <GlossaryDetailFormulas calcs={data.formulas} />
         <GlossaryDetailLinks entry={entry} see={data.see} calcs={data.calcs} same={data.same} toTerm={toTerm} go={go} />
         <p className="gls-foot">{L.note}</p>

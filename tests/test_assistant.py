@@ -350,6 +350,29 @@ def test_glossary_terms_named_in_question_become_first_evidence(monkeypatch):
     assert out["citations"][0]["title"] == "ChemIP glossary: Time-weighted average (TWA)" and out["citations"][0]["url"].endswith("/en/glossary/twa")
 
 
+def test_glossary_faq_questions_match_without_term_names(monkeypatch):
+    from backend.integrations import assistant_glossary as G
+    def entry(key, ko_term, faqs, en_faqs=()):
+        return {"key": key, "abbr": "", "url_ko": f"https://chemip.org/glossary/{key}", "url_en": "",
+                "ko": {"term": ko_term, "alias": [], "def": f"{ko_term} 정의입니다.", "use": [], "faq": [{"q": q, "a": a} for q, a in faqs]},
+                "en": {"term": key, "alias": [], "def": f"{key} definition.", "use": [], "faq": [{"q": q, "a": a} for q, a in en_faqs]}}
+    entries = (entry("confined_space", "밀폐공간", [("가연성 가스는 어느 수준까지 허용하나요?", "폭발하한의 10% 미만입니다."),
+                                                  ("어디를 측정해야 하나요?", "3곳 이상입니다.")]),
+               entry("noise_limit", "소음 노출기준", [("95 dB(A)에서는 몇 시간까지 허용되나요?", "4시간입니다.")]),
+               entry("valve_cv", "밸브 용량계수", [("Cv 와 Kv 는 어떻게 바꾸나요?", "Kv = 0.865 Cv 입니다.")]),
+               entry("safety_valve", "안전밸브", [("안전밸브 검사 주기는?", "2년마다입니다.")],
+                     [("How often are safety valves tested?", "At least every 2 years.")]))
+    monkeypatch.setattr(G, "load", lambda: entries)
+    ev = G.glossary_evidence("가연성 가스는 어느 수준까지 허용되나요?", "ko")
+    assert [e.reference for e in ev] == ["confined_space"]                       # no term name in the question, FAQ matched
+    assert ev[0].snippet.startswith("가연성 가스는 어느 수준까지 허용하나요? 폭발하한의 10% 미만입니다.")
+    assert G.glossary_evidence("주식 투자 추천해 주세요", "ko") == []
+    assert [e.reference for e in G.glossary_evidence("안전밸브 시험 주기는?", "ko")][0] == "safety_valve"   # FAQ hit before short-name hits
+    assert [e.reference for e in G.glossary_evidence("How often should safety valves be tested?", "en")] == ["safety_valve"]
+    assert G.glossary_evidence("what stock should I buy", "en") == []
+    assert G.features("Valves tested", "en") == G.features("valves test", "en") and "가스" in G.features("가스는", "ko")
+
+
 def test_cjk_full_stop_normalised():
     assert P.clean_answer("정해져 있습니다[1]。 평가해야 한다[4]。", "ko") == "정해져 있습니다[1]. 평가해야 합니다[4]."
 

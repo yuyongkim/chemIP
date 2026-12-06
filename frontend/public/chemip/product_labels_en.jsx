@@ -73,7 +73,6 @@ const PRODUCT_LABELS_EN = {
     irritant: "Irritant",
     hazard: "Hazardous",
     msdsAvailable: "MSDS available",
-    openFull: "Open the full detail page (complete MSDS · regulations)",
     stats: {
       msds: { m: "MSDS", sub: "KOSHA sections" },
       cas: { m: "CAS", sub: "Registry number" },

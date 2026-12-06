@@ -60,8 +60,9 @@ function assistantReadLink(search) {
   }
 }
 
-function assistantHref({ cas = "", name = "" } = {}) {
+function assistantHref({ cas = "", name = "", q = "" } = {}) {
   const p = new URLSearchParams({ view: "assistant" });
+  if (q) p.set("q", String(q).slice(0, ASSISTANT_LIMITS.questionMax));
   if (ASSISTANT_CAS_RE.test(String(cas).trim())) p.set("cas", String(cas).trim());
   if (name) p.set("name", String(name).trim().slice(0, ASSISTANT_LIMITS.nameMax));
   return `?${p.toString()}`;

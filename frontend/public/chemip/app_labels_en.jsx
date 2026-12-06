@@ -9,6 +9,7 @@ const APP_LABELS_EN = {
     product: "Search",
     calc: "Calculators",
     struct: "Structure search",
+    msds: "Safety data sheet",
     board: "Requests",
     sources: "Sources",
     dev: "R&D",

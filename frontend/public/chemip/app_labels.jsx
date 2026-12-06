@@ -12,6 +12,7 @@ const APP_LABELS_KO = {
     product: "물질 검색",
     calc: "공학 계산기",
     struct: "구조식 검색",
+    msds: "MSDS 16항목 보기",
     board: "요청 게시판",
     sources: "자료 출처",
     dev: "연구·개발",

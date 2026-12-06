@@ -1,6 +1,6 @@
 // 처음 화면(랜딩) — 실무자 대상 한국어 안내. 절 순서만 여기서 정한다.
-// 문구: landing_labels.jsx · 절: landing_hero(머리 + 예시 결과 판) / landing_stats(숫자 띠) / landing_discover(자주 찾는 물질·오늘의 물질)
-// / landing_feed_slot / landing_tools / landing_outputs / landing_jurisdictions / landing_steps / landing_faq / landing_paper(연구 논문 요약)
+// 문구: landing_labels.jsx · 절: landing_hero(머리 + 자주 찾는 물질 칸) / landing_stats(숫자 띠) / landing_discover(머리 오른쪽 자주 찾는 물질 칸) / landing_today(오늘의 물질)
+// / landing_pair(두 칸 줄) / landing_feed_slot / landing_tools / landing_outputs / landing_jurisdictions / landing_steps / landing_faq / landing_paper(연구 논문 요약)
 // / landing_sme / landing_disclaimer / landing_footer. 절 머리는 모두 landing_section_head.jsx 하나로 그린다.
 // 예전 영문 개발자 소개 절은 dev_overview.jsx(연구·개발 화면)로 옮겼다.
 
@@ -13,9 +13,15 @@
 //   숫자 띠 바로 아래로 올렸다. 머리 오른쪽 예시 판은 사고 소식 다음 절(LandingExampleSection)로 옮겼다.
 // 2026-12-06(디자인 표준 5.3): 절 순서는 그대로. 머리 왼쪽 정렬·점 격자 없음·H1 한 번(--t-3xl), 숫자 띠 → 자료 규모 한 줄,
 //   바로 가기 → 메뉴 4묶음 카드(아이콘 없음), 안내 절의 카드 격자 → 헤어라인 글 목록, 블록 사이 --s-8.
+// 2026-12-06(밀도 재구성): 빈 곳이 많다는 지적에 맞춰 다시 짰다. 이전 배치는 _legacy_landing_v1/.
+//   머리 = 왼쪽 검색 + 오른쪽 자주 찾는 물질(LandingDiscover 가 머리 오른쪽 칸이 됨) → 자료 규모 줄 → 바로 가기(4묶음 카드, 4열 격자)
+//   → 사고 소식 → [사용 방법 + 오늘의 물질 | 예시 결과] → [알려 주는 8가지 | 해외 규제 범위] → 사례 FAQ → 논문 → 무료 안내 → 면책.
+//   짧은 절은 두 칸 줄(LandingPair, landing_pair.jsx)로 묶는다. 내용·링크는 빠짐없이 남겼다.
+// 항목: 절 컴포넌트 하나 = 한 줄 전체, { k, cols, split } = 두 칸 줄(칸마다 절을 위에서 아래로 쌓음).
 const LANDING_SECTIONS = [
-  LandingHero, LandingStats, LandingTools, LandingDiscover, LandingFeedSlot, LandingExampleSection,
-  LandingOutputs, LandingJurisdictions, LandingSteps,
+  LandingHero, LandingStats, LandingTools, LandingFeedSlot,
+  { k: "how", cols: [[LandingSteps, LandingToday], [LandingExampleSection]], split: "5-7" },
+  { k: "scope", cols: [[LandingOutputs], [LandingJurisdictions]], split: "even" },
   LandingFaq, LandingPaper, LandingSmeNotice, LandingDisclaimer,
 ];
 // 2026-12-06: 바닥글은 모든 화면 공통 SiteFooter(site_footer.jsx, app.jsx)가 그린다 — LandingFooter(landing_footer.jsx)는 더 쓰지 않는다.
@@ -24,7 +30,9 @@ const LANDING_SECTIONS = [
 function Landing({ setView, views }) {
   return (
     <div className="ld-page">
-      {LANDING_SECTIONS.map((S, i) => <S key={i} setView={setView} views={views || []} />)}
+      {LANDING_SECTIONS.map((S, i) => (typeof S === "function"
+        ? <S key={i} setView={setView} views={views || []} />
+        : <LandingPair key={S.k || i} k={S.k} cols={S.cols} split={S.split} setView={setView} views={views || []} />))}
     </div>
   );
 }

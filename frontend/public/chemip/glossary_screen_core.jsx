@@ -147,6 +147,13 @@ function glGuideParts(guide) {
   return { use, faq, src: strs(g.src), empty: !use.length && !faq.length };
 }
 
+// "더 궁금한 점은 질문하기" 주소: 질문 화면(assistant)이 등록돼 있을 때만, 질문 칸에 용어 이름을 넣어 둔다(바로 묻지는 않음). 아니면 "".
+function glAskHref(entry, screens) {
+  const has = (screens || []).some(v => v && v.k === "assistant");
+  if (!entry || !has || typeof assistantHref !== "function") return "";
+  return assistantHref({ q: `${entry.shown.term} ` });
+}
+
 // 관련 용어(see) → 항목
 function glSeeEntries(entries, entry) {
   return glPicks(entries, ((entry && entry.see) || []).filter(k => k !== (entry && entry.key)));
@@ -188,6 +195,6 @@ function glAliases(entry, lang) {
 
 Object.assign(window, {
   GL_STATE_KEYS, glHomeState, glScreenState, glHasQuery, glSameState, glScreenMode, glListKey, glBackState, glNavPush, glScrollPlan, glListResults,
-  glPageLimit, glPageNext, glPicks, glSampleScore, glSamples, glCatTiles, glCalcsForTerm, glFormulaLines, glGuideParts,
+  glPageLimit, glPageNext, glPicks, glSampleScore, glSamples, glCatTiles, glCalcsForTerm, glFormulaLines, glGuideParts, glAskHref,
   glSeeEntries, glSameCat, glOtherName, glAliases,
 });

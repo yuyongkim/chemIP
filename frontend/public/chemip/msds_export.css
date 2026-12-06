@@ -2,8 +2,11 @@
    화면에서는 .me-print-root 를 숨기고, 인쇄 중(body.me-printing)에는 앱 화면을 숨기고 MSDS 문서만 찍는다. */
 
 .me-wrap { position: relative; display: inline-block; }
-.me-panel { position: absolute; right: 0; top: calc(100% + var(--unit) * 1.5); z-index: 30; width: min(560px, calc(100vw - var(--unit) * 8));
-  padding: calc(var(--unit) * 3); box-shadow: var(--shadow-2); background: var(--bg-elevated); }
+/* 펼침 창은 .panel 을 쓰지 않는다 — 물질 화면(.pd-sheet .panel)이 .panel 바탕을 투명으로 지워 뒤 글이 비쳤다(2026-12-06).
+   바탕·테두리·그림자는 nav.css 펼침 패널과 같은 토큰. z-index 20: 고정 탭 줄(15) 위, 머리 줄(30) 아래. */
+.me-panel { position: absolute; right: 0; top: calc(100% + var(--unit) * 1.5); z-index: 20; width: min(560px, calc(100vw - var(--unit) * 8));
+  padding: calc(var(--unit) * 3); background: var(--bg-elevated); color: var(--fg);
+  border: 1px solid var(--border); border-radius: var(--r-3); box-shadow: var(--shadow-2); }
 .me-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: calc(var(--unit) * 2); }
 .me-field { margin-top: calc(var(--unit) * 3); }
 .me-label { font-weight: 600; margin-bottom: calc(var(--unit) * 1.5); }

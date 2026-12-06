@@ -49,4 +49,17 @@ function useMsdsEnTable(chemId) {
     : Promise.resolve(null)), [chemId]);
 }
 
-Object.assign(window, { MSDS_SENTENCES_EN_URL, fetchMsdsSentencesEn, useMsdsSentencesEn, msdsTailBucket, fetchMsdsTailEn, useMsdsEnTable });
+// MSDS 값 줄을 화면 언어로 옮길 때 쓰는 묶음(msdsItemValue 의 ref) — 영어 화면에서만 H/P 문구표·문장표를 받는다(한국어 화면은 자료 문구 그대로).
+// MSDS 탭(product_msds.jsx)과 16항목 보기 화면(msds_reader_view.jsx)이 같이 쓴다.
+function useMsdsTextRef(selected) {
+  const phrases = useApi(() => (tr(false, true) ? fetchGhsPhrases() : Promise.resolve(null)), []).data;
+  const enTable = useMsdsEnTable(selected ? selected.chem_id : "").data;
+  return {
+    phrases,
+    sentences: enTable ? enTable.sentences : null,
+    terms: enTable ? enTable.terms : null,
+    nameEn: (selected && selected.name_en) || "",
+  };
+}
+
+Object.assign(window, { MSDS_SENTENCES_EN_URL, fetchMsdsSentencesEn, useMsdsSentencesEn, msdsTailBucket, fetchMsdsTailEn, useMsdsEnTable, useMsdsTextRef });

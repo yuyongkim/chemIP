@@ -64,7 +64,7 @@ function MsdsExportPanel({ selected, sections }) {
       <button type="button" className="btn sm" aria-expanded={open} disabled={!anyData} title={anyData ? "" : P.noData}
         onClick={() => setOpen(v => !v)}><Icon name="doc" size={12} /> {P.open}</button>
       {open && (
-        <div className="me-panel panel" role="dialog" aria-label={P.title}>
+        <div className="me-panel" role="dialog" aria-label={P.title}>
           <div className="me-panel-head">
             <b>{P.title}</b>
             <button type="button" className="btn sm ghost" onClick={() => setOpen(false)}>{P.close}</button>

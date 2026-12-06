@@ -21,6 +21,7 @@ const LANDING_DISCOVER_EN = {
     title: "Glossary, regulatory lists, statutes, calculators and safety tools",
     count: (n) => `${n}`,
     open: "Open",
+    termsLabel: "Frequently looked-up terms",
     terms: { flash_point: "Flash point", lfl: "LFL", designated_quantity: "Designated quantity", hazop: "HAZOP", psm: "PSM", twa: "TWA", msds: "SDS", ghs: "GHS" },
     groups: { substance: "Substances", reg: "Regulations", knowledge: "Knowledge", tools: "Tools & questions" },
     items: {

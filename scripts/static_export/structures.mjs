@@ -31,6 +31,11 @@ export const FP = { morgan: { radius: 2, nBits: 2048 }, pattern: { nBits: 2048 }
 export const STRUCT_FP_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const SVG_OPTS = { width: 240, height: 200, padding: 0.08, bondLineWidth: 1.6, addStereoAnnotation: false, clearBackground: false };
 const SVG_MAX_SMILES = 300;   // 이보다 긴 SMILES(고분자·단백질 조각)는 그림을 싣지 않는다(검색 목록에는 남긴다)
+// 작은 분자는 탄소에 글자를 단다(2026-12-06 사장님: 에틸렌 C=C 가 선 두 줄뿐이라 비어 보인다).
+// 규칙: 무거운 원자(H 를 뺀 원자, 조각 전부 합쳐)가 SMALL_MOL_MAX_HEAVY 개 이하이면 탄소마다 "C"+붙은 수소(CH₃·CH₂=CH₂·HC≡CH·H₃C–OH).
+// 4 = 메탄·에탄·에틸렌·아세틸렌·프로판·메탄올·에탄올·아세톤·뷰테인까지. 5개 이상(벤젠 등)은 평소의 뼈대 그림(탄소 글자 없음).
+// 전하·동위원소·라디칼이 있는 탄소는 RDKit 이 이미 글자(전하 표시 포함)를 달므로 건드리지 않는다.
+const SMALL_MOL_MAX_HEAVY = 4;
 const CAS_RE = /^\d{2,7}-\d{2}-\d$/;
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
@@ -86,6 +91,45 @@ export function compactSvg(svg) {
   return s.replace(/(<svg[^>]*>)/, `$1<style>${css}</style>`).replace(/\s*\n\s*/g, " ").replace(/>\s+</g, "><").trim();
 }
 
+// 뼈대 그림(글자 없는 RDKit SVG)의 결합 선 "bond-k atom-a atom-b" 첫 선의 양 끝 → 원자 번호별 x 좌표
+export function svgAtomX(svg) {
+  const xs = {};
+  const re = /class='bond-\d+ atom-(\d+) atom-(\d+)' d='M ([-\d.]+),[-\d.]+ L ([-\d.]+),/g;
+  for (const m of svg.matchAll(re)) {
+    if (!(m[1] in xs)) xs[m[1]] = Number(m[3]);
+    if (!(m[2] in xs)) xs[m[2]] = Number(m[4]);
+  }
+  return xs;
+}
+
+// RDKit commonchem JSON(mol.get_json()) + 뼈대 그림 → 그리기 옵션 atomLabels {원자 번호: "CH<sub>2</sub>"} 또는 null(규칙 밖).
+// 결합이 하나뿐인 탄소가 오른쪽으로 이어지면 수소를 앞에 쓴다(H₂C=CH₂, H₃C–OH — RDKit 이 제 글자에 하는 것과 같게).
+export function smallMolAtomLabels(molJson, plainSvg = "") {
+  const m = (JSON.parse(molJson).molecules || [])[0];
+  const atoms = (m && m.atoms) || [];
+  if (!atoms.length || atoms.length > SMALL_MOL_MAX_HEAVY) return null;
+  const nbrs = atoms.map(() => []);
+  for (const b of m.bonds || []) { const [a, c] = b.atoms; nbrs[a].push(c); nbrs[c].push(a); }
+  const xs = svgAtomX(plainSvg);
+  const labels = {};
+  atoms.forEach((a, i) => {
+    if ((a.z ?? 6) !== 6 || a.chg || a.isotope || a.nRad) return;
+    const h = a.impHs || 0;
+    const hs = h === 0 ? "" : h === 1 ? "H" : `H<sub>${h}</sub>`;
+    const j = nbrs[i].length === 1 ? nbrs[i][0] : -1;
+    const hFirst = h > 0 && j >= 0 && xs[i] != null && xs[j] != null && xs[j] - xs[i] > 1;
+    labels[i] = hFirst ? `${hs}C` : `C${hs}`;
+  });
+  return Object.keys(labels).length ? labels : null;
+}
+
+// 물질 하나의 SVG(compactSvg 전) — 작은 분자는 글자 없는 그림에서 좌우를 보고 탄소 글자를 달아 다시 그린다
+export function drawSvg(mol) {
+  const plain = mol.get_svg_with_highlights(JSON.stringify(SVG_OPTS));
+  const atomLabels = smallMolAtomLabels(mol.get_json(), plain);
+  return atomLabels ? mol.get_svg_with_highlights(JSON.stringify({ ...SVG_OPTS, atomLabels })) : plain;
+}
+
 function factsCards() {
   const out = new Map();
   for (const f of fs.readdirSync(FACTS_DIR)) {
@@ -107,7 +151,7 @@ async function main() {
   const structures = {};
   const rows = [], pats = [];
   const report = { rdkit: RD.version(), facts: cards.size, withCid: 0, withSmiles: 0, parsed: 0, failed: [], svg: 0, svgSkippedLong: 0 };
-  const morganJ = JSON.stringify(FP.morgan), patJ = JSON.stringify(FP.pattern), svgJ = JSON.stringify(SVG_OPTS);
+  const morganJ = JSON.stringify(FP.morgan), patJ = JSON.stringify(FP.pattern);
   for (const [cas, card] of [...cards].sort((a, b) => a[0].localeCompare(b[0]))) {
     const cid = cmap[cas];
     if (!cid) continue;
@@ -121,7 +165,7 @@ async function main() {
       if (!mol || !mol.is_valid()) { report.failed.push(cas); continue; }
       report.parsed++;
       const entry = { smiles: s.smiles };
-      if (s.smiles.length <= SVG_MAX_SMILES) { entry.svg = compactSvg(mol.get_svg_with_highlights(svgJ)); report.svg++; }
+      if (s.smiles.length <= SVG_MAX_SMILES) { entry.svg = compactSvg(drawSvg(mol)); report.svg++; }
       else report.svgSkippedLong++;
       structures[cas] = entry;
       rows.push([cas, card.link, card.ko, card.en, s.smiles, card.ikey || s.inchikey || "",

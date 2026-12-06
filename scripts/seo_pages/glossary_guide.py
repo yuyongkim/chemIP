@@ -35,12 +35,14 @@ def practice_html(g: dict | None, L: dict) -> str:
             + "".join(f"<li>{esc(u)}</li>" for u in g["use"]) + "</ul>" + src)
 
 
-def faq_html(g: dict | None, L: dict) -> str:
-    """'자주 묻는 질문' section body (id="faq"): each question an <h3>, its answer a <p>. Empty -> ''."""
+def faq_html(g: dict | None, L: dict, ask_href: str = "") -> str:
+    """'자주 묻는 질문' section body (id="faq"): each question an <h3>, its answer a <p>, then the "ask more" link to the
+    app assistant (ask_href, question box seeded with the term) when given. Empty -> ''."""
     if not g or not g["faq"]:
         return ""
     return (f'<h2 id="faq">{esc(L["faq"])}</h2>'
-            + "".join(f'<h3>{esc(x["q"])}</h3><p>{esc(x["a"])}</p>' for x in g["faq"]))
+            + "".join(f'<h3>{esc(x["q"])}</h3><p>{esc(x["a"])}</p>' for x in g["faq"])
+            + (f'<p class="gx-ask"><a href="{esc(ask_href)}" rel="nofollow">{esc(L["ask_more"])}</a></p>' if ask_href else ""))
 
 
 def faq_ld(g: dict | None, lang: str, path: str) -> dict | None:

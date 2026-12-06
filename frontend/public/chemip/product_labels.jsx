@@ -69,7 +69,6 @@ const PRODUCT_LABELS_KO = {
     irritant: "자극성",
     hazard: "유해성 있음",
     msdsAvailable: "MSDS 있음",
-    openFull: "전체 상세페이지 열기 (MSDS 전문 · 규제)",
     stats: {
       msds: { m: "MSDS", sub: "KOSHA 항목" },
       cas: { m: "CAS", sub: "등록번호" },

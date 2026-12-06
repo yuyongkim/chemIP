@@ -248,7 +248,7 @@ def term_page(e: dict, data: dict, ctx: dict, lang: str, updated: str) -> str:
         sheet_kit.sheet(
             head
             + sheet_kit.sec(glossary_guide.practice_html(g, L))
-            + sheet_kit.sec(glossary_guide.faq_html(g, L), "gx-faq")
+            + sheet_kit.sec(glossary_guide.faq_html(g, L, urls.with_lang(config.app_assistant_link(f"{term} "), lang)), "gx-faq")
             + sheet_kit.sec(_formulas(e, ctx, L, lang))
             + sheet_kit.sec(_kosha_guides(e, ctx, L, lang))
             + sheet_kit.sec(_related(e, GL, L, ctx["by_key"], data.get("calc_names", {}), lang, ctx["calc_keys"]))
