@@ -1,7 +1,7 @@
 // (b) Browser-side trade-controls assembly (static_trade_assembly.jsx via api_static.jsx) vs the live production API.
-// Data: the pilot out/ folder (default; only CAS in the pilot sample, served under the contract paths by
-// pilot_contract_shim.cjs) or the exporter output (--layout contract --data E:/dev-cache/chemip-static/out, CAS pages
-// present so far). Also compares the static international / kr-permit-context answers and some chemical-detail files.
+// Data: the exporter output (default, --layout contract --data E:/dev-cache/chemip-static/out, CAS pages present so far)
+// or the old pilot out/ folder (--layout pilot; only CAS in the pilot sample, served under the contract paths by
+// pilot_contract_shim.cjs). Also compares the static international / kr-permit-context answers and some chemical-detail files.
 // The live API is production: requests are sequential, at most 2 per second.
 //
 //   node frontend/scripts/tests/test_static_trade.cjs [--layout pilot|contract] [--data DIR] [--n 50] [--details 20] [--api URL]
@@ -22,7 +22,8 @@ function arg(name, dflt) {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : dflt;
 }
-const LAYOUT = arg("--layout", "pilot");
+// 기본은 운영에 올리는 내보내기(contract). pilot(2026-10-27 표본 폴더)은 그 뒤 자료가 바뀌어 낡았다 — 2026-12-06 아세톤 규제 목록 19 != 23 은 pilot 만의 차이였다.
+const LAYOUT = arg("--layout", "contract");
 const DATA = arg("--data", LAYOUT === "pilot" ? "E:/dev-cache/chemip-static-pilot/out" : "E:/dev-cache/chemip-static/out");
 const API = arg("--api", "http://127.0.0.1:7011/api");
 const N = Number(arg("--n", 50));

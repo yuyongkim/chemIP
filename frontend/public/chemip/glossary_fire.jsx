@@ -302,11 +302,11 @@ const GLOSSARY_FIRE_KO = {
   gas_group: {
     term: "가스 그룹 (IIA·IIB·IIC)",
     alias: ["폭발등급", "가스 등급", "IIA", "IIB", "IIC"],
-    def: "폭발성 가스를 화염 전파의 어려움으로 나눈 그룹입니다. MESG 기준으로 IIA는 0.9 mm 초과(프로페인 등), IIB는 0.5~0.9 mm(에틸렌 등), IIC는 0.5 mm 미만(수소, 아세틸렌 등)입니다. IIC용 기기는 IIA·IIB에도 쓸 수 있습니다. 탄광 메탄은 그룹 I입니다.",
+    def: "폭발성 가스를 화염 전파의 어려움으로 나눈 그룹입니다. MESG 기준으로 IIA는 0.9 mm 이상(프로페인 등), IIB는 0.5 mm 초과 0.9 mm 미만(에틸렌 등), IIC는 0.5 mm 이하(수소, 아세틸렌 등)입니다. KOSHA C-C-32-2026은 IIB를 ‘0.5 mm 이상 0.9 mm 미만’으로 적고 있어 0.5 mm 경계 표기가 IEC와 다릅니다. IIC용 기기는 IIA·IIB에도 쓸 수 있습니다. 탄광 메탄은 그룹 I입니다.",
     exams: ["pse", "hm"],
     see: ["mesg", "explosion_proof_d", "temp_class"],
     src: "std",
-    ref: "IEC 60079-20-1",
+    ref: "IEC 60079-20-1; KOSHA C-C-32-2026",
   },
   temp_class: {
     term: "온도등급 (T1~T6)",
@@ -417,11 +417,11 @@ const GLOSSARY_FIRE_KO = {
   burgess_wheeler: {
     term: "Burgess–Wheeler 법칙",
     alias: ["버제스-휠러", "Burgess-Wheeler"],
-    def: "포화 탄화수소에서 연소 하한 L(vol%)과 몰당 연소열 Q(kcal/mol)의 곱이 거의 일정해 L × Q ≈ 1,050이라는 경험식입니다. 온도에 따른 연소 한계 보정 LFL_T = LFL₂₅ − 0.75(T − 25)/ΔHc, UFL_T = UFL₂₅ + 0.75(T − 25)/ΔHc도 같은 이름으로 부릅니다.",
+    def: "포화 탄화수소에서 연소 하한 L(vol%)과 몰당 연소열 Q(kcal/mol)의 곱이 거의 일정해 L × Q ≈ 1,050이라는 경험식입니다. 온도에 따른 연소 한계 보정 LFL_T = LFL₂₅ − 0.75(T − 25)/ΔHc, UFL_T = UFL₂₅ + 0.75(T − 25)/ΔHc도 같은 이름으로 부릅니다. KOSHA D-46-2013은 이를 곱셈형 LFL_T = LFL₂₅[1 − 0.75(T − 25)/ΔHc], UFL_T = UFL₂₅[1 + 0.75(T − 25)/ΔHc]로 적습니다.",
     exams: ["pse"],
     see: ["lfl", "ufl", "jones_eq"],
     src: "std",
-    ref: "Crowl & Louvar, Chemical Process Safety, ch. 6",
+    ref: "Crowl & Louvar, Chemical Process Safety, ch. 6; KOSHA D-46-2013",
   },
   jones_eq: {
     term: "Jones 식",

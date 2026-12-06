@@ -2,54 +2,71 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<!-- /chemip 와 /chemip/ 어느 주소로 열어도 상대 경로(tokens.css 등)가 /chemip/ 아래에서 읽히게 한다 -->
+<!-- 원본(개발용)·PC 화면은 /chemip/ 아래 상대 경로(tokens.css 등)로 읽는다. 배포 화면은 주소가 / 이므로
+     deploy/cloudflare/assemble/ui.mjs 가 아래 base 를 "/" 로 바꾸고 상대 src·href 앞에 chemip/ 를 붙인다
+     (화면 안 링크 ?view=… → /?view=…). 화면이 실행 중에 읽는 파일은 chemipAsset()(static_config.jsx)로 /chemip/ 에서 읽는다 -->
 <base href="/chemip/" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>ChemIP | 화학물질 MSDS·규제·인허가·수출입 통합 조회</title>
 <meta name="description" content="화학물질의 MSDS, 국내외 규제, 인허가, 수출입 통제를 CAS 번호로 한 번에 조회하는 무료 통합 도구. 한국과 미국을 포함한 51개 상대국 규제를 가입 없이 확인하세요." />
 <meta name="robots" content="index, follow" />
-<link rel="canonical" href="https://chemip.yule.pics/chemip" />
-<!-- 같은 화면의 한국어·영어 주소(?lang=en, lang.jsx). 영어 화면은 app_meta.jsx 가 canonical 을 ?lang=en 으로 바꾼다 -->
-<link rel="alternate" hreflang="ko" href="https://chemip.yule.pics/chemip" />
-<link rel="alternate" hreflang="en" href="https://chemip.yule.pics/chemip?lang=en" />
-<link rel="alternate" hreflang="x-default" href="https://chemip.yule.pics/chemip" />
+<!-- 네이버 서치어드바이저 소유 확인: 앞은 옛 chemip.yule.pics 사이트, 뒤는 chemip.org 사이트(2026-11-29) -->
+<meta name="naver-site-verification" content="ba0fdf553ce84613dc4661b6822cc111f0907c86" />
+<meta name="naver-site-verification" content="7ee0ca7c703c9ddc742de526c0db8c322b5f9d60" />
+<link rel="canonical" href="https://chemip.org/" />
+<!-- 서버가 보내는 이 HTML 은 언어와 관계없이 한국어다. 영어 짝은 ?lang=en 이 아니라 정적 영어 허브(scripts/seo_pages, sitemap 과 같은 값). canonical 은 늘 /(app_meta.jsx) -->
+<link rel="alternate" hreflang="ko" href="https://chemip.org/" />
+<link rel="alternate" hreflang="en" href="https://chemip.org/en/cas/" />
+<link rel="alternate" hreflang="x-default" href="https://chemip.org/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="ChemIP" />
 <meta property="og:locale" content="ko_KR" />
-<meta property="og:url" content="https://chemip.yule.pics/chemip" />
+<meta property="og:url" content="https://chemip.org/" />
 <meta property="og:title" content="ChemIP | 화학물질 MSDS·규제·인허가·수출입 통합 조회" />
 <meta property="og:description" content="화학물질의 MSDS, 국내외 규제, 인허가, 수출입 통제를 CAS 번호로 한 번에 조회하는 무료 통합 도구. 한국과 미국을 포함한 51개 상대국 규제를 다룹니다." />
 <meta name="twitter:card" content="summary" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"ChemIP","url":"https://chemip.yule.pics/chemip","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"화학물질 MSDS·국내외 규제·인허가·수출입 통제 통합 조회 도구"}
+{"@context":"https://schema.org","@type":"WebApplication","name":"ChemIP","url":"https://chemip.org/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"화학물질 MSDS·국내외 규제·인허가·수출입 통제 통합 조회 도구"}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
 <!-- 한글·영문 본문 글꼴: Pretendard GOV(정부 디지털 서비스 표준 KRDS 와 같은 글꼴, SIL OFL). 외부 CDN 대신 vendor 사본 -->
 <link rel="stylesheet" href="vendor/fonts/pretendard-gov/pretendardvariable-gov-dynamic-subset.css">
-<link rel="stylesheet" href="tokens.css?v=20261031chart" />
-<link rel="stylesheet" href="app.css?v=20261030fam2" />
-<link rel="stylesheet" href="trade_controls.css?v=20261025u" />
+<link rel="stylesheet" href="tokens.css?v=20261206clr" />
+<link rel="stylesheet" href="app.css?v=20261206nav" />
+<link rel="stylesheet" href="trade_controls.css?v=20261206ds" />
 <link rel="stylesheet" href="paper.css?v=20261027m2" />
 <link rel="stylesheet" href="benchmark.css?v=20261030lang" />
 <link rel="stylesheet" href="feedback.css?v=20261025c" />
 <link rel="stylesheet" href="about.css?v=20261027s" />
-<link rel="stylesheet" href="checklist_print.css?v=20261031ghs" />
-<link rel="stylesheet" href="landing.css?v=20261031recent" />
-<link rel="stylesheet" href="product_detail.css?v=20261101ra" />
-<link rel="stylesheet" href="product_search.css?v=20261031pf" />
-<link rel="stylesheet" href="product_views.css?v=20261031prtr" />
-<link rel="stylesheet" href="calc.css?v=20261031rmp" />
+<link rel="stylesheet" href="checklist_print.css?v=20261203fit2" />
+<link rel="stylesheet" href="msds_export.css?v=20261206bg" />
+<link rel="stylesheet" href="msds_reader.css?v=20261206msr2" />
+<link rel="stylesheet" href="landing.css?v=20261206clr2" />
+<link rel="stylesheet" href="landing_hero.css?v=20261206clr" />
+<link rel="stylesheet" href="product_detail.css?v=20261206ds" />
+<link rel="stylesheet" href="product_sheet.css?v=20261206t3" />
+<link rel="stylesheet" href="product_search.css?v=20261206gx" />
+<link rel="stylesheet" href="glossary.css?v=20261206faq" />
+<link rel="stylesheet" href="product_views.css?v=20261206ds" />
+<link rel="stylesheet" href="calc.css?v=20261206ds" />
+<link rel="stylesheet" href="struct.css?v=20261205st4" />
 <link rel="stylesheet" href="term_hint.css?v=20261030calc2" />
+<link rel="stylesheet" href="assistant.css?v=20261206ask" />
+<link rel="stylesheet" href="nav.css?v=20261206nav" />
 </head>
 <body>
 <div id="app-root">
-  <main style="max-width:720px;margin:0 auto;padding:56px 20px;font-family:'Pretendard GOV Variable',system-ui,sans-serif;line-height:1.7;color:#1a1a1a">
-    <h1 style="font-size:1.6rem;margin:0 0 16px">ChemIP — 화학물질 MSDS·규제·인허가·수출입 통합 조회</h1>
+  <main class="static-intro">
+    <h1>ChemIP — 화학물질 MSDS·규제·인허가·수출입 통합 조회</h1>
     <p>ChemIP는 화학물질의 물질안전보건자료(MSDS), 국내외 규제와 인허가, 수출입 통제 정보를 CAS 번호로 한 번에 조회하는 무료 도구입니다. 가입 없이 사용할 수 있습니다.</p>
     <p>한국은 물론 미국을 포함한 51개 상대국의 규제를 함께 다룹니다. 규제 전담 인력이 없는 실무자도 바로 확인할 수 있도록 공신력 있는 출처(공공데이터포털 MSDS, 특허청 KIPRIS, KOTRA 무역정보 등)를 정리해 보여 줍니다.</p>
-    <p style="color:#666;font-size:.9rem">화면이 보이지 않으면 브라우저의 JavaScript를 켜 주세요.</p>
+    <!-- 검색엔진·무JS 방문자용 물질 요약 정적 페이지 입구(scripts/seo_pages). 앱이 뜨면 이 블록은 대체된다 -->
+    <p><a href="/cas/">물질별 규제·수출입·MSDS 요약</a> · <a href="/en/cas/" hreflang="en" lang="en">Chemical regulations, trade and MSDS by substance (English)</a></p>
+    <p><a href="/glossary/">화학안전·규제 용어사전</a> · <a href="/en/glossary/" hreflang="en" lang="en">Chemical safety and regulation glossary (English)</a></p>
+    <p lang="en">ChemIP is a free lookup tool for chemical safety data sheets (MSDS), Korean and foreign regulations, permits and import/export controls by CAS number. No sign-up is needed. English summaries are in the <a href="/en/cas/" hreflang="en">substance index</a> and the <a href="/en/glossary/" hreflang="en">glossary</a>.</p>
+    <p class="static-intro-note">화면이 보이지 않으면 브라우저의 JavaScript를 켜 주세요.</p>
   </main>
 </div>
 
@@ -59,19 +76,21 @@
 <script src="vendor/d3-array.min.js" integrity="sha384-VpKMdU+TlpggHFip46tJ/xkFUs8NFBwLqUMo3+3uiu411lU6eUQYsHVU+JFpA5ja"></script>
 <script src="vendor/d3-geo.min.js" integrity="sha384-4qk6ygXWBnqF5p3gQFIT+65O4jUmOq8k2EDKY5qRBhWzv+m5tc1EKUWP96o4FbA6"></script>
 <script src="vendor/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67"></script>
-<script type="text/babel" src="lang.jsx?v=20261030l1"></script>
-<script type="text/babel" src="data.jsx?v=20261030en"></script>
-<script type="text/babel" src="data_en.jsx?v=20261030en"></script>
-<script type="text/babel" src="primitives.jsx?v=20261027m1"></script>
-<script type="text/babel" src="app_labels.jsx?v=20261031apl"></script>
-<script type="text/babel" src="app_labels_en.jsx?v=20261031apl"></script>
-<script type="text/babel" src="landing_labels.jsx?v=20261030us"></script>
-<script type="text/babel" src="landing_labels_en.jsx?v=20261030us"></script>
-<script type="text/babel" src="product_labels.jsx?v=20261101cat"></script>
-<script type="text/babel" src="product_labels_en.jsx?v=20261101cat"></script>
+<script type="text/babel" src="geo_lang_core.jsx?v=20261206geo"></script>
+<script type="text/babel" src="lang.jsx?v=20261206geo"></script>
+<script type="text/babel" src="lang_geo_trace.jsx?v=20261206geo"></script>
+<script type="text/babel" src="data.jsx?v=20261206fx"></script>
+<script type="text/babel" src="data_en.jsx?v=20261206fx"></script>
+<script type="text/babel" src="primitives.jsx?v=20261205st"></script>
+<script type="text/babel" src="app_labels.jsx?v=20261206msr"></script>
+<script type="text/babel" src="app_labels_en.jsx?v=20261206msr"></script>
+<script type="text/babel" src="landing_labels.jsx?v=20261205hd"></script>
+<script type="text/babel" src="landing_labels_en.jsx?v=20261205hd"></script>
+<script type="text/babel" src="product_labels.jsx?v=20261206msr"></script>
+<script type="text/babel" src="product_labels_en.jsx?v=20261206msr"></script>
 <script type="text/babel" src="panel_title.jsx?v=20261030lang"></script>
 <script type="text/babel" src="section_heading.jsx?v=20261030lang"></script>
-<script type="text/babel" src="static_config.jsx?v=20261101eu"></script>
+<script type="text/babel" src="static_config.jsx?v=20261206img"></script>
 <script type="text/babel" src="static_aliases.jsx?v=20261027st"></script>
 <script type="text/babel" src="static_search_index.jsx?v=20261027st"></script>
 <script type="text/babel" src="static_search.jsx?v=20261027st"></script>
@@ -87,89 +106,134 @@
 <script type="text/babel" src="api_origin.jsx?v=20261028x"></script>
 <script type="text/babel" src="api_chemicals.jsx?v=20261101nm"></script>
 <script type="text/babel" src="api_content.jsx?v=20261028x"></script>
-<script type="text/babel" src="api_regulations.jsx?v=20261101cat"></script>
+<script type="text/babel" src="api_regulations.jsx?v=20261205kt"></script>
 <script type="text/babel" src="intl_merge.jsx?v=20261101ra"></script>
 <script type="text/babel" src="intl_reg_add.jsx?v=20261101jp"></script>
 <script type="text/babel" src="api_static_intl.jsx?v=20261101ra"></script>
 <script type="text/babel" src="api_intl.jsx?v=20261101ra"></script>
-<script type="text/babel" src="reach_labels.jsx?v=20261101ra"></script>
-<script type="text/babel" src="reach_labels_en.jsx?v=20261101ra"></script>
+<script type="text/babel" src="reach_labels.jsx?v=v20261102r2"></script>
+<script type="text/babel" src="reach_labels_en.jsx?v=v20261102r2"></script>
 <script type="text/babel" src="reach_format.jsx?v=20261101ra"></script>
 <script type="text/babel" src="intl_reach.jsx?v=20261101ra"></script>
 <script type="text/babel" src="api_reach.jsx?v=20261101ra"></script>
 <script type="text/babel" src="api_integrations.jsx?v=20261030pv"></script>
-<script type="text/babel" src="api_trade.jsx?v=20261028x"></script>
-<script type="text/babel" src="api_ai.jsx?v=20261027m1"></script>
+<script type="text/babel" src="api_trade.jsx?v=20261129root"></script>
+<script type="text/babel" src="api_scale.jsx?v=20261129ld2"></script>
+<script type="text/babel" src="api_ai.jsx?v=20261118en"></script>
 <script type="text/babel" src="api_feedback.jsx?v=20261027m1"></script>
 <script type="text/babel" src="api_discovery.jsx?v=20261031disc"></script>
 <script type="text/babel" src="api_patents_static.jsx?v=20261028pm"></script>
-<script type="text/babel" src="product.jsx?v=20261101nm"></script>
+<script type="text/babel" src="product.jsx?v=20261203menu"></script>
 <script type="text/babel" src="product_search_helpers.jsx?v=20261101nm"></script>
 <script type="text/babel" src="product_search_hero.jsx?v=20261027m2"></script>
 <script type="text/babel" src="product_search_results.jsx?v=20261030en"></script>
 <script type="text/babel" src="product_search_cards.jsx?v=20261027m2"></script>
 <script type="text/babel" src="product_search.jsx?v=20261027m2"></script>
 <script type="text/babel" src="chem_name_core.jsx?v=20261101nm"></script>
-<script type="text/babel" src="product_msds_helpers.jsx?v=20261101nm"></script>
-<script type="text/babel" src="product_detail.jsx?v=20261101cat"></script>
-<script type="text/babel" src="product_chem_header.jsx?v=20261101nm"></script>
+<script type="text/babel" src="product_msds_helpers.jsx?v=20261202ko"></script>
+<script type="text/babel" src="msds_item_labels.jsx?v=20261118en"></script>
+<script type="text/babel" src="msds_item_labels_en.jsx?v=20261118en"></script>
+<script type="text/babel" src="msds_en_helpers.jsx?v=20261122dl"></script>
+<script type="text/babel" src="product_tab_panels.jsx?v=20261206ds"></script>
+<script type="text/babel" src="product_detail.jsx?v=20261206ds"></script>
+<script type="text/babel" src="product_section.jsx?v=20261206ds"></script>
+<script type="text/babel" src="chem_header_core.jsx?v=20261206t3"></script>
+<script type="text/babel" src="chem_header_ids.jsx?v=20261206ds"></script>
+<script type="text/babel" src="chem_header_hazard.jsx?v=20261206img"></script>
+<script type="text/babel" src="chem_structure.jsx?v=20261206sf"></script>
+<script type="text/babel" src="chem_header_side.jsx?v=20261206img"></script>
+<script type="text/babel" src="chem_header_regs.jsx?v=20261206ds"></script>
+<script type="text/babel" src="chem_header_source.jsx?v=20261206ds"></script>
+<script type="text/babel" src="chem_header_tally.jsx?v=20261206t3"></script>
+<script type="text/babel" src="chem_header_fact.jsx?v=20261206t3"></script>
+<script type="text/babel" src="chem_header_actions.jsx?v=20261206msr"></script>
+<script type="text/babel" src="product_chem_header.jsx?v=20261206t3"></script>
 <script type="text/babel" src="naver_results.jsx?v=20261027m2"></script>
 <script type="text/babel" src="kipris_link_only.jsx?v=20261030lang"></script>
 <script type="text/babel" src="product_tab_helpers.jsx?v=20261027m1"></script>
-<script type="text/babel" src="ghs_labels.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_labels_en.jsx?v=20261031ghs"></script>
+<script type="text/babel" src="ghs_labels.jsx?v=20261203fit"></script>
+<script type="text/babel" src="ghs_labels_en.jsx?v=20261203fit"></script>
 <script type="text/babel" src="ghs_helpers.jsx?v=20261031ghs"></script>
 <script type="text/babel" src="ghs_label_url.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_label_build.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="api_ghs.jsx?v=20261031ghs"></script>
+<script type="text/babel" src="ghs_label_build.jsx?v=20261203fit"></script>
+<script type="text/babel" src="api_ghs.jsx?v=20261129root"></script>
+<script type="text/babel" src="api_msds_en.jsx?v=20261206msr"></script>
 <script type="text/babel" src="ghs_label_store.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_pictogram_row.jsx?v=20261031ghs"></script>
+<script type="text/babel" src="ghs_pictogram_row.jsx?v=20261206img"></script>
 <script type="text/babel" src="ghs_msds_pictograms.jsx?v=20261031ghs"></script>
 <script type="text/babel" src="ghs_label_link.jsx?v=20261031ghs"></script>
 <script type="text/babel" src="ghs_label_sheet_line.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_label_sheet.jsx?v=20261031ghs"></script>
+<script type="text/babel" src="ghs_label_sheet.jsx?v=20261203fit"></script>
 <script type="text/babel" src="ghs_label_fit.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_label_preview.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_label_pict_picker.jsx?v=20261031ghs"></script>
+<script type="text/babel" src="ghs_label_text_fit.jsx?v=20261203fit"></script>
+<script type="text/babel" src="ghs_label_preview.jsx?v=20261203fit"></script>
+<script type="text/babel" src="ghs_label_pict_picker.jsx?v=20261206img"></script>
 <script type="text/babel" src="ghs_label_statement_field.jsx?v=20261031ghs"></script>
 <script type="text/babel" src="ghs_label_supplier_fields.jsx?v=20261031ghs"></script>
 <script type="text/babel" src="ghs_label_form.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_label_print.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_label_toolbar.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_label_status.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="ghs_label_view.jsx?v=20261031ghs"></script>
-<script type="text/babel" src="product_msds.jsx?v=20261031ghs"></script>
+<script type="text/babel" src="ghs_label_print.jsx?v=20261203fit"></script>
+<script type="text/babel" src="ghs_label_toolbar.jsx?v=20261203fit"></script>
+<script type="text/babel" src="ghs_label_status.jsx?v=20261203fit"></script>
+<script type="text/babel" src="ghs_label_view.jsx?v=20261203fit"></script>
+<!-- MSDS 내려받기(PDF·Word, 항목 선택) -->
+<script type="text/babel" src="msds_export_labels.jsx?v=20261122dl"></script>
+<script type="text/babel" src="msds_export_labels_en.jsx?v=20261122dl"></script>
+<script type="text/babel" src="msds_export_data.jsx?v=20261122dl"></script>
+<script type="text/babel" src="api_msds_export.jsx?v=20261122dl"></script>
+<script type="text/babel" src="msds_export_doc.jsx?v=20261122dl"></script>
+<script type="text/babel" src="zip_store.jsx?v=20261122dl"></script>
+<script type="text/babel" src="msds_export_docx_xml.jsx?v=20261122dl"></script>
+<script type="text/babel" src="msds_export_docx.jsx?v=20261129root"></script>
+<script type="text/babel" src="msds_export_print.jsx?v=20261122dl"></script>
+<script type="text/babel" src="msds_export_panel.jsx?v=20261206bg"></script>
+<!-- MSDS 탭 "KOSHA 원문 보기" -->
+<script type="text/babel" src="msds_kosha_data.jsx?v=20261202ko"></script>
+<script type="text/babel" src="msds_kosha_link.jsx?v=20261202ko"></script>
+<script type="text/babel" src="msds_section_rows.jsx?v=20261206msr2"></script>
+<script type="text/babel" src="product_msds.jsx?v=20261206msr"></script>
+<!-- MSDS 16항목 보기 화면(?view=msds, msds_reader_view.jsx) -->
+<script type="text/babel" src="msds_reader_labels.jsx?v=20261206msr"></script>
+<script type="text/babel" src="msds_reader_labels_en.jsx?v=20261206msr"></script>
+<script type="text/babel" src="msds_reader_url.jsx?v=20261206msr"></script>
+<script type="text/babel" src="api_msds_reader.jsx?v=20261206msr"></script>
+<script type="text/babel" src="msds_reader_toc.jsx?v=20261206msr"></script>
+<script type="text/babel" src="msds_reader_section.jsx?v=20261206msr"></script>
+<script type="text/babel" src="msds_reader_head.jsx?v=20261206msr"></script>
+<script type="text/babel" src="msds_reader_view.jsx?v=20261206msr"></script>
 <script type="text/babel" src="patent_mapping_labels.jsx?v=20261030en"></script>
 <script type="text/babel" src="patent_mapping_labels_en.jsx?v=20261030en"></script>
 <script type="text/babel" src="product_patent_mapping_helpers.jsx?v=20261030en"></script>
 <script type="text/babel" src="patent_mapping_filter.jsx?v=20261028pm"></script>
 <script type="text/babel" src="patent_mapping_jurisdictions.jsx?v=20261028pm"></script>
 <script type="text/babel" src="patent_mapping_years.jsx?v=20261028pm"></script>
-<script type="text/babel" src="patent_mapping_list.jsx?v=20261028pm"></script>
+<script type="text/babel" src="patent_mapping_list.jsx?v=20261206t3"></script>
 <script type="text/babel" src="patent_mapping_pager.jsx?v=20261028pm"></script>
 <script type="text/babel" src="product_patent_mapping.jsx?v=20261028pm"></script>
-<script type="text/babel" src="product_patents.jsx?v=20261028pm"></script>
+<script type="text/babel" src="product_patents.jsx?v=20261206t3"></script>
 <script type="text/babel" src="product_market.jsx?v=20261027m1"></script>
 <script type="text/babel" src="product_guides.jsx?v=20261030en"></script>
 <script type="text/babel" src="product_ai.jsx?v=20261030en"></script>
 <script type="text/babel" src="product_regulation_state.jsx?v=20261027m1"></script>
 <script type="text/babel" src="product_intl_reach.jsx?v=20261101ra"></script>
-<script type="text/babel" src="product_regulation_eu.jsx?v=20261101ra"></script>
-<script type="text/babel" src="product_regulation_us.jsx?v=20261027m1"></script>
-<script type="text/babel" src="product_regulation_side.jsx?v=20261027m1"></script>
-<script type="text/babel" src="product_regulation.jsx?v=20261101ra"></script>
+<script type="text/babel" src="product_regulation_eu.jsx?v=20261205hd"></script>
+<script type="text/babel" src="product_regulation_us.jsx?v=20261205hd"></script>
+<script type="text/babel" src="product_regulation_side.jsx?v=20261205kt"></script>
+<script type="text/babel" src="intel_source_links.jsx?v=20261205hd3"></script>
+<script type="text/babel" src="product_regulation.jsx?v=20261205hd"></script>
 <script type="text/babel" src="use_in_view.jsx?v=20261027m1"></script>
-<script type="text/babel" src="section_anchor.jsx?v=20261101cat"></script>
-<script type="text/babel" src="product_format.jsx?v=20261027m1"></script>
-<script type="text/babel" src="product_handlers.jsx?v=20261031prtr"></script>
+<script type="text/babel" src="section_anchor.jsx?v=20261206lc"></script>
+<script type="text/babel" src="product_format.jsx?v=20261206t3"></script>
+<script type="text/babel" src="pd_table_core.jsx?v=20261206t3"></script>
+<script type="text/babel" src="pd_table_more.jsx?v=20261206t3"></script>
+<script type="text/babel" src="product_handlers.jsx?v=20261206t3"></script>
 <script type="text/babel" src="intl_regions.jsx?v=20261030en"></script>
 <script type="text/babel" src="product_thresholds.jsx?v=20261030en"></script>
 <script type="text/babel" src="product_provisions.jsx?v=20261030pv"></script>
-<script type="text/babel" src="intl_world.jsx?v=20261027m1"></script>
-<script type="text/babel" src="product_intl_helpers.jsx?v=20261101ra"></script>
+<script type="text/babel" src="intl_world.jsx?v=20261129root"></script>
+<script type="text/babel" src="product_intl_helpers.jsx?v=20261206kr"></script>
 <script type="text/babel" src="product_intl_map.jsx?v=20261027m1"></script>
-<script type="text/babel" src="product_intl.jsx?v=20261101ra"></script>
-<script type="text/babel" src="product_incidents.jsx?v=20261030en"></script>
+<script type="text/babel" src="product_intl.jsx?v=20261206kr"></script>
+<script type="text/babel" src="product_incidents.jsx?v=20261118en"></script>
 <script type="text/babel" src="product_enforcement.jsx?v=20261027m1"></script>
 <script type="text/babel" src="tceq_events_labels.jsx?v=20261030en"></script>
 <script type="text/babel" src="tceq_events_labels_en.jsx?v=20261030en"></script>
@@ -182,42 +246,44 @@
 <script type="text/babel" src="ui_common_labels.jsx?v=20261030lang"></script>
 <script type="text/babel" src="ui_common_labels_en.jsx?v=20261030lang"></script>
 <script type="text/babel" src="ui_common.jsx?v=20261030lang"></script>
-<script type="text/babel" src="trade_controls_labels.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_labels_en.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_helpers.jsx?v=20261030tc"></script>
+<script type="text/babel" src="trade_controls_labels.jsx?v=20261206rc"></script>
+<script type="text/babel" src="trade_controls_labels_en.jsx?v=20261206rc"></script>
+<script type="text/babel" src="reg_counts.jsx?v=20261206t3"></script>
+<script type="text/babel" src="trade_controls_helpers.jsx?v=20261206rc"></script>
 <script type="text/babel" src="trade_controls_sections/rule_card.jsx?v=20261027h"></script>
 <script type="text/babel" src="trade_controls_sections/entry_line.jsx?v=20261027h"></script>
-<script type="text/babel" src="trade_controls_sections/kr_law.jsx?v=20261027h"></script>
-<script type="text/babel" src="trade_controls_sections/kr_permits.jsx?v=20261030tc"></script>
+<script type="text/babel" src="trade_controls_sections/kr_law.jsx?v=20261118en"></script>
+<script type="text/babel" src="trade_controls_sections/kr_permits.jsx?v=20261118en"></script>
 <script type="text/babel" src="trade_controls_permit_context_labels.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_permit_context_labels_en.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_permit_context_helpers.jsx?v=20261030tc"></script>
+<script type="text/babel" src="trade_controls_permit_context_labels_en.jsx?v=20261118en"></script>
+<script type="text/babel" src="trade_controls_permit_context_helpers.jsx?v=20261118en"></script>
 <script type="text/babel" src="trade_controls_sections/kr_permit_duration_hint.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_sections/kr_permit_context_entry.jsx?v=20261025r"></script>
-<script type="text/babel" src="trade_controls_sections/kr_permit_context_emissions.jsx?v=20261025r"></script>
-<script type="text/babel" src="trade_controls_sections/kr_permit_context.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_sections/kr_obligations.jsx?v=20261027h"></script>
-<script type="text/babel" src="trade_controls_sections/controlled_lists.jsx?v=20261025r"></script>
+<script type="text/babel" src="trade_controls_sections/kr_permit_context_entry.jsx?v=20261118en"></script>
+<script type="text/babel" src="trade_controls_sections/kr_permit_context_emissions.jsx?v=20261118en"></script>
+<script type="text/babel" src="trade_controls_sections/kr_permit_context.jsx?v=20261118en"></script>
+<script type="text/babel" src="trade_controls_sections/kr_obligations.jsx?v=20261118en"></script>
+<script type="text/babel" src="trade_controls_sections/controlled_lists.jsx?v=20261118en"></script>
 <script type="text/babel" src="trade_controls_sections/hs_codes.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_sections/intl_lists.jsx?v=20261027h"></script>
+<script type="text/babel" src="trade_controls_sections/intl_lists.jsx?v=20261118en"></script>
 <script type="text/babel" src="trade_controls_sections/destination.jsx?v=20261030tc"></script>
 <script type="text/babel" src="trade_controls_sections/controls_bar.jsx?v=20261030tc"></script>
 <script type="text/babel" src="trade_controls_sections/sources_footer.jsx?v=20261025r"></script>
-<script type="text/babel" src="trade_controls_checklist_labels.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_checklist_labels_en.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_checklist_helpers.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_sections/checklist_export.jsx?v=20261030tc"></script>
-<script type="text/babel" src="trade_controls_sections/summary.jsx?v=20261025r"></script>
-<script type="text/babel" src="product_trade_controls.jsx?v=20261030en"></script>
+<script type="text/babel" src="trade_controls_checklist_labels.jsx?v=20261129org"></script>
+<script type="text/babel" src="trade_controls_checklist_labels_en.jsx?v=20261129org"></script>
+<script type="text/babel" src="trade_controls_checklist_helpers.jsx?v=20261118en"></script>
+<script type="text/babel" src="trade_controls_sections/checklist_export.jsx?v=20261118en"></script>
+<script type="text/babel" src="trade_controls_sections/summary.jsx?v=20261206rc"></script>
+<script type="text/babel" src="product_trade_controls.jsx?v=20261118en"></script>
 <script type="text/babel" src="product_tab_list.jsx?v=20261101cat"></script>
-<script type="text/babel" src="product_view_common.jsx?v=20261030en"></script>
+<script type="text/babel" src="product_tab_bar.jsx?v=20261206ds"></script>
+<script type="text/babel" src="product_view_common.jsx?v=20261206ds"></script>
 <script type="text/babel" src="product_view_drugs.jsx?v=20261027m2"></script>
 <script type="text/babel" src="product_views.jsx?v=20261101nm"></script>
 <script type="text/babel" src="mobile_labels.jsx?v=20261030lang"></script>
 <script type="text/babel" src="mobile_labels_en.jsx?v=20261030lang"></script>
 <script type="text/babel" src="mobile.jsx?v=20261030lang"></script>
-<script type="text/babel" src="tweaks.jsx?v=20261027m2"></script>
-<script type="text/babel" src="research.jsx?v=20261027m2"></script>
+<script type="text/babel" src="tweaks.jsx?v=20261206nav"></script>
+<script type="text/babel" src="research.jsx?v=20261129root"></script>
 <script type="text/babel" src="benchmark_labels.jsx?v=20261030lang"></script>
 <script type="text/babel" src="benchmark_labels_en.jsx?v=20261030lang"></script>
 <script type="text/babel" src="benchmark_data.jsx?v=20261027m1"></script>
@@ -227,7 +293,7 @@
 <script type="text/babel" src="benchmark_explore.jsx?v=20261027m1"></script>
 <script type="text/babel" src="benchmark_label_card.jsx?v=20261030lang"></script>
 <script type="text/babel" src="benchmark_label_side.jsx?v=20261030lang"></script>
-<script type="text/babel" src="benchmark_label.jsx?v=20261030lang"></script>
+<script type="text/babel" src="benchmark_label.jsx?v=20261129root"></script>
 <script type="text/babel" src="benchmark.jsx?v=20261030lang"></script>
 <script type="text/babel" src="feedback_labels.jsx?v=20261030lang"></script>
 <script type="text/babel" src="feedback_labels_en.jsx?v=20261030lang"></script>
@@ -247,31 +313,45 @@
 <script type="text/babel" src="sources_data.jsx?v=20261031tp"></script>
 <script type="text/babel" src="sources_data_en.jsx?v=20261031tp"></script>
 <script type="text/babel" src="usage_notice.jsx?v=20261027m2"></script>
-<script type="text/babel" src="landing_sme.jsx?v=20261025ko1"></script>
+<script type="text/babel" src="landing_sme.jsx?v=20261206ds"></script>
 <script type="text/babel" src="landing_paper_labels.jsx?v=20261030lang"></script>
 <script type="text/babel" src="landing_paper_labels_en.jsx?v=20261030lang"></script>
 <script type="text/babel" src="landing_paper_compare.jsx?v=20261027a"></script>
-<script type="text/babel" src="landing_paper_figures.jsx?v=20261027a"></script>
-<script type="text/babel" src="landing_paper.jsx?v=20261027c"></script>
+<script type="text/babel" src="landing_paper_figures.jsx?v=20261206img"></script>
+<script type="text/babel" src="landing_paper.jsx?v=20261206dn"></script>
 <script type="text/babel" src="landing_recent.jsx?v=20261031recent"></script>
-<script type="text/babel" src="landing_hero.jsx?v=20261031recent"></script>
-<script type="text/babel" src="landing_outputs.jsx?v=20261025ko2"></script>
-<script type="text/babel" src="landing_steps.jsx?v=20261025ko1"></script>
-<script type="text/babel" src="landing_disclaimer.jsx?v=20261025ko1"></script>
-<script type="text/babel" src="landing_footer.jsx?v=20261025ko1"></script>
-<script type="text/babel" src="landing_faq_labels.jsx?v=20261030lang"></script>
-<script type="text/babel" src="landing_faq_labels_en.jsx?v=20261030lang"></script>
-<script type="text/babel" src="landing_faq.jsx?v=20261030lang"></script>
-<script type="text/babel" src="landing_discover_data.jsx?v=20261031disc"></script>
-<script type="text/babel" src="landing_discover_labels.jsx?v=20261031disc"></script>
-<script type="text/babel" src="landing_discover_labels_en.jsx?v=20261031disc"></script>
-<script type="text/babel" src="landing_discover_helpers.jsx?v=20261031disc"></script>
-<script type="text/babel" src="landing_popular.jsx?v=20261031disc"></script>
-<script type="text/babel" src="landing_today.jsx?v=20261031disc"></script>
-<script type="text/babel" src="landing_discover.jsx?v=20261031disc"></script>
-<script type="text/babel" src="landing_feed_slot.jsx?v=20261031disc"></script>
-<script type="text/babel" src="landing_tools.jsx?v=20261031disc"></script>
-<script type="text/babel" src="landing.jsx?v=20261031disc"></script>
+<script type="text/babel" src="landing_search_data.jsx?v=20261205qa2"></script>
+<script type="text/babel" src="landing_search_core.jsx?v=20261205qa2"></script>
+<script type="text/babel" src="landing_search_hook.jsx?v=20261205hd3"></script>
+<script type="text/babel" src="landing_search_suggest.jsx?v=20261205hd"></script>
+<script type="text/babel" src="landing_search_box.jsx?v=20261205qa3"></script>
+<script type="text/babel" src="landing_hero.jsx?v=20261206dn"></script>
+<script type="text/babel" src="landing_outputs.jsx?v=20261206ds"></script>
+<script type="text/babel" src="landing_steps.jsx?v=20261129ld2"></script>
+<script type="text/babel" src="landing_disclaimer.jsx?v=20261206ds"></script>
+<script type="text/babel" src="landing_footer.jsx?v=20261103seo"></script>
+<script type="text/babel" src="landing_faq_labels.jsx?v=20261206dn"></script>
+<script type="text/babel" src="landing_faq_labels_en.jsx?v=20261206dn"></script>
+<script type="text/babel" src="landing_faq.jsx?v=20261206img"></script>
+<script type="text/babel" src="landing_discover_data.jsx?v=20261206clr"></script>
+<script type="text/babel" src="landing_discover_labels.jsx?v=20261206clr"></script>
+<script type="text/babel" src="landing_discover_labels_en.jsx?v=20261206clr"></script>
+<script type="text/babel" src="landing_discover_helpers.jsx?v=20261206clr"></script>
+<script type="text/babel" src="landing_popular.jsx?v=20261206dn"></script>
+<script type="text/babel" src="landing_today.jsx?v=20261206ds"></script>
+<script type="text/babel" src="landing_discover.jsx?v=20261206dn"></script>
+<script type="text/babel" src="landing_feed_slot.jsx?v=20261129ld2"></script>
+<script type="text/babel" src="landing_tools.jsx?v=20261206clr"></script>
+<script type="text/babel" src="landing_overview_data.jsx?v=20261129ld2"></script>
+<script type="text/babel" src="landing_overview_helpers.jsx?v=20261129ld2"></script>
+<script type="text/babel" src="landing_section_head.jsx?v=20261206ds"></script>
+<script type="text/babel" src="landing_scope_chips.jsx?v=20261206ds"></script>
+<script type="text/babel" src="landing_example.jsx?v=20261206img"></script>
+<script type="text/babel" src="landing_stats.jsx?v=20261206ds"></script>
+<script type="text/babel" src="landing_jurisdictions.jsx?v=20261206dn"></script>
+<script type="text/babel" src="landing_example_section.jsx?v=20261205hd"></script>
+<script type="text/babel" src="landing_pair.jsx?v=20261206dn"></script>
+<script type="text/babel" src="landing.jsx?v=20261206dn"></script>
 <script type="text/babel" src="dev_labels.jsx?v=20261030lang"></script>
 <script type="text/babel" src="dev_labels_en.jsx?v=20261030lang"></script>
 <script type="text/babel" src="dev_overview_data.jsx?v=20261030lang"></script>
@@ -282,23 +362,23 @@
 <script type="text/babel" src="dev_overview.jsx?v=20261027m1"></script>
 <script type="text/babel" src="dev_hub.jsx?v=20261025ko1"></script>
 <script type="text/babel" src="sources_view.jsx?v=20261025a"></script>
-<script type="text/babel" src="term_glossary.jsx?v=20261031rmp"></script>
-<script type="text/babel" src="term_glossary_en.jsx?v=20261031rmp"></script>
+<script type="text/babel" src="term_glossary.jsx?v=20261206fx"></script>
+<script type="text/babel" src="term_glossary_en.jsx?v=20261206t2"></script>
 <script type="text/babel" src="term_hint.jsx?v=20261031gl"></script>
-<script type="text/babel" src="calc_labels.jsx?v=20261031fire"></script>
-<script type="text/babel" src="calc_labels_en.jsx?v=20261031fire"></script>
+<script type="text/babel" src="calc_labels.jsx?v=20261206tone"></script>
+<script type="text/babel" src="calc_labels_en.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_units.jsx?v=20261031rmp"></script>
 <script type="text/babel" src="calc_physics.jsx?v=20261030lang"></script>
 <script type="text/babel" src="calc_ppm_mgm3.jsx?v=20261030lang"></script>
-<script type="text/babel" src="calc_mix_exposure.jsx?v=20261030lang"></script>
-<script type="text/babel" src="calc_mix_lfl.jsx?v=20261031flam"></script>
+<script type="text/babel" src="calc_mix_exposure.jsx?v=20261206tone"></script>
+<script type="text/babel" src="calc_mix_lfl.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_ventilation.jsx?v=20261030lang"></script>
-<script type="text/babel" src="calc_twa8h.jsx?v=20261030lang"></script>
+<script type="text/babel" src="calc_twa8h.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_stoich_air.jsx?v=20261031flam"></script>
 <script type="text/babel" src="calc_mix_flash_point.jsx?v=20261031flam"></script>
 <script type="text/babel" src="calc_loc_moc.jsx?v=20261031flam"></script>
 <script type="text/babel" src="calc_purge.jsx?v=20261031flam"></script>
-<script type="text/babel" src="calc_static_charge.jsx?v=20261031flam"></script>
+<script type="text/babel" src="calc_static_charge.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_evaporation.jsx?v=20261030lang"></script>
 <script type="text/babel" src="calc_gaussian_plume.jsx?v=20261030lang"></script>
 <script type="text/babel" src="calc_rmp_data.jsx?v=20261031rmp"></script>
@@ -339,7 +419,7 @@
 <script type="text/babel" src="calc_steam.jsx?v=20261031steam"></script>
 <script type="text/babel" src="calc_steam_table.jsx?v=20261031steam"></script>
 <script type="text/babel" src="calc_pipe_size.jsx?v=20261030lang"></script>
-<script type="text/babel" src="calc_npsha.jsx?v=20261030lang"></script>
+<script type="text/babel" src="calc_npsha.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_orifice.jsx?v=20261030lang"></script>
 <script type="text/babel" src="calc_insulation_loss.jsx?v=20261030lang"></script>
 <script type="text/babel" src="calc_nusselt.jsx?v=20261030lang"></script>
@@ -371,7 +451,7 @@
 <script type="text/babel" src="calc_ctrl_margins.jsx?v=20261031ctrl"></script>
 <script type="text/babel" src="calc_pid_tuning.jsx?v=20261031ctrl"></script>
 <script type="text/babel" src="calc_loop_sim.jsx?v=20261031ctrl"></script>
-<script type="text/babel" src="calc_tf_tools.jsx?v=20261031ctrl"></script>
+<script type="text/babel" src="calc_tf_tools.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_units_gas.jsx?v=20261031units"></script>
 <script type="text/babel" src="calc_units_converter.jsx?v=20261031units2"></script>
 <script type="text/babel" src="calc_sep_vle.jsx?v=20261031sep"></script>
@@ -401,8 +481,19 @@
 <script type="text/babel" src="calc_vle_presets.jsx?v=20261031fluid"></script>
 <script type="text/babel" src="calc_vle_solve.jsx?v=20261031fluid"></script>
 <script type="text/babel" src="calc_vle_binary.jsx?v=20261031fluid"></script>
-<script type="text/babel" src="calc_registry.jsx?v=20261031rmp"></script>
+<script type="text/babel" src="calc_wall_math.jsx?v=20261206mi"></script>
+<script type="text/babel" src="calc_sil_math.jsx?v=20261206mi"></script>
+<script type="text/babel" src="calc_integrity_common.jsx?v=20261206mi"></script>
+<script type="text/babel" src="calc_vessel_thickness.jsx?v=20261206tone"></script>
+<script type="text/babel" src="calc_pipe_wall.jsx?v=20261206tone"></script>
+<script type="text/babel" src="calc_remaining_life.jsx?v=20261206tone"></script>
+<script type="text/babel" src="calc_ffs_lta.jsx?v=20261206tone"></script>
+<script type="text/babel" src="calc_sil_pfd.jsx?v=20261206mi"></script>
+<script type="text/babel" src="calc_registry.jsx?v=20261206tone"></script>
+<script type="text/babel" src="calc_dates_data.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_engine.jsx?v=20261031ctrl"></script>
+<script type="text/babel" src="calc_help.jsx?v=20261206ds"></script>
+<script type="text/babel" src="calc_verdict.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_link.jsx?v=20261031units"></script>
 <script type="text/babel" src="calc_facts_link.jsx?v=20261031hz"></script>
 <script type="text/babel" src="calc_next_data.jsx?v=20261031fire"></script>
@@ -413,21 +504,22 @@
 <script type="text/babel" src="calc_chart_tip.jsx?v=20261031chart"></script>
 <script type="text/babel" src="calc_chart_table.jsx?v=20261031chart"></script>
 <script type="text/babel" src="calc_chart.jsx?v=20261031chart"></script>
-<script type="text/babel" src="calc_field.jsx?v=20261030lang"></script>
+<script type="text/babel" src="calc_field.jsx?v=20261206ds"></script>
 <script type="text/babel" src="calc_table_field_fill.jsx?v=20261031flam"></script>
-<script type="text/babel" src="calc_table_field.jsx?v=20261031sep"></script>
+<script type="text/babel" src="calc_table_field.jsx?v=20261206ds"></script>
 <script type="text/babel" src="calc_out_table.jsx?v=20261031ctrl"></script>
-<script type="text/babel" src="calc_results.jsx?v=20261031ctrl"></script>
+<script type="text/babel" src="calc_results.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_table_data.jsx?v=20261031steam"></script>
 <script type="text/babel" src="calc_table_out.jsx?v=20261031steam"></script>
 <script type="text/babel" src="calc_results_next.jsx?v=20261031fire"></script>
-<script type="text/babel" src="calc_notes.jsx?v=20261031fire"></script>
+<script type="text/babel" src="calc_notes.jsx?v=20261206ds"></script>
+<script type="text/babel" src="calc_notes_refs.jsx?v=20261206tone"></script>
 <script type="text/babel" src="calc_form_engine.jsx?v=20261031fluid"></script>
 <script type="text/babel" src="calc_form_engine_status.jsx?v=20261031fluid"></script>
-<script type="text/babel" src="calc_form.jsx?v=20261031rmp"></script>
+<script type="text/babel" src="calc_form.jsx?v=20261206ds"></script>
 <script type="text/babel" src="use_media_query.jsx?v=20261031fs"></script>
 <script type="text/babel" src="calc_nav.jsx?v=20261031fs"></script>
-<script type="text/babel" src="calc_view.jsx?v=20261031sft"></script>
+<script type="text/babel" src="calc_view.jsx?v=20261206ds"></script>
 <script type="text/babel" src="calc_substance_link_fluid.jsx?v=20261031fluid"></script>
 <script type="text/babel" src="calc_substance_link.jsx?v=20261031units"></script>
 <!-- 안전 도구: 저장 혼촉 매트릭스(compat_*) · 혼합물 GHS 분류(mixghs_*) · 공용(safety_*, 규칙 자료 safety_rules_data.jsx 는 생성 파일) -->
@@ -447,8 +539,17 @@
 <script type="text/babel" src="compat_matrix.jsx?v=20261031sft"></script>
 <script type="text/babel" src="compat_pair_list.jsx?v=20261031sft"></script>
 <script type="text/babel" src="compat_view.jsx?v=20261031sft"></script>
+<script type="text/babel" src="struct_labels.jsx?v=20261205st5"></script>
+<script type="text/babel" src="struct_labels_en.jsx?v=20261205st5"></script>
+<script type="text/babel" src="struct_core.jsx?v=20261205st"></script>
+<script type="text/babel" src="api_struct.jsx?v=20261205st"></script>
+<script type="text/babel" src="struct_engine.jsx?v=20261205st3"></script>
+<script type="text/babel" src="struct_search_hook.jsx?v=20261205st"></script>
+<script type="text/babel" src="struct_draw_frame.jsx?v=20261205st5"></script>
+<script type="text/babel" src="struct_results.jsx?v=20261205st4"></script>
+<script type="text/babel" src="struct_view.jsx?v=20261205st2"></script>
 <script type="text/babel" src="mixghs_row.jsx?v=20261031sft"></script>
-<script type="text/babel" src="mixghs_result.jsx?v=20261031sft"></script>
+<script type="text/babel" src="mixghs_result.jsx?v=20261206img"></script>
 <script type="text/babel" src="mixghs_steps.jsx?v=20261031sft"></script>
 <script type="text/babel" src="mixghs_view.jsx?v=20261031sft"></script>
 <!-- 적용 법규 판정기(apl_*, ?view=applicability) — 산안법 PSM·화관법 규정수량·위험물 지정수량 -->
@@ -472,7 +573,7 @@
 <script type="text/babel" src="catrule_data.jsx?v=20261101cat"></script>
 <script type="text/babel" src="catrule_core.jsx?v=20261101cat"></script>
 <script type="text/babel" src="catrule_labels.jsx?v=20261101cat"></script>
-<script type="text/babel" src="catrule_labels_en.jsx?v=20261101cat"></script>
+<script type="text/babel" src="catrule_labels_en.jsx?v=20261119en"></script>
 <script type="text/babel" src="api_catrules.jsx?v=20261101cat"></script>
 <script type="text/babel" src="product_catrules.jsx?v=20261101cat"></script>
 <script type="text/babel" src="apl_common.jsx?v=20261031apl"></script>
@@ -508,23 +609,21 @@
 <script type="text/babel" src="hazop_suggest_panel.jsx?v=20261031hz"></script>
 <script type="text/babel" src="hazop_tool_links.jsx?v=20261031hz"></script>
 <script type="text/babel" src="hazop_view.jsx?v=20261031hz"></script>
-<script type="text/babel" src="family_sites.jsx?v=20261030fam"></script>
+<script type="text/babel" src="family_sites.jsx?v=20261129org"></script>
 <script type="text/babel" src="family_labels.jsx?v=20261030fam"></script>
 <script type="text/babel" src="family_labels_en.jsx?v=20261030fam"></script>
-<script type="text/babel" src="family_footer.jsx?v=20261030fam"></script>
-<script type="text/babel" src="family_menu.jsx?v=20261030fam"></script>
-<script type="text/babel" src="glossary_psm.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_psm_en.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_fire.jsx?v=20261031fire"></script>
-<script type="text/babel" src="glossary_fire_en.jsx?v=20261031gl"></script>
+<script type="text/babel" src="glossary_psm.jsx?v=20261206fx"></script>
+<script type="text/babel" src="glossary_psm_en.jsx?v=20261206fx"></script>
+<script type="text/babel" src="glossary_fire.jsx?v=20261206fx"></script>
+<script type="text/babel" src="glossary_fire_en.jsx?v=20261206fx"></script>
 <script type="text/babel" src="glossary_ih.jsx?v=20261031gl"></script>
 <script type="text/babel" src="glossary_ih_en.jsx?v=20261031gl"></script>
 <script type="text/babel" src="glossary_tox.jsx?v=20261031gl"></script>
 <script type="text/babel" src="glossary_tox_en.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_reg.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_reg_en.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_hazmat.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_hazmat_en.jsx?v=20261031gl"></script>
+<script type="text/babel" src="glossary_reg.jsx?v=20261206lw"></script>
+<script type="text/babel" src="glossary_reg_en.jsx?v=20261206lw"></script>
+<script type="text/babel" src="glossary_hazmat.jsx?v=20261206fx"></script>
+<script type="text/babel" src="glossary_hazmat_en.jsx?v=20261206fx"></script>
 <script type="text/babel" src="glossary_unitop.jsx?v=20261031gl"></script>
 <script type="text/babel" src="glossary_unitop_en.jsx?v=20261031gl"></script>
 <script type="text/babel" src="glossary_thermo.jsx?v=20261031rxn"></script>
@@ -533,37 +632,77 @@
 <script type="text/babel" src="glossary_fluid_en.jsx?v=20261031gl"></script>
 <script type="text/babel" src="glossary_control.jsx?v=20261031gl"></script>
 <script type="text/babel" src="glossary_control_en.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_registry.jsx?v=20261031fire"></script>
-<script type="text/babel" src="glossary_core.jsx?v=20261031gl"></script>
+<script type="text/babel" src="glossary_registry.jsx?v=20261206cat"></script>
+<script type="text/babel" src="glossary_guide_psm.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_psm_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_fire.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_fire_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_ih.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_ih_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_tox.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_tox_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_reg.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_reg_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_hazmat.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_hazmat_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_unitop.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_unitop_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_thermo.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_thermo_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_fluid.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_fluid_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_control.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_control_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_abbr.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_abbr_en.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_guide_registry.jsx?v=20261206g"></script>
+<script type="text/babel" src="glossary_core.jsx?v=20261206faq"></script>
 <script type="text/babel" src="glossary_entries.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_labels.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_labels_en.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_link.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_toolbar.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_index_bar.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_entry_meta.jsx?v=20261031gl2"></script>
-<script type="text/babel" src="glossary_entry.jsx?v=20261031gl"></script>
-<script type="text/babel" src="glossary_view.jsx?v=20261031gl2"></script>
-<script type="text/babel" src="usearch_labels.jsx?v=20261031rmp"></script>
-<script type="text/babel" src="usearch_labels_en.jsx?v=20261031rmp"></script>
-<script type="text/babel" src="usearch_core.jsx?v=20261030us"></script>
+<script type="text/babel" src="glossary_labels.jsx?v=20261206faq"></script>
+<script type="text/babel" src="glossary_labels_en.jsx?v=20261206faq"></script>
+<script type="text/babel" src="glossary_link.jsx?v=20261206gx"></script>
+<script type="text/babel" src="glossary_screen_data.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_screen_core.jsx?v=20261206faq"></script>
+<script type="text/babel" src="glossary_nav_link.jsx?v=20261206gx"></script>
+<script type="text/babel" src="glossary_nav_link_row.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_section.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_copy_link.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_search_box.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_popular.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_home_cats.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_initial_grid.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_home.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_list_row.jsx?v=20261206faq"></script>
+<script type="text/babel" src="glossary_list_toolbar.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_list.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_detail_summary.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_detail_head.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_detail_def.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_detail_formulas.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_detail_guide.jsx?v=20261206faq"></script>
+<script type="text/babel" src="glossary_detail_links.jsx?v=20261206ds"></script>
+<script type="text/babel" src="glossary_detail.jsx?v=20261206faq"></script>
+<script type="text/babel" src="glossary_view.jsx?v=20261206ds"></script>
+<script type="text/babel" src="usearch_labels.jsx?v=20261205st4"></script>
+<script type="text/babel" src="usearch_labels_en.jsx?v=20261205st4"></script>
+<script type="text/babel" src="usearch_core.jsx?v=20261206faq"></script>
 <script type="text/babel" src="usearch_link.jsx?v=20261031gl"></script>
 <script type="text/babel" src="usearch_provider_substances.jsx?v=20261030us"></script>
 <script type="text/babel" src="usearch_provider_calculators.jsx?v=20261031units2"></script>
-<script type="text/babel" src="usearch_provider_terms.jsx?v=20261031gl"></script>
+<script type="text/babel" src="usearch_provider_terms.jsx?v=20261206faq"></script>
 <script type="text/babel" src="usearch_provider_msds.jsx?v=20261030us"></script>
 <script type="text/babel" src="usearch_provider_guides.jsx?v=20261031gt"></script>
 <script type="text/babel" src="reg_list_names_en.jsx?v=20261101ra"></script>
-<script type="text/babel" src="reg_labels.jsx?v=20261031reg2"></script>
-<script type="text/babel" src="reg_labels_en.jsx?v=20261031reg2"></script>
-<script type="text/babel" src="reg_helpers.jsx?v=20261031reg2"></script>
+<script type="text/babel" src="reg_labels.jsx?v=20261118en"></script>
+<script type="text/babel" src="reg_labels_en.jsx?v=20261118en"></script>
+<script type="text/babel" src="reg_helpers.jsx?v=20261129ld2"></script>
 <script type="text/babel" src="api_reg.jsx?v=20261031reg"></script>
 <script type="text/babel" src="reg_pager.jsx?v=20261031reg"></script>
 <script type="text/babel" src="reg_back_link.jsx?v=20261031reg"></script>
-<script type="text/babel" src="reg_list_card.jsx?v=20261031reg"></script>
-<script type="text/babel" src="reg_index.jsx?v=20261031reg"></script>
+<script type="text/babel" src="reg_list_card.jsx?v=20261118en"></script>
+<script type="text/babel" src="reg_index.jsx?v=20261129ld2"></script>
 <script type="text/babel" src="reg_rows.jsx?v=20261031reg"></script>
-<script type="text/babel" src="reg_list_head.jsx?v=20261031reg"></script>
+<script type="text/babel" src="reg_list_head.jsx?v=20261118en"></script>
 <script type="text/babel" src="reg_list_detail.jsx?v=20261031reg2"></script>
 <script type="text/babel" src="reg_change_item.jsx?v=20261031reg"></script>
 <script type="text/babel" src="reg_changes_panel.jsx?v=20261031reg"></script>
@@ -589,8 +728,8 @@
 <script type="text/babel" src="usearch_provider_prtr.jsx?v=20261031prtr"></script>
 <!-- 물성·식별자·UN 운송 사실(포털 서비스 2–4, 정적 f/·g/un_index.json) -->
 <script type="text/babel" src="facts_labels.jsx?v=20261031pg"></script>
-<script type="text/babel" src="facts_labels_en.jsx?v=20261031pg"></script>
-<script type="text/babel" src="facts_core.jsx?v=20261101nm"></script>
+<script type="text/babel" src="facts_labels_en.jsx?v=20261119en"></script>
+<script type="text/babel" src="facts_core.jsx?v=20261205qa4"></script>
 <script type="text/babel" src="api_static_facts.jsx?v=20261031pf"></script>
 <script type="text/babel" src="api_facts.jsx?v=20261031pf"></script>
 <script type="text/babel" src="api_calc_fill_flam.jsx?v=20261031flam"></script>
@@ -604,29 +743,40 @@
 <script type="text/babel" src="usearch_answers.jsx?v=20261031pf"></script>
 <script type="text/babel" src="api_usearch_answers.jsx?v=20261031pf"></script>
 <script type="text/babel" src="usearch_answers_view.jsx?v=20261031pf"></script>
-<script type="text/babel" src="product_facts_strip.jsx?v=20261031pf"></script>
+<script type="text/babel" src="product_facts_strip.jsx?v=20261206ds"></script>
+<script type="text/babel" src="product_structure.jsx?v=20261206ds"></script>
 <!-- 화학사고 소식(포털 서비스 9, 정적 feed/) -->
 <script type="text/babel" src="feed_labels.jsx?v=20261031feed"></script>
-<script type="text/babel" src="feed_labels_en.jsx?v=20261031feed"></script>
+<script type="text/babel" src="feed_labels_en.jsx?v=20261118en"></script>
 <script type="text/babel" src="feed_helpers.jsx?v=20261031feed"></script>
 <script type="text/babel" src="feed_link.jsx?v=20261031feed"></script>
 <script type="text/babel" src="api_feed.jsx?v=20261031feed"></script>
 <script type="text/babel" src="feed_item.jsx?v=20261031feed"></script>
 <script type="text/babel" src="feed_list.jsx?v=20261031feed"></script>
 <script type="text/babel" src="feed_filters.jsx?v=20261031feed"></script>
-<script type="text/babel" src="feed_attribution.jsx?v=20261031feed"></script>
+<script type="text/babel" src="feed_attribution.jsx?v=20261118en"></script>
 <script type="text/babel" src="feed_view.jsx?v=20261031feed"></script>
+<!-- 질문하기(?view=assistant): Chem_Eng RAG, 공개 허용 출처만(backend/integrations/assistant_*) -->
+<script type="text/babel" src="assistant_core.jsx?v=20261206faq"></script>
+<script type="text/babel" src="assistant_labels.jsx?v=20261206gl"></script>
+<script type="text/babel" src="assistant_labels_en.jsx?v=20261206gl"></script>
+<script type="text/babel" src="api_assistant.jsx?v=20261206ask"></script>
+<script type="text/babel" src="assistant_notice.jsx?v=20261206ask"></script>
+<script type="text/babel" src="assistant_citations.jsx?v=20261206ask"></script>
+<script type="text/babel" src="assistant_answer.jsx?v=20261206ask"></script>
+<script type="text/babel" src="assistant_form.jsx?v=20261206ask"></script>
+<script type="text/babel" src="assistant_view.jsx?v=20261206ask"></script>
 <script type="text/babel" src="usearch_provider_feed.jsx?v=20261031feed"></script>
-<script type="text/babel" src="usearch_provider_screens.jsx?v=20261031apl"></script>
+<script type="text/babel" src="usearch_provider_screens.jsx?v=20261205st4"></script>
 <script type="text/babel" src="usearch_provider_ghslabel.jsx?v=20261031ghs"></script>
 <!-- 노출기준 비교(포털 서비스 5, 정적 oel/<CAS>.json · g/oel_summary.json) -->
 <script type="text/babel" src="oel_labels.jsx?v=20261031oel"></script>
-<script type="text/babel" src="oel_labels_en.jsx?v=20261031oel"></script>
-<script type="text/babel" src="oel_helpers.jsx?v=20261031oel"></script>
-<script type="text/babel" src="api_oel.jsx?v=20261031oel"></script>
-<script type="text/babel" src="oel_source_badge.jsx?v=20261031oel"></script>
-<script type="text/babel" src="oel_cell.jsx?v=20261031oel"></script>
-<script type="text/babel" src="oel_table.jsx?v=20261031oel"></script>
+<script type="text/babel" src="oel_labels_en.jsx?v=20261118en"></script>
+<script type="text/babel" src="oel_helpers.jsx?v=20261118en"></script>
+<script type="text/babel" src="api_oel.jsx?v=20261205qa1"></script>
+<script type="text/babel" src="oel_source_badge.jsx?v=20261118en"></script>
+<script type="text/babel" src="oel_cell.jsx?v=20261206t3"></script>
+<script type="text/babel" src="oel_table.jsx?v=20261206t3"></script>
 <script type="text/babel" src="oel_unit_toggle.jsx?v=20261031oel"></script>
 <script type="text/babel" src="oel_links.jsx?v=20261031oel"></script>
 <script type="text/babel" src="product_oel.jsx?v=20261031oel"></script>
@@ -635,15 +785,15 @@
 <script type="text/babel" src="el_labels_en.jsx?v=20261031el"></script>
 <script type="text/babel" src="el_helpers.jsx?v=20261101nm"></script>
 <script type="text/babel" src="api_el.jsx?v=20261031el"></script>
-<script type="text/babel" src="kora_sheet_labels.jsx?v=20261031rmp"></script>
-<script type="text/babel" src="kora_sheet_labels_en.jsx?v=20261031rmp"></script>
+<script type="text/babel" src="kora_sheet_labels.jsx?v=20261129org"></script>
+<script type="text/babel" src="kora_sheet_labels_en.jsx?v=20261129org"></script>
 <script type="text/babel" src="kora_sheet_core.jsx?v=20261031rmp"></script>
 <script type="text/babel" src="kora_sheet_table.jsx?v=20261031rmp"></script>
 <script type="text/babel" src="kora_sheet_print.jsx?v=20261031rmp"></script>
 <script type="text/babel" src="kora_sheet_panel.jsx?v=20261031rmp"></script>
-<script type="text/babel" src="el_value_cell.jsx?v=20261031el"></script>
-<script type="text/babel" src="el_aegl_table.jsx?v=20261031el"></script>
-<script type="text/babel" src="el_pac_table.jsx?v=20261031el"></script>
+<script type="text/babel" src="el_value_cell.jsx?v=20261206t3"></script>
+<script type="text/babel" src="el_aegl_table.jsx?v=20261206t3"></script>
+<script type="text/babel" src="el_pac_table.jsx?v=20261206t3"></script>
 <script type="text/babel" src="el_probit_line.jsx?v=20261031el"></script>
 <script type="text/babel" src="el_oel_compare.jsx?v=20261031el"></script>
 <script type="text/babel" src="product_el.jsx?v=20261101nm"></script>
@@ -658,39 +808,40 @@
 <script type="text/babel" src="tp_unit_toggle.jsx?v=20261031tp"></script>
 <script type="text/babel" src="tp_prop_picker.jsx?v=20261031tp"></script>
 <script type="text/babel" src="tp_temp_input.jsx?v=20261031tp"></script>
-<script type="text/babel" src="tp_point_table.jsx?v=20261031tp"></script>
+<script type="text/babel" src="tp_point_table.jsx?v=20261206t3"></script>
 <script type="text/babel" src="tp_const_table.jsx?v=20261031tp"></script>
 <script type="text/babel" src="product_tp.jsx?v=20261031tp"></script>
 <!-- 국내 법령 보기(?view=law)·물질 국내 근거 조문(정적 law/: 법제처 OPEN API 현행 본문 사본) -->
-<script type="text/babel" src="law_labels.jsx?v=20261101law"></script>
-<script type="text/babel" src="law_labels_en.jsx?v=20261101law"></script>
+<script type="text/babel" src="law_labels.jsx?v=20261118en"></script>
+<script type="text/babel" src="law_labels_en.jsx?v=20261118en"></script>
 <script type="text/babel" src="law_short_labels.jsx?v=20261101law"></script>
-<script type="text/babel" src="law_short_labels_en.jsx?v=20261101law"></script>
+<script type="text/babel" src="law_short_labels_en.jsx?v=20261119en"></script>
 <script type="text/babel" src="law_duty_labels.jsx?v=20261101law"></script>
 <script type="text/babel" src="law_duty_labels_en.jsx?v=20261101law"></script>
-<script type="text/babel" src="law_core.jsx?v=20261031law"></script>
-<script type="text/babel" src="law_cite_format.jsx?v=20261101law"></script>
+<script type="text/babel" src="law_core.jsx?v=20261119en"></script>
+<script type="text/babel" src="law_cite_format.jsx?v=20261119en"></script>
+<script type="text/babel" src="law_doc_name.jsx?v=20261118en"></script>
 <script type="text/babel" src="api_law.jsx?v=20261031law"></script>
 <script type="text/babel" src="law_link.jsx?v=20261031law"></script>
 <script type="text/babel" src="law_highlight.jsx?v=20261031law"></script>
 <script type="text/babel" src="law_source_note.jsx?v=20261031law"></script>
 <script type="text/babel" src="law_corpus_link.jsx?v=20261031law"></script>
 <script type="text/babel" src="law_cite_links.jsx?v=20261031law"></script>
-<script type="text/babel" src="law_excerpt.jsx?v=20261101law"></script>
-<script type="text/babel" src="law_cite_chip.jsx?v=20261101law"></script>
+<script type="text/babel" src="law_excerpt.jsx?v=20261119en"></script>
+<script type="text/babel" src="law_cite_chip.jsx?v=20261119en"></script>
 <script type="text/babel" src="law_basis_card.jsx?v=20261101law"></script>
 <script type="text/babel" src="law_basis_list.jsx?v=20261101law"></script>
 <script type="text/babel" src="law_mention_list.jsx?v=20261101law"></script>
 <script type="text/babel" src="product_law_basis.jsx?v=20261101law"></script>
-<script type="text/babel" src="law_corpus_results.jsx?v=20261031law"></script>
-<script type="text/babel" src="law_index.jsx?v=20261031law"></script>
-<script type="text/babel" src="law_doc_head.jsx?v=20261031law"></script>
+<script type="text/babel" src="law_corpus_results.jsx?v=20261118en"></script>
+<script type="text/babel" src="law_index.jsx?v=20261118en"></script>
+<script type="text/babel" src="law_doc_head.jsx?v=20261118en"></script>
 <script type="text/babel" src="law_doc_search.jsx?v=20261031law"></script>
-<script type="text/babel" src="law_toc.jsx?v=20261031law"></script>
-<script type="text/babel" src="law_article.jsx?v=20261031law"></script>
-<script type="text/babel" src="law_annexes.jsx?v=20261031law"></script>
-<script type="text/babel" src="law_history.jsx?v=20261031law"></script>
-<script type="text/babel" src="law_doc.jsx?v=20261031law"></script>
+<script type="text/babel" src="law_toc.jsx?v=20261118en"></script>
+<script type="text/babel" src="law_article.jsx?v=20261118en"></script>
+<script type="text/babel" src="law_annexes.jsx?v=20261118en"></script>
+<script type="text/babel" src="law_history.jsx?v=20261118en"></script>
+<script type="text/babel" src="law_doc.jsx?v=20261118en"></script>
 <script type="text/babel" src="law_view.jsx?v=20261031law"></script>
 <script type="text/babel" src="usearch_provider_oel.jsx?v=20261031oel"></script>
 <script type="text/babel" src="usearch_providers.jsx?v=20261031oel"></script>
@@ -702,9 +853,19 @@
 <script type="text/babel" src="usearch_no_results.jsx?v=20261030us"></script>
 <script type="text/babel" src="usearch_box.jsx?v=20261030us"></script>
 <script type="text/babel" src="usearch_view.jsx?v=20261031pf"></script>
-<script type="text/babel" src="usearch_topbar.jsx?v=20261030us"></script>
+<script type="text/babel" src="usearch_topbar.jsx?v=20261206nav"></script>
 <script type="text/babel" src="lang_switch.jsx?v=20261030lang"></script>
-<script type="text/babel" src="app_meta.jsx?v=20261031disc"></script>
-<script type="text/babel" src="app.jsx?v=20261031apl"></script>
+<script type="text/babel" src="nav_data.jsx?v=20261206t3"></script>
+<script type="text/babel" src="nav_labels.jsx?v=20261206t3"></script>
+<script type="text/babel" src="nav_labels_en.jsx?v=20261206t3"></script>
+<script type="text/babel" src="nav_core.jsx?v=20261206t3"></script>
+<script type="text/babel" src="skip_link.jsx?v=20261206nav"></script>
+<script type="text/babel" src="nav_group.jsx?v=20261206nav"></script>
+<script type="text/babel" src="nav_menu.jsx?v=20261206nav"></script>
+<script type="text/babel" src="nav_sheet.jsx?v=20261206nav"></script>
+<script type="text/babel" src="site_header.jsx?v=20261206nav"></script>
+<script type="text/babel" src="site_footer.jsx?v=20261206t3"></script>
+<script type="text/babel" src="app_meta.jsx?v=20261129root"></script>
+<script type="text/babel" src="app.jsx?v=20261206msr"></script>
 </body>
 </html>

@@ -5,15 +5,16 @@ backend function the route calls (backend.integrations.epc_regulation_text.find_
 
 What the UI sends (product_intl.jsx → product_provisions.jsx → api_integrations.jsx useProvisions):
 - country: the jurisdiction selected on the map, only when it is an EPC index country. The map offers the jurisdictions the
-  CAS is listed in (p/<CAS>.json intl.jurisdictions), so countries = EPC_JURISDICTION keys ∩ those listings.
+  CAS is listed in (p/<CAS>.json intl.jurisdictions), so countries = EPC_SOURCES keys ∩ those listings.
 - name: selected.name_en || "" (it is part of the search query "<name> <cas>"). A ?chem=<CAS> link opens the search item
   with that CAS (has_msds first, then KOSHA; api_chemicals.jsx resolveLinkChemId) and takes name_en from its detail; a
   search click takes the item's name_en. Both are the same value for every CAS of the set (checked when this was added).
   The name is stored in the file and the client uses the file only when its request has the same name.
 
 CAS set: SEO tier 1 (config.SEO_FACTS rows with indexable) ∪ the benchmark list (config.BENCHMARK_SUBSTANCES).
-Needs the search/ and p/ steps' output. Resumable: answers already in a file (same name) are kept, only missing countries
-are asked. A failed call (service down, time-out) is left out of the file and reported; rerun to retry.
+Needs the search/ and p/ steps' output. Resumable: answers already in a file (same name, and made with the current index
+list and merge rules: epc_regulation_text.is_current_answer) are kept, only missing countries are asked. A failed call
+(service down, time-out) is left out of the file and reported; rerun to retry.
 Report: reports/provisions_index.csv (cas, name, countries, hits, errors, raw, gz).
 """
 from __future__ import annotations
@@ -58,11 +59,15 @@ def ui_request(cas: str, index, countries: list[str]) -> tuple[str, list[str]] |
 
 
 def _previous(cas: str, name: str) -> dict:
+    from backend.integrations.epc_regulation_text import is_current_answer
+
     path = provisions_path(cas)
     if not os.path.exists(path):
         return {}
     old = read_any(path)
-    return dict(old.get("countries") or {}) if old.get("name") == name else {}
+    if old.get("name") != name:
+        return {}
+    return {cc: body for cc, body in (old.get("countries") or {}).items() if is_current_answer(cc, body)}
 
 
 def _remove_outside(keep: set[str]) -> int:
@@ -74,11 +79,11 @@ def _remove_outside(keep: set[str]) -> int:
 
 
 def export_provisions(log=print) -> dict:
-    from backend.integrations.epc_regulation_text import EPC_JURISDICTION, find_provisions
+    from backend.integrations.epc_regulation_text import EPC_SOURCES, find_provisions
     from static_search import StaticIndex
 
     t0 = time.time()
-    index, countries = StaticIndex(), list(EPC_JURISDICTION)
+    index, countries = StaticIndex(), list(EPC_SOURCES)
     plan = {}
     for cas in cas_set():
         req = ui_request(cas, index, countries)

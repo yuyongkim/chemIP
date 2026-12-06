@@ -59,6 +59,9 @@ const REG_LABELS_KO = {
       echa_candidate_list: "ECHA 후보물질 목록",
     },
     srcWhat: { law_go_kr_listmeta: "근거 고시·법령 개정" },
+    // 영어 화면만: 자료의 한국어 문장("목록 추가: … (64)", "… 시행규칙 발령 00060")을 화면 말로 다시 쓴다. 한국어 화면은 자료 그대로.
+    listAdded: (n, detail) => detail,
+    issued: (law, no, detail) => detail,
     more: "더 보기",
     less: "접기",
     link: "원문 ↗",

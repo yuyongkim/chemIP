@@ -1,8 +1,7 @@
 // Product · Handling companies — PRTR 배출·이동량 신고 사업장, 사고 이력.
 // Rendered at the bottom of the chemical detail page; fetches lazily on scroll (useInView, use_in_view.jsx).
-// 수치 표기: product_format.jsx(fmtKg). 문구: PRODUCT_LABELS.handlers. 스타일: product_detail.css.
-
-const HANDLER_PREVIEW = 10;
+// 수치 표기: product_format.jsx(fmtKg, 표 칸은 단위를 머리에 둔 fmtKgNum). 문구: PRODUCT_LABELS.handlers. 스타일: product_detail.css.
+// 표(디자인 표준 4.6): 머리 행 붙임(.pd-table-scroll), 숫자 열 오른쪽(.num), 긴 표는 처음 10곳 + "나머지 N개 보기"(usePdTableFold · PdTableMore).
 
 function HandlerStats({ companyCount, releaseKg, transferKg, year }) {
   const S = PRODUCT_LABELS.handlers.stats;
@@ -71,7 +70,6 @@ function HandlersPanel({ selected, anchor = "" }) {
   const anchorRef = React.useRef(null);
   const targeted = anchor === "handlers";      // ?anchor=handlers — the paper's deep link (스크롤은 section_anchor.jsx)
   const inView = useInView(anchorRef, targeted);
-  const [expanded, setExpanded] = useState(false);
   const { data, loading, error } = useHandlers(selected, inView);
 
   const sources = data?.sources || {};
@@ -83,7 +81,8 @@ function HandlersPanel({ selected, anchor = "" }) {
   const gyeonggi = sources.gyeonggi_facilities?.data || [];
   const year = sources.prtr_facilities?.year || sources.prtr_summary?.year || data?.query?.year;
 
-  const rows = expanded ? facilities : facilities.slice(0, HANDLER_PREVIEW);
+  const fold = usePdTableFold(facilities);
+  const rows = fold.shown;
   const maxTotal = Math.max(1, ...facilities.map(f => Number(f.reported_total_kg || 0)));
   const companyCount = summary?.company_count || facilityTotal || 0;
   const releaseKg = aggregates?.release_total_kg ?? summary?.total_release_kg ?? 0;
@@ -106,57 +105,57 @@ function HandlersPanel({ selected, anchor = "" }) {
         <div className="pd-more-row"><a className="ui-link-btn" href={prtrMapHref(selected.cas_no)}>{PRTR_MAP_LABELS.handlersLink} →</a></div>
       )}
 
-      <table className="pat-table">
-        <thead>
-          <tr>
-            <th className="pd-th-num">#</th>
-            <th>{HL.company}</th>
-            <th className="handler-addr">{HL.cols.address}</th>
-            <th className="pd-num">{HL.cols.release}</th>
-            <th className="pd-num">{HL.cols.transfer}</th>
-            <th className="pd-num">{HL.cols.total}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 && (
+      <div className="pd-table-scroll">
+        <table className="pat-table">
+          <thead>
             <tr>
-              <td colSpan="6" className="pd-table-empty">
-                {!inView ? HL.empty.scroll
-                  : loading ? HL.empty.loading
-                  : error ? HL.empty.failed(error)
-                  : HL.empty.none}
-              </td>
+              <th className="pd-th-num num">#</th>
+              <th>{HL.company}</th>
+              <th className="handler-addr">{HL.cols.address}</th>
+              <th className="pd-num num">{HL.cols.release}</th>
+              <th className="pd-num num">{HL.cols.transfer}</th>
+              <th className="pd-num num">{HL.cols.total}</th>
             </tr>
-          )}
-          {rows.map((f, i) => (
-            <tr key={`${f.company_name}-${i}`}>
-              <td className="pid">{i + 1}</td>
-              <td className="title-cell">
-                <b>{f.company_name || "—"}</b>
-                <div className="handler-addr-inline muted">{f.address || "—"}</div>
-              </td>
-              <td className="handler-addr muted pd-td-sm">{f.address || "—"}</td>
-              <td className="tnum pd-num pd-td-sm">{fmtKg(f.total_release_kg)}</td>
-              <td className="tnum pd-num pd-td-sm">{fmtKg(f.total_transfer_kg)}</td>
-              <td className="pd-num">
-                <div className="tnum pd-total">{fmtKg(f.reported_total_kg)}</div>
-                <div className="pd-total-bar" style={{ "--w": `${Math.max(4, (Number(f.reported_total_kg || 0) / maxTotal) * 100)}%` }} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan="6" className="pd-table-empty">
+                  {!inView ? HL.empty.scroll
+                    : loading ? HL.empty.loading
+                    : error ? HL.empty.failed(error)
+                    : HL.empty.none}
+                </td>
+              </tr>
+            )}
+            {rows.map((f, i) => (
+              <tr key={`${f.company_name}-${i}`}>
+                <td className="pid num">{i + 1}</td>
+                <td className="title-cell">
+                  <b>{pdCell(f.company_name)}</b>
+                  <div className="handler-addr-inline muted">{pdCell(f.address)}</div>
+                </td>
+                <td className="handler-addr muted pd-td-sm">{pdCell(f.address)}</td>
+                <td className="pd-num num pd-td-sm">{fmtKgNum(f.total_release_kg)}</td>
+                <td className="pd-num num pd-td-sm">{fmtKgNum(f.total_transfer_kg)}</td>
+                <td className="pd-num num">
+                  <div className="pd-total">{fmtKgNum(f.reported_total_kg)}</div>
+                  <div className="pd-total-bar" style={{ "--w": `${Math.max(4, (Number(f.reported_total_kg || 0) / maxTotal) * 100)}%` }} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      {facilities.length > HANDLER_PREVIEW && (
+      {(fold.foldable || facilityTotal > facilities.length) && (
         <div className="pd-more-row">
           <span className="muted mono pd-meta">
-            {HL.topN(Math.min(facilities.length, expanded ? facilities.length : HANDLER_PREVIEW))}
+            {HL.topN(rows.length)}
             {facilityTotal > facilities.length ? HL.reported(facilityTotal.toLocaleString("ko-KR")) : ""}
             {HL.sortNote}
           </span>
-          <button className="btn" onClick={() => setExpanded(v => !v)}>
-            {expanded ? HL.collapse : HL.showAll(facilities.length)}
-          </button>
+          <PdTableMore fold={fold} />
         </div>
       )}
 

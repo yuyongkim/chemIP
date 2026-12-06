@@ -26,6 +26,14 @@ const DATA_SOURCE_EN_TEXT = {
     used: "Guide recommendations",
     license: "Subject to the provider's terms of use",
   },
+  nfa_hazmat: {
+    name: "National Fire Agency hazardous materials information service",
+    provider: "Korea National Fire Agency (via the Public Data Portal, data.go.kr)",
+    used: "Dangerous-substance class and item (designated-quantity multiples in the applicability checker, storage compatibility matrix)",
+    license: "Public Data Portal licence scope: unrestricted (data.go.kr 15061055)",
+    attribution: "Source: National Fire Agency hazardous materials information service (Public Data Portal)",
+    note: "Full list of 7,278 rows (3,282 dangerous substances) retrieved on 2026-11-30. For substances in both sources the class agrees with MSDS section 15 in 1,891 of 1,893 cases; where both exist the National Fire Agency class is used first.",
+  },
   ncis: {
     name: "NCIS chemical information (classification as toxic substance, accident-precaution substance, etc.)",
     provider: "Korea Environment Corporation · National Institute of Environmental Research (data.go.kr OpenAPI)",

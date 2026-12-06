@@ -1,5 +1,5 @@
 // 적용 법규 판정기 · 위험물안전관리법 지정수량 배수 판정 — 순수 함수, 문구 없음. 자료·근거: APL_HAZMAT(apl_hazmat_data.jsx).
-//   aplHazmatGuess(texts)        MSDS 15항 글(예: "4류 제1석유류(비수용성) (200L)") → { key, flags } | null
+//   aplHazmatGuess(texts)        위험물 분류 글(소방청 "nfa:제4류 인화성액체 알코올류" 또는 MSDS 15항 "s15:4류 제1석유류(비수용성) (200L)") → { key, flags, src } | null
 //   aplHazmatItem(row, info)     행 → 품명·양(품명 단위)·배수·상태
 //   aplHazmat(rows, infos)       시설(제조소등)별 배수 합(법 제5조제5항) → 허가·안전관리자 자격·예방규정·정기점검·정기검사, 사업소 자체소방대
 // 같은 "시설" 값의 행은 한 장소(한 제조소등)로 본다 — 실제로 장소가 나뉘면 판정이 달라진다(화면 안내).
@@ -9,19 +9,23 @@ function aplHazmatItemByKey(k) {
 }
 
 function aplHazmatGuessOne(text) {
-  const t = String(text || "").replace(/^s15:/, "");
+  const raw = String(text || "");
+  const src = /^nfa:/.test(raw) ? "nfa" : "s15";
+  const t = raw.replace(/^(s15|nfa):/, "");
   const m = t.match(APL_HAZMAT.text.classRe);
   const cls = m ? Number(m[1]) : (APL_HAZMAT.text.class4Re.test(t) ? 4 : null);   // "제3석유류 …"처럼 유 번호 없이 적은 글
   if (!cls) return null;
   const flags = [];
+  const type5 = cls === 5 && t.match(APL_HAZMAT.text.type5Re);   // 소방청 글은 "(1종)"·"(2종)"을 적는다 — 그 종의 지정수량을 그대로 쓴다
+  if (type5) return { key: `c5_type${type5[1]}`, cls, flags, text: t, src, typeGiven: true };
   const pool = APL_HAZMAT.items.filter(i => i.cls === cls && i.match);
   let item = pool.find(i => i.match.test(t) && (i.soluble === undefined || i.soluble === APL_HAZMAT.text.solubleRe.test(t)));
   if (item && item.soluble !== undefined && !APL_HAZMAT.text.waterRe.test(t)) flags.push("solubleUnknown");
   if (!item) item = APL_HAZMAT.items.find(i => i.cls === cls && i.k.endsWith("_other")) || null;
-  if (!item) return { key: null, cls, flags: ["itemUnknown"], text: t };
+  if (!item) return { key: null, cls, flags: ["itemUnknown"], text: t, src };
   if (item.k.endsWith("_other") && item.multi) flags.push("multiQty");
   if (item.typed) flags.push("type5");
-  return { key: item.k, cls, flags, text: t };
+  return { key: item.k, cls, flags, text: t, src };
 }
 
 function aplHazmatGuess(texts) {
@@ -43,7 +47,7 @@ function aplHazmatItem(row, info) {
     else out.reasons.push({ k: row.hazmat === "none" ? "hzUserNone" : "hzNotFound" });
     return out;
   }
-  if (guess) out.reasons.push({ k: "hzFromMsds", v: { text: guess.text } });
+  if (guess) out.reasons.push({ k: guess.src === "nfa" ? "hzFromNfa" : "hzFromMsds", v: { text: guess.text } });
   const conc = aplConc(row);
   if (item.minConc && conc < item.minConc) {
     out.status = "belowConc";
@@ -63,7 +67,7 @@ function aplHazmatItem(row, info) {
   const flags = [...((guess && guess.flags) || [])];
   if (item.check) flags.push(item.check);
   if (item.multi && !flags.includes("multiQty")) flags.push("multiQty");
-  if (item.typed && !flags.includes("type5")) flags.push("type5");
+  if (item.typed && !flags.includes("type5") && !(guess && guess.typeGiven)) flags.push("type5");
   for (const f of flags) out.reasons.push({ k: `hzFlag_${f}` });
   if (flags.includes("sg149")) out.status = "conditional";   // 질산은 비중 1.49 이상만 위험물 — 합계에서 빼고 따로 보인다
   else if (flags.length) out.status = "flagged";                // 보수적 값(비수용성·제1종·가장 작은 수량)으로 셈, 확인 필요

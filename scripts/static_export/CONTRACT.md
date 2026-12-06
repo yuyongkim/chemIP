@@ -149,7 +149,8 @@ switched off (`base` empty) the client calls the API as before. Served by the Wo
 Optional, additive (format root stays `v1/`). Key: `v1/pv/<CAS>.json` with the dashed CAS. Written by `provisions.py`,
 which calls the backend function of `GET /api/integrations/provisions/{cas}?country=<CC>&name=<name>`
 (`backend/integrations/epc_regulation_text.find_provisions` → EPC engineering query service 127.0.0.1:15412). This is the
-only area built from a live (home-PC) service; the exporter sends at most `config.PROVISIONS_CONCURRENCY` (4) requests at once.
+only area built from a live (home-PC) service; the exporter sends at most `config.PROVISIONS_CONCURRENCY` (2) requests at once
+(each request asks all EPC indexes of one country).
 
 ```
 {v: 1, cas, name, exported_at: "YYYY-MM-DD", countries: {"<CC>": <exact API body>, ...}}
@@ -159,14 +160,21 @@ only area built from a live (home-PC) service; the exporter sends at most `confi
   benchmark list `scripts/substance_search_benchmark/data/common_substances.json` (329): 474 CAS. A CAS gets a file only
   when the panel can ask for it (413 on 2026-10-30; the other 61 are listed in no EPC index country).
 - **countries:** the requests the UI can send. The map's jurisdiction selector offers the jurisdictions the CAS is listed in
-  (`p/<CAS>.json` `intl.jurisdictions`), and the panel asks only for EPC index countries (`EPC_JURISDICTION` keys
-  KR US EU NL MX IN PK VN, mirrored by `product_provisions.jsx` `EPC_JURISDICTIONS`). So `countries` = those keys ∩ listings.
+  (`p/<CAS>.json` `intl.jurisdictions`), and the panel asks only for EPC index countries (`epc_sources.EPC_SOURCES` keys
+  KR US EU NL MX IN PK VN CN JP AU TW SG CA GB CH TR SA, mirrored by `product_provisions.jsx` `EPC_JURISDICTIONS`). So
+  `countries` = those keys ∩ listings.
+- **body (since 2026-12-06, `search_version` 2):** `{country, jurisdiction (first index), indexes: [EPC codes asked],
+  search_version, query, available, hits}`. Each hit: `reference, instrument, amended_on, language, authoritative, snippet,
+  source_url, source (EPC code), layer (statute | kosha | ecfr | technical | permit)`. Hits are ordered by the source table
+  (statutory text first) with per-index caps and at most 10 per answer; the UI shows `layer` as a chip. Answers without
+  `search_version`/`indexes` (older files) are still valid for the client and simply lack the chip.
 - **name:** the UI sends `selected.name_en || ""`, and it is part of the search query (`"<name> <cas>"`), so it changes the
   answer. The exporter takes it the way a `?chem=<CAS>` link does (`resolveLinkChemId`: the search item with that CAS,
   has_msds first, then KOSHA; then `detail.name_en` from its `p/` file). A search click sends the item's `name_en`; for every
   CAS of the set it is the same value.
 - Only successful answers (`available: true`) are stored. A failed call is left out (reported in `reports/provisions.json`)
-  and asked again on the next run; answers already in a file with the same `name` are kept (resumable).
+  and asked again on the next run; answers already in a file with the same `name` and the current `indexes` +
+  `search_version` are kept (resumable; a mapping change re-asks everything).
 - `exported_at` = the date the file's answers were last changed.
 
 Client (`api_static_extras.jsx` `staticProvisions(cas, country, name)`): returns `countries[country]` with an added
@@ -186,6 +194,8 @@ the PC is on; with the PC off they show the live-only note). Served by the Worke
 | `g/guides_status.json` | `data_dir, ready_files, loaded, meta_count, doc_count, load_error` | body of `GET /api/guides/status` once the guide store is loaded (added 2026-10-28, `extras.py`) |
 | `g/guide_index.json` | `v, exported_at, count, fields, rows` | KOSHA technical guide list for the unified search (added 2026-10-30, `guide_index.py`). See below |
 | `g/un_index.json` | `v, exported_at, count, fields, rows` | UN number → transport summary + CAS list (added 2026-10-31, `portal_facts.py`). See "f/<CAS>.json" |
+| `g/struct_index.json` | `v, exported_at, rdkit, count, fp, fields, rows` | Structure search list (added 2026-12-05, `structures.mjs`). See "g/struct_index.json" |
+| `g/struct_pat.json` | `v, exported_at, rdkit, count, fp, fields, rows` | Substructure screen (pattern fingerprints), same row order as `struct_index` |
 
 ### g/guide_index.json — KOSHA guide list (added 2026-10-30)
 
@@ -262,7 +272,8 @@ one property, transport or oel row (17,685 on 2026-10-31). **A 404 is an answer*
 
 ```
 {v: 1, cas, link, names: {ko: [..], en: [..]}, ids: {<type>: [..]}, props: {<prop>: [row, ..]},
- transport: [..], oel: [..], oel_text: [..], sources: {<source_id>: {name, url, license, retrieved_at}}}
+ transport: [..], oel: [..], oel_text: [..], sources: {<source_id>: {name, url, license, retrieved_at}},
+ structure?: {smiles, svg?}}
 ```
 
 | key | content |
@@ -276,6 +287,7 @@ one property, transport or oel row (17,685 on 2026-10-31). **A 404 is an answer*
 | `oel` | `[{j, kind, v, u, note, as_of, s}]` all `oel` rows of the CAS: jurisdiction (`INTL_JURISDICTIONS` key, e.g. `KR`), `TWA`/`STEL`/`C`/`IDLH`, value, unit (`ppm`, `mg/m3`, `f/cc`), notation, date. Rows with `s = kosha_msds_s8` are the limit the MSDS quotes (§8 H0202), not the MOEL notice |
 | `oel_text` | `[{j, id, t, s}]` the original §8 text each MSDS-quoted limit was read from |
 | `sources` | every source id used in the file → name, URL, license, retrieval date (the UI's source badge) |
+| `structure` | (added 2026-12-05, optional) `smiles` = PubChem isomeric SMILES of the CAS's CID (`scripts/portal_build/pubchem_smiles.py` → `data/pubchem_cache/cid_smiles.json`); `svg` = RDKit.js drawing (240×200, styles in one `<style>`, no background, no XML header; left out for SMILES longer than 300 characters). Written by `structures.mjs` → `data/struct_cache/structures.json` → `portal_facts.py`. The UI shows it as `<img src="data:image/svg+xml,…">` |
 
 ### f/id_<n>.json — identifier lookup for the unified search
 
@@ -299,6 +311,22 @@ Types: `ec`, `ke`, `inchikey` (UN numbers are in `g/un_index.json`). A key missi
 `cas` = the first 8 CAS (those with a Korean name first, then an English name, then by CAS). About 130 KB gzip.
 
 Clients: `frontend/public/chemip/api_static_facts.jsx` (`staticFacts`, `staticIdShard`, `staticUnIndex`) → `api_facts.jsx`.
+
+### g/struct_index.json, g/struct_pat.json — structure search (added 2026-12-05)
+
+Written by `node scripts/static_export/structures.mjs` (run after `pubchem_smiles.py`; it reads the f/ list and names of the
+previous `facts_portal` run, then `facts_portal` again puts `structure` into f/). RDKit.js 2026.09.3 in Node — the same build the
+browser loads from `vendor/rdkit/`, so the fingerprints match the query side bit for bit.
+
+```
+struct_index: {v: 1, exported_at, rdkit, count, fp: {morgan: {radius: 2, nBits: 2048}, pattern: {nBits: 2048}},
+               fields: ["CAS", "link", "name_ko", "name_en", "smiles", "inchikey", "morgan"], rows: [[...], ...]}
+struct_pat:   {v: 1, exported_at, rdkit, count, fp, fields: ["pattern"], rows: ["<bits>", ...]}   // same order as struct_index
+```
+
+Universe: f/ CAS files with a PubChem CID whose SMILES RDKit parses (12,435 on 2026-12-05). A fingerprint string lists the set
+bits (0..2047) in ascending order, two characters each from `A-Za-z0-9-_` (`index = 64*a + b`). About 1.1 MB gzip each.
+Clients: `api_struct.jsx` → `struct_core.jsx` (decode, Tanimoto, InChIKey match) and `struct_engine.jsx` (substructure check).
 
 ## reg/ — regulation lists and change alerts (R2, gzip), added 2026-10-31
 
@@ -497,9 +525,11 @@ or Pages change. The rule tables (pair rules, hazard classes, mixture constants)
  fields: ["system", "class", "basis", "source"], count, classes: {"<CAS>": [[system, class, basis, source index], ...]}}
 ```
 
-- system `kr` (위험물안전관리법 유별 1-6, KOSHA MSDS §15), `un` (UN class incl. subsidiary, §14), `ghs` (reactive group
-  EX OX OP SR FL PY SH WR AC BA CO AG WT from §2 or CLP Annex VI). basis: `s15:<text>`, `s14:<text>`, `<hazard entry>`,
-  `clp:<hazard entry>`, `ph:<v>`, `name`, `EUH0xx`. 8,822 CAS, about 67 KB gzip.
+- system `kr` (위험물안전관리법 유별 1-6, KOSHA MSDS §15 and, from 2026-12-02, 소방청 국가 위험물 정보 data.go.kr 15061055
+  — source `nfa_hazmat`, `scripts/portal_build/nfa_hazmat.py`), `un` (UN class incl. subsidiary, §14), `ghs` (reactive group
+  EX OX OP SR FL PY SH WR AC BA CO AG WT from §2 or CLP Annex VI). basis: `nfa:<소방청 text, e.g. 제4류 인화성액체 알코올류>`,
+  `s15:<text>`, `s14:<text>`, `<hazard entry>`, `clp:<hazard entry>`, `ph:<v>`, `name`, `EUH0xx`. 9,975 CAS, about 82 KB gzip.
+  The client prefers `nfa:` over `s15:` for the same CAS (applicability checker, compatibility chips).
 - A CAS missing from the file has no class; the client then derives classes from the substance's MSDS detail with the
   same rules (`compat_core.jsx` `cmClassesFromDetail`). With static data off the client always derives.
 

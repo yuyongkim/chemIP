@@ -20,9 +20,22 @@ function fetchTradeControls(cas, direction, country) {
   });
 }
 
+// 영어 화면만: 규제 글 칸의 영어 표(한 번만 받는다, 못 받으면 원문 그대로). 바꾸기는 tcTextEn(trade_controls_helpers.jsx).
+const TRADE_TEXT_EN_URL = "data/trade_text_en.json";
+let tradeTextEnPromise = null;
+function fetchTradeTextEn() {
+  if (CHEMIP_LANG !== "en") return Promise.resolve(null);
+  tradeTextEnPromise = tradeTextEnPromise || fetch(chemipAsset(TRADE_TEXT_EN_URL))
+    .then(r => (r.ok ? r.json() : null))
+    .catch(() => null);
+  return tradeTextEnPromise;
+}
+
 function useTradeControls(cas, direction, country) {
   return useApi(
-    () => cas ? fetchTradeControls(cas, direction, country) : Promise.resolve(null),
+    () => cas
+      ? Promise.all([fetchTradeControls(cas, direction, country), fetchTradeTextEn()]).then(([data, map]) => (map ? tcTextEn(data, map) : data))
+      : Promise.resolve(null),
     [cas, direction, country]
   );
 }
@@ -38,4 +51,4 @@ function useTradeCatalog() {
   }, []);
 }
 
-Object.assign(window, { fetchTradeControls, useTradeControls, useTradeCatalog });
+Object.assign(window, { fetchTradeControls, fetchTradeTextEn, useTradeControls, useTradeCatalog });

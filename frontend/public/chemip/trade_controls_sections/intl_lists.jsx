@@ -14,7 +14,7 @@ function IntlListsBlock({ lists, showCountry = false, terms }) {
       {items.map(l => (
         <div key={l.list_id || l.title} className="tc-item">
           <div className="tc-item-head">
-            <span>{showCountry && <Badge>{tcCountryName(l.jurisdiction)}</Badge>} <b>{l.title || l.list_id}</b></span>
+            <span>{showCountry && <Badge>{tcCountryName(l.jurisdiction)}</Badge>} <b>{tcListTitle(l)}</b></span>
             <span className="tc-meta">{[l.list_id, l.source_version].filter(Boolean).join(" · ")}</span>
           </div>
           {l.absent && <div className="tc-line"><Badge tone="hazard">{S.absent}</Badge> {l.absence_note}</div>}

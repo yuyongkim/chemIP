@@ -21,7 +21,7 @@ const BABEL_OPTIONS = {
 };
 const babel = require(path.join(CHEMIP, "vendor", "babel.min.js"));
 const MODULES = [
-  "lang.jsx", "reg_list_names_en.jsx",
+  "lang.jsx", "reg_list_names_en.jsx", "nav_data.jsx", "nav_core.jsx",
   "landing_discover_data.jsx", "landing_discover_labels.jsx", "landing_discover_labels_en.jsx", "landing_discover_helpers.jsx",
   "product_related_labels.jsx", "product_related_labels_en.jsx", "product_related_helpers.jsx", "app_meta.jsx",
 ];
@@ -77,7 +77,7 @@ function main() {
   check("한 줄 설명: 오늘의 물질마다 ko·en", !noHook(W.LANDING_DISCOVER_KO).length && !noHook(WE.LANDING_DISCOVER_EN).length);
   check("한 줄 설명: 영어에 한글 없음", Object.values(WE.LANDING_DISCOVER_EN.hooks).every(t => !/[가-힣]/.test(t)));
   check("화면 언어: ko 는 한국어 이름, en 은 영어 이름", W.LANDING_DISCOVER.names["71-43-2"] === "벤젠" && WE.LANDING_DISCOVER.names["71-43-2"] === "Benzene");
-  check("도구: 항목마다 ko·en 문구", W.LANDING_TOOLS.every(t => W.LANDING_DISCOVER_KO.tools.items[t.k] && WE.LANDING_DISCOVER_EN.tools.items[t.k]));
+  check("기능 안내: 메뉴 묶음마다 ko·en 한 줄", W.NAV_DATA.groups.every(g => W.LANDING_DISCOVER_KO.tools.groupLede[g.k] && WE.LANDING_DISCOVER_EN.tools.groupLede[g.k]));
 
   /* ── 오늘의 물질: 날짜로 돈다 ── */
   const L = ["a", "b", "c"];
@@ -95,13 +95,19 @@ function main() {
   check("물질 화면 주소", W.landingSubstanceHref("71-43-2") === "?view=product&pv=chemical&chem=71-43-2");
   check("화면 주소", W.landingViewHref("calc") === "?view=calc");
 
-  /* ── 도구: 등록된 화면만 ── */
-  const tools = W.landingAvailableTools(W.LANDING_TOOLS, ["landing", "calc", "glossary"], { CALC_REGISTRY: [1, 2, 3] });
-  check("도구: 등록된 화면만, 목록 순서", tools.map(t => t.k).join(",") === "calc,glossary", tools.map(t => t.k).join(","));
-  check("도구: 계산기 개수", tools[0].count === 3 && tools[1].count === null);
-  check("도구: 화면이 없으면 빈 목록", W.landingAvailableTools(W.LANDING_TOOLS, [], {}).length === 0);
-  check("도구: GHS 표지(ghslabel)·혼촉(compat)·혼합물(mixghs) key",
-    W.landingAvailableTools(W.LANDING_TOOLS, ["ghslabel", "compat", "mixghs"], {}).map(t => t.view).join(",") === "ghslabel,compat,mixghs");
+  /* ── 기능 안내: 메뉴 4묶음(NAV_DATA), 등록된 화면만 ── */
+  // 2026-12-06 색 강조 개편: 손으로 둔 카드 목록(LANDING_TOOLS) 대신 메뉴 데이터 한 곳을 읽는다. 이전 시험: _legacy_landing_v2/test_discovery.cjs.txt
+  const ng = W.landingNavGroups(W.NAV_DATA, ["calc", "glossary", "reg"], { CALC_REGISTRY: [1, 2, 3] }, W.LANDING_TOOL_COUNTS, "ko");
+  const ngKeys = (g) => g.items.map(it => it.k).join(",");
+  check("기능 안내: 묶음 순서 = 메뉴 순서", ng.map(g => g.k).join(",") === "substance,regulation,knowledge,tools", ng.map(g => g.k).join(","));
+  check("기능 안내: 화면 없는 앱 항목은 빼고 정적 항목은 남김", ngKeys(ng[0]) === "summaries" && ngKeys(ng[1]) === "reg" && ngKeys(ng[3]) === "calc", ng.map(ngKeys).join(" | "));
+  check("기능 안내: 주소 = 메뉴 주소", ng[3].items[0].href === "?view=calc" && ng[0].items[0].href === "/cas/");
+  check("기능 안내: 개수(계산기 3, 용어사전 목록 없음 → null)", ng[3].items[0].count === 3 && ng[2].items.find(it => it.k === "glossary").count === null);
+  check("기능 안내: 이름·설명은 메뉴 문구", ng[1].items[0].label === "규제 목록" && Boolean(ng[1].items[0].desc));
+  const ngEn = W.landingNavGroups(W.NAV_DATA, ["calc"], {}, W.LANDING_TOOL_COUNTS, "en");
+  check("기능 안내: 영어 이름·정적 경로", ngEn[0].label === "Substances" && ngEn[0].items[0].href === "/en/cas/");
+  check("기능 안내: 메뉴 전 항목 화면이 있으면 전부", W.landingNavGroups(W.NAV_DATA, W.NAV_DATA.groups.flatMap(g => g.items.map(it => it.view)).filter(Boolean), {}, {}, "ko")
+    .reduce((n, g) => n + g.items.length, 0) === W.NAV_DATA.groups.reduce((n, g) => n + g.items.length, 0));
 
   /* ── 사고 소식 ── */
   const feed = { sources: { csb: { name: "US CSB" } }, items: [
@@ -132,13 +138,10 @@ function main() {
   check("이름: 영어가 없으면 한국어, 둘 다 없으면 CAS", WE.relatedNames({ cas: "1-1-1", ko: "가" }, "en").main === "가"
     && W.relatedNames({ cas: "1-1-1" }, "ko").main === "1-1-1" && WE.relatedNames({ cas: "x", ko: "가" }, "en").sub === "");
 
-  /* ── 대표 주소·hreflang ── */
+  /* ── 대표 주소 ── */
   check("canonical: 한국어 처음 화면은 그대로", W.appCanonicalSearch("") === "" && W.appCanonicalSearch("?view=product&chem=001008") === "");
-  check("canonical: 영어는 ?lang=en", W.appCanonicalSearch("?lang=en&view=calc") === "?lang=en");
-  check("canonical: 용어사전 용어는 view·term 유지", W.appCanonicalSearch("?view=glossary&term=psm&cat=psm&lang=en") === "?view=glossary&term=psm&lang=en");
-  check("hreflang 짝: ko·en", W.appAlternateSearch("?view=glossary&term=psm&lang=en", "ko") === "?view=glossary&term=psm"
-    && W.appAlternateSearch("?view=glossary&term=psm", "en") === "?view=glossary&term=psm&lang=en"
-    && W.appAlternateSearch("?q=x", "en") === "?lang=en");
+  check("canonical: 영어 화면도 /chemip(서버 HTML 은 한국어)", W.appCanonicalSearch("?lang=en&view=calc") === "" && W.appCanonicalSearch("?lang=en") === "");
+  check("canonical: 용어사전 용어는 view·term 유지, lang 은 버림", W.appCanonicalSearch("?view=glossary&term=psm&cat=psm&lang=en") === "?view=glossary&term=psm");
 
   /* ── 실제 관련 물질 파일(내보내기 결과가 있으면) ── */
   const benz = path.join(REL_OUT, "71-43-2.json");

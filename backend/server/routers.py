@@ -10,6 +10,7 @@ from backend.api.routes import (
 from backend.api.routes import prtr_map  # PRTR facility map (portal service 13)
 from backend.api.routes import reach  # on-demand EU REACH registration lookup (ECHA CHEM, one CAS per request)
 from backend.api.routes import static_areas  # /data/v1/<area>/ static export files on the PC site (portal service 6: reg)
+from backend.api.routes import assistant  # Q&A over the Chem_Eng RAG, public-licence sources only (integrations/assistant_*)
 
 API_ROUTERS = (
     (chemicals, "/api/chemicals", "Chemicals"),
@@ -23,6 +24,7 @@ API_ROUTERS = (
     (reach, "/api/reach", "EU REACH registration"),
     (integrations, "/api/integrations", "Integrations"),
     (ai, "/api/ai", "AI"),
+    (assistant, "/api/assistant", "Assistant"),
     (docs, "/api/docs", "Docs"),
     (feedback, "/api/feedback", "Feedback"),
     (usage, "/api/usage", "Usage"),

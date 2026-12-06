@@ -7,7 +7,7 @@ const FAMILY_SITES = [
   {
     key: "chemip",
     name: "ChemIP",
-    url: "https://chemip.yule.pics/chemip",
+    url: CHEMIP_SITE.app, // static_config.jsx (공개 주소 한 곳)
     desc: { ko: "화학물질 MSDS·규제·인허가 통합 조회", en: "Chemical SDS, regulation and permit lookup" },
     self: true,
   },

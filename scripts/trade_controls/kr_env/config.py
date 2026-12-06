@@ -20,7 +20,7 @@ LAW_OC = "test"            # public demo OC value already used by sibling collec
 HTTP_TIMEOUT = 60
 HTTP_RETRIES = 3
 MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024
-USER_AGENT = "ChemIP-kr-env-collector/1.0 (+research; chemip.yule.pics)"
+USER_AGENT = "ChemIP-kr-env-collector/1.0 (+research; chemip.org)"
 
 
 def law_page_url(law_name: str) -> str:

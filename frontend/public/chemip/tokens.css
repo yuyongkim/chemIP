@@ -22,7 +22,6 @@
 
   /* Accent choices (Tweaks panel). 한 곳에서 정의 — 아래 [data-accent] 와 설정 패널 색 견본이 함께 쓴다 */
   --accent-blue: oklch(0.52 0.18 250);
-  --accent-indigo: oklch(0.52 0.18 275);
   --accent-teal: oklch(0.58 0.14 195);
   --accent-copper: oklch(0.60 0.14 48);
   --accent-mono: oklch(0.28 0.01 250);
@@ -69,10 +68,46 @@
 
   /* Layout */
   --max-w: 1440px;
-  --rail: 88px;
-  --topbar-h: 52px;   /* 상단 바(.topbar) 높이 — sticky 위치 계산용 */
+  --rail: 104px;      /* 물질 화면 왼쪽 메뉴 폭(2026-12-03 88 → 104) */
+  --topbar-h: 64px;   /* 상단 바 큰 줄(.topbar) 높이 — sticky 위치 계산용(2026-12-03 52 → 64, 위 작은 줄 .utilbar 는 붙지 않음) */
   --pd-side-gap: 72px; /* 상세 탭 옆 칸 sticky 여백 — 상단 바 아래 조작 줄(.cmd 56px) + 16px */
   --cmdbar-h: 56px;   /* 제품 화면 명령 줄(.cmd) 높이 */
+
+  /* 참고서형 화면(처음 화면·정적 SEO 화면 공용, 2026-11-29) — 종이색 바탕 위 흰 면 + 1px 선, 그림자 없음 */
+  --bg-paper: oklch(0.978 0.004 250);     /* 페이지 바탕(흰 면 --bg-elevated 가 그 위에 뜬다) */
+  --content-max: 1160px;                  /* 본문 최대 폭 */
+  --gutter: 32px;                         /* 본문 좌우 여백(좁은 화면 16px) */
+  --section-gap: 96px;                    /* 절과 절 사이 위아래 여백(좁은 화면 64px) */
+  --tracking-tight: -0.03em;              /* 큰 제목 자간(한글 기준, 2026-12-06 -0.035 → -0.03) */
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); /* 입력칸 초점 테두리(그림자 아님) */
+
+  /* 2026-12-06 디자인 표준(design/CHEMIP_DESIGN_BENCHMARK_v1.md 4.1·4.3) — 이 8단계·9단계 밖의 크기·간격을 새로 쓰지 않는다 */
+  --t-xs: calc(12px * var(--fs));         /* 출처 꼬리표·각주·갱신일 */
+  --t-sm: calc(13px * var(--fs));         /* 표 머리·폼 라벨·개수 */
+  --t-md: calc(15px * var(--fs));         /* 표 셀·목록 본문·입력칸 */
+  --t-base: calc(16px * var(--fs));       /* 본문 문단 */
+  --t-lg: calc(19px * var(--fs));         /* H3·정의 리드·집계 숫자 */
+  --t-xl: calc(24px * var(--fs));         /* H2 절 제목 */
+  --t-2xl: calc(32px * var(--fs));        /* H1 물질·용어·화면 제목 */
+  --t-3xl: calc(44px * var(--fs));        /* 처음 화면 H1 한 번만 */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --section-gap-landing: var(--section-gap); /* 처음 화면 전용 이름(자료 화면의 절 사이는 --s-7) */
+  --link: var(--accent-ink);              /* 본문 링크 글자(밑줄 1px) */
+
+  /* 2026-12-06 처음 화면 색 강조(사장님 "밋밋하다") — 머리 색 띠와 메뉴 4묶음 색. 디자인 표준 v2 4.2(design/CHEMIP_DESIGN_BENCHMARK_v2.md) */
+  --hero-bg: oklch(0.33 0.11 255);          /* 처음 화면 머리 띠(단색, 그라디언트 없음) */
+  --hero-fg: oklch(0.99 0.003 240);         /* 띠 위 제목·본문 */
+  --hero-fg-muted: oklch(0.87 0.03 250);    /* 띠 위 보조 글(대비 약 7:1) */
+  --hero-line: oklch(1 0 0 / .22);          /* 띠 위 선 */
+  --hero-link: oklch(0.91 0.06 215);        /* 띠 위 링크(밑줄과 함께) */
+  /* 메뉴 4묶음 색(NAV_DATA groups[].k) — 묶음 이름·칸 윗선에만. 상태색을 빌려 쓰되 같은 묶음은 어디서나 같은 색 */
+  --cat-substance: var(--accent);   --cat-substance-soft: var(--accent-soft);   --cat-substance-ink: var(--accent-ink);
+  --cat-regulation: var(--hazard);  --cat-regulation-soft: var(--hazard-soft);  --cat-regulation-ink: var(--hazard-ink);
+  --cat-knowledge: var(--safe);     --cat-knowledge-soft: var(--safe-soft);     --cat-knowledge-ink: var(--safe-ink);
+  --cat-tools: var(--warn);         --cat-tools-soft: var(--warn-soft);         --cat-tools-ink: var(--warn-ink);
+}
+@media (max-width: 720px) {
+  :root { --gutter: 16px; --section-gap: 64px; }
 }
 
 /* Dark tweak */
@@ -101,10 +136,11 @@
   --chart-1: #3987e5; --chart-2: #d95926; --chart-3: #199e70; --chart-4: #c98500; --chart-5: #d55181; --chart-6: #9085e9;
   --shadow-1: 0 1px 0 oklch(0 0 0 / .4);
   --shadow-2: 0 8px 24px -8px oklch(0 0 0 / .5);
+  --bg-paper: oklch(0.12 0.012 250);
+  --hero-bg: oklch(0.25 0.07 255);
 }
 
-/* Accent hue tweak — mono/indigo/teal/copper */
-:root[data-accent="indigo"] { --accent: var(--accent-indigo); --accent-ink: oklch(0.32 0.14 275); --accent-soft: oklch(0.94 0.04 275); }
+/* Accent hue tweak — mono/teal/copper (indigo 는 2026-12-06 디자인 표준 4.2 로 뺐다) */
 :root[data-accent="teal"]   { --accent: var(--accent-teal); --accent-ink: oklch(0.34 0.10 195); --accent-soft: oklch(0.94 0.04 195); }
 :root[data-accent="copper"] { --accent: var(--accent-copper); --accent-ink: oklch(0.36 0.12 48);  --accent-soft: oklch(0.95 0.04 48);  }
 :root[data-accent="mono"]   { --accent: var(--accent-mono); --accent-ink: oklch(0.18 0.01 250); --accent-soft: oklch(0.92 0.003 250); }
@@ -116,8 +152,7 @@
 }
 
 /* Type tweaks */
-:root[data-type="serif"]   { --font-display: "Instrument Serif", "Pretendard GOV Variable", serif; }
-:root[data-type="mono"]    { --font-display: "IBM Plex Mono", "Pretendard GOV Variable", monospace; }
+/* 제목 글꼴 serif·mono 선택지는 2026-12-06 디자인 표준 4.1 로 뺐다(Instrument Serif 에 한글이 없어 제목이 두 글꼴로 갈라짐) */
 :root[data-type="korean"]  { --font-display: "Pretendard GOV Variable", system-ui, sans-serif; --font-body: "Pretendard GOV Variable", system-ui, sans-serif; }
 
 /* 글자 크기 tweak(tweaks.jsx "fs") — 좁은 화면은 한 단계 크게 시작한다 */
@@ -132,3 +167,13 @@
 /* Density tweaks */
 :root[data-density="comfy"]   { --density: 1.25; }
 :root[data-density="compact"] { --density: 0.85; }
+
+/* 공용 접근성 규칙(디자인 표준 2.2-6·2.2-7·4.13) — 앱(index.html)과 정적 SEO 화면(scripts/seo_pages)이 모두 이 파일을 읽으므로 여기 한 번 둔다.
+   키보드 초점: 2px --accent 외곽선, 2px 띄움(입력칸은 각자 --focus-ring). 움직임 줄이기: 전환·애니메이션을 사실상 끈다. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}

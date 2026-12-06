@@ -2,6 +2,7 @@
 
 This Worker serves the dynamic `/api/*` endpoints that have to keep working while the home PC is off. Request and response shapes match the FastAPI backend (`backend/api/routes/*`), so `frontend/public/chemip/api.jsx` works without changes. Any `/api/*` route the Worker does not implement is proxied to `ORIGIN`, the home PC tunnel. If the origin cannot be reached, the Worker returns `503 {"error":"offline","message":"지금 연결할 수 없습니다. 잠시 후 다시 시도해 주세요."}`.
 
+- Production (`--env production`, Worker `chemip-api`): public site `https://chemip.org/` (Custom Domains `chemip.org` and `www.chemip.org`). Since 2026-11-29 the app page is the site root `/` (it was `/chemip`); old paths are 301-redirected to the current ones by one table, `SITE_PATHS` in `src/config.js` (`/chemip` → `/`, `/chemip/cas/<CAS>` → `/cas/<CAS>`, `/chemical/<id>` → `/?view=product&pv=chemical&chem=<id>` …; static assets stay under `/chemip/`). The old host `chemip.yule.pics` keeps its route `chemip.yule.pics/*` and, like `www.chemip.org`, is redirected to `https://chemip.org` + the current path for its path + the same query, in one hop (301 for GET/HEAD, 308 otherwise). The PC fallback stays on `chemip-origin.yule.pics`
 - Test deployment: `https://chemip-api-test.yule-pics.workers.dev` (workers.dev only; no routes, custom domain or DNS)
 - D1 database: `chemip`, id `a78b9864-2b16-429f-8cef-57916ad71b62`, binding `DB`
 - R2 bucket: `chemip-data`, binding `STATIC_DATA` (static per-substance `v1/p/`, shared `v1/g/` and patent-mapping `v1/pat/<CAS>/` files)
@@ -12,12 +13,16 @@ This Worker serves the dynamic `/api/*` endpoints that have to keep working whil
 | File | Role |
 |---|---|
 | `wrangler.toml` | Worker name, D1 binding, non-secret `[vars]` |
-| `src/index.js` | Entry point. Handles CORS preflight, looks up the route table, falls back to the ORIGIN proxy, and maps errors to 422/500. Contains no route logic |
-| `src/config.js` | Every constant: defaults for vars, secret names, upstream URLs, NAVER labels, the offline message |
+| `src/index.js` | Entry point. Applies the legacy-host redirect, then the old-path redirect, handles CORS preflight, looks up the route table, falls back to the ORIGIN proxy (`/api/*`) or the Pages site (`SITE_ORIGIN`, every other path), and maps errors to 422/500. Contains no route logic |
+| `src/config.js` | Every constant: defaults for vars, secret names, upstream URLs, NAVER labels, the offline message, and `SITE_PATHS` (old → current site paths; also imported by `deploy/cloudflare/site_rules.mjs` for the Pages `_redirects`) |
 | `src/routes/registry.js` | List of route groups. To add a group, add one line here |
+| `src/routes/host_redirect.js` | Legacy host (`LEGACY_HOSTS`: `chemip.yule.pics`, `www.chemip.org`) → `https://<CANONICAL_HOST>` + the path mapped by `path_redirect.js` (unchanged when it is current) + same query, one hop. 301 for GET/HEAD, 308 for other methods; OPTIONS preflights are answered, not redirected. Runs before every other route |
+| `src/routes/path_redirect.js` | Old path → current path on any host, from `SITE_PATHS`: `/chemip`, `/chemip/`, `/chemip/index.html`, `/chemip/dist/index.html` and the legacy Next pages (`/home`, `/patents`, `/guide`, `/drugs`, `/ghs`, `/trade`, `/docs`, `/chemical`) → `/`; `/chemip/{cas,en,glossary}/*` → `/{cas,en,glossary}/*`; `/chemical/<id>[/…]` → `/?view=product&pv=chemical&chem=<id>`; any other `/chemip/<x>` → `/<x>` unless it is a static asset (first segment `dist`/`vendor`/`data`/`assets`/`faq`, or a file name). Query kept; 301 GET/HEAD, 308 otherwise, OPTIONS untouched. Pure `mapPath()` + `pathRedirect()` |
+| `src/routes/site_proxy.js` · `src/routes/site_assets.js` | Non-/api, non-data paths (the app page `/`, SEO pages `/cas/*`, `/en/*`, `/glossary/*`, `/sitemaps/*`, `sitemap.xml`, `robots.txt`, assets under `/chemip/`) fetched from the Pages project (`SITE_ORIGIN`) with the same path; Location on the pages.dev host rewritten to the request host / with `SITE_ASSETS_DIRECT=true`, scripts, CSS, static data and `/api` in the HTML pointed at `SITE_ORIGIN` (resolved against the page's `<base href="/">`) |
 | `src/routes/feedback.js` | `/api/feedback` (meta, list, detail, create, admin list/PATCH/DELETE) |
 | `src/routes/usage.js` | `/api/usage/summary` (same as backend), plus the Worker-only `POST /api/usage/hit` |
 | `src/routes/ai.js` | `/api/ai/analyze`, `/api/ai/summarize`, `/api/ai/llm-status` |
+| `src/routes/assistant.js` · `src/assistant/limits.js` | `POST /api/assistant/ask` (질문하기, Q&A over the Chem_Eng RAG answered on the PC: `backend/api/routes/assistant.py`): body ≤ `ASSISTANT.MAX_BODY_BYTES` (else 413) → per-client limits in D1 `rate_events` (10 per hour, 30 per day per anonymous client, 400 per day in total; 429 `{error:"rate_limited", retry_after}`; fail-open on a D1 error) → proxy to ORIGIN with `ASSISTANT.ORIGIN_TIMEOUT_MS` (90 s; answers take 10–60 s). `GET /api/assistant/status` is a plain proxy. The PC sees every Worker request as one client (no client IP is forwarded), so per-client limits live here. Tests: `node scripts/assistant_check.mjs` |
 | `src/routes/drugs.js` | `/api/drugs/{search,approval,easy,openfda,pubmed,unified}` |
 | `src/routes/trade.js` | `/api/trade/{news,naver-news,import-regulations,overseas-market-news,national-info,enterprise-success,strategy,prices,fraud}` |
 | `src/routes/regulations_kotra.js` | `/api/regulations/kotra/reach` |
@@ -27,7 +32,7 @@ This Worker serves the dynamic `/api/*` endpoints that have to keep working whil
 | `src/upstreams/echa.js` · `src/lib/cas.js` | ECHA CHEM client (user agent names ChemIP, 12 s timeout) / CAS check digit |
 | `src/routes/static_data.js` | `GET`/`HEAD /data/<v>/{p,g}/<file>.json` from R2 binding `STATIC_DATA` (bucket `chemip-data`, key `<v>/<area>/<decoded file>`), and `GET`/`HEAD /data/<v>/pat/<CAS>/{index,<JUR>}.json` (key `<v>/pat/<CAS>/<file>`; CAS and file name are validated, anything else → 404; format `scripts/patent_export/README.md`; `index.json` is plain JSON, `<JUR>.json` gzip). Stored gzip bytes pass through with `Content-Encoding: gzip` (`encodeBody: "manual"`), ETag + `If-None-Match` → 304, miss → 404 JSON. Settings: `STATIC_DATA` in `src/config.js`. Used by the Pages site (`deploy/cloudflare/README.md`) |
 | `src/routes/diag.js` | `GET /diag`: upstream reachability check. Answers only when `DIAG_ENABLED="true"` |
-| `src/routes/proxy.js` | Fallback proxy to ORIGIN, the offline 503, and usage counting for proxied 200 responses |
+| `src/routes/proxy.js` | Fallback proxy to ORIGIN, the offline 503, and usage counting for proxied 200 responses. Optional per-route timeout (`opts.timeoutMs`, used by `assistant.js`) |
 | `src/feedback/schema.js` | Board values, limits and validation (port of `backend/feedback/schema.py`) |
 | `src/feedback/store.js` | Board D1 queries. The public view leaves out `contact` |
 | `src/feedback/guard.js` | Post rate limit (5 posts per 10 min per salted client hash) and the admin token check |
@@ -55,6 +60,7 @@ This Worker serves the dynamic `/api/*` endpoints that have to keep working whil
 | `src/cron_feed.js` | Incident feed refresh for a Cron Trigger (`runFeedCron`, `scheduledFeed`): CSB RSS → merge into R2 `v1/feed/latest.json`. **Wired 2026-10-31**: `scheduled()` in `src/index.js`, `[env.production.triggers] crons = ["17 */6 * * *"]` (production only) — details: `docs/portal/INCIDENT_FEED_v1.md` 5 |
 | `src/feed/csb_rss.js` · `src/feed/feed_merge.js` · `src/feed/gzip_json.js` | RSS → feed items (pure) / merge rules (pure) / JSON ⇄ gzip (Compression Streams). Settings: `FEED` in `src/config.js` |
 | `scripts/reach_check.mjs` | Tests of `/api/reach` with a mocked ECHA (`node scripts/reach_check.mjs`); `--live CAS…` asks the real ECHA CHEM for those CAS through the same code (no cache, no D1) |
+| `scripts/host_redirect_check.mjs` | Tests of `src/routes/host_redirect.js`, `src/routes/path_redirect.js` (every `SITE_PATHS` row, assets not redirected, one hop from the old host) and their wiring in `src/index.js`, including site paths reaching `SITE_ORIGIN` unchanged (`node scripts/host_redirect_check.mjs`; no network) |
 | `scripts/cron_feed_check.mjs` | Tests of the feed cron with an in-memory bucket and fake fetch; `--dry-run` merges the live CSB RSS into a local `latest.json` (no R2 writes) |
 
 ## Secrets (owner sets these; values never go into code or `wrangler.toml`)
@@ -77,14 +83,16 @@ Use the same values as the backend `.env` keys with the same names. Use the *dec
 
 | Var | Meaning |
 |---|---|
-| `ORIGIN` | Fallback proxy target, for example `https://chemip.yule.pics`. **It must be a different host from the one the Worker is routed on.** Once the Worker takes `chemip.yule.pics/api/*`, point this at a separate tunnel hostname. A loop header also blocks self-proxying |
+| `CANONICAL_HOST` | Canonical public host (default `chemip.org`). Legacy hosts redirect here |
+| `LEGACY_HOSTS` | Comma-separated hosts redirected to `CANONICAL_HOST` (default `chemip.yule.pics,www.chemip.org`; `""` = no redirect) |
+| `ORIGIN` | Fallback proxy target: production `https://chemip-origin.yule.pics` (the PC tunnel). **It must be a different host from the ones the Worker is routed on** (`chemip.org`, `www.chemip.org`, `chemip.yule.pics`). A loop header also blocks self-proxying |
 | `ORIGIN_TIMEOUT_MS` | Proxy timeout (8000 ms) |
 | `STATIC_BASE`, `STATIC_SUBSTANCE_PATH` | Where AI evidence is read from: `STATIC_BASE + STATIC_SUBSTANCE_PATH` with `{id}` → chemId (default `/substances/{id}.json`). Fill these in once the static per-substance files are published |
 | `AI_MODEL` | `claude-haiku-5-5` |
 | `AI_CLIENT_DAILY_LIMIT` / `AI_GLOBAL_DAILY_CAP` | New model calls per client per day (5) and in total per day (300). Cache hits do not count |
 | `AI_CACHE_TTL_HOURS` | How long an AI result stays cached per substance (720 h). The backend uses 24 h |
 | `KIPRIS_IN_AI` | `false`: KIPRIS rows are never used as AI evidence, and cached results that cite KIPRIS are ignored |
-| `CORS_ORIGINS` | Allowed browser origins, comma-separated |
+| `CORS_ORIGINS` | Allowed browser origins, comma-separated (production: `https://chemip.org`, plus `https://chemip.yule.pics` during the move) |
 | `DIAG_ENABLED` | `true` turns on `/diag`. Set it to `false` for production |
 
 ## Static per-substance file contract (AI evidence)

@@ -69,12 +69,55 @@ const PRODUCT_LABELS_KO = {
     irritant: "자극성",
     hazard: "유해성 있음",
     msdsAvailable: "MSDS 있음",
-    openFull: "전체 상세페이지 열기 (MSDS 전문 · 규제)",
     stats: {
       msds: { m: "MSDS", sub: "KOSHA 항목" },
       cas: { m: "CAS", sub: "등록번호" },
       source: { m: "자료원", sub: "제공처" },
       status: { m: "상태", ok: "정상", err: "오류", noMsds: "MSDS 없음", subNoMsds: "KOSHA 외 물질", sub: "조회 결과" },
+    },
+    // 물질 머리(시안 05): 식별번호 칸·위험 표시 줄·오른쪽 단추·해당 규제 줄
+    hdr: {
+      ids: { cas: "CAS 번호", mw: "분자량", ec: "EC 번호", un: "UN 번호" },
+      copy: "복사",
+      copied: "복사됨",
+      hazardAria: "GHS 위험 표시",
+      signal: "신호어",
+      moreH: (n) => `H 문구 ${n}개 더 보기`,
+      structureAlt: (name) => `${name} 구조식`,
+      structureSrc: "구조식: PubChem",
+      kosha: "KOSHA MSDS 원문",
+      newWin: "새 창",
+      msds: (n) => `MSDS ${n}항목 보기`,
+      source: (s) => `자료원: ${s}`,
+      regs: "해당 규제",
+      regsNote: "MSDS 15항(법적 규제 현황)과 2항에서 찾은 표시입니다.",
+      regsAll: "규제 전체 보기",
+      // 2026-12-06 디자인 표준(design/CHEMIP_DESIGN_BENCHMARK_v1.md 4.7): 머리 → 출처 줄 → 집계 줄 → 단추 → 유해성 절
+      koshaOpen: "KOSHA 원문 열기",
+      onPage: "이 페이지",
+      hazardTitle: "유해성",
+      hazardSource: "출처: 안전보건공단 MSDS 2항(유해성·위험성)",
+      structTitle: "구조·식별자",
+      // 사실문(4.7 #1) — 정적 물질 페이지 scripts/seo_pages/labels.py KO "summary"·"summary_none"·"cl_*"·"summary_ctl"·"summary_msds" 와
+      // 글자까지 같다({키} 이름도 같다, 시험 test_chem_fact.cjs 가 맞춰 본다). 채우기: chemHdrFactText(chem_header_core.jsx)
+      fact: {
+        summary: "{name}(CAS {cas})에 대해 확인된 규제: {clauses}.",
+        none: "{name}(CAS {cas})에 대해 ChemIP가 수집한 국내외 규제 목록 등재는 확인되지 않았습니다.",
+        cl: { kr: "국내 {laws}개 법령 {kr}개 목록", permits: "인허가·신고 {permits}건", oblig: "수입·수출 의무 {oblig}건", foreign: "해외 {juris}개국 {foreign}개 규제 목록" },
+        join: ", ",
+        ctl: " 수출입 통제 목록 {n}건에도 등재되어 있습니다.",
+        msds: " 안전보건공단 MSDS 기준 신호어는 '{signal}'이며 유해·위험 문구 {h}개가 기재되어 있습니다.",
+      },
+      tally: {
+        aria: "규제 요약 — 누르면 해당 절로 갑니다",
+        laws: "국내 법령", lists: "목록", permits: "인허가·신고", oblig: "수입·수출 의무",
+        foreign: (j) => `해외 ${j}개국 목록`, hs: "HS",
+        // 숫자 정의(reg_counts.jsx, 정적 물질 페이지와 같다) — 항목 위에 올리면 보이는 도움말
+        notes: {
+          oblig: "이 물질에 해당하는 수입·수출 의무(두 방향 합). 모든 화학물질·모든 기존화학물질 공통 의무는 세지 않습니다.",
+          foreign: "상대국 법령 목록(수출입 통제 자료) 중 등재된 목록 수(수입·수출 합). 재고 목록(TSCA·DSL·AIIC)과 국가별 규제 DB는 세지 않습니다.",
+        },
+      },
     },
   },
   tabs: {
@@ -87,7 +130,12 @@ const PRODUCT_LABELS_KO = {
   },
   msds: {
     heading: { ko: "MSDS 16개 항목", en: "Material Safety Data Sheet" },
-    source: (id) => `출처: 안전보건공단(KOSHA) · /api/chemicals/${id}`,
+    source: (id) => `출처: 안전보건공단(KOSHA) · 물질 ID ${id}`,
+    kosha: {
+      open: "KOSHA 원문 보기",
+      hint: "안전보건공단 MSDS 사이트에서 이 물질의 원문을 새 탭으로 엽니다. PDF는 그 화면의 \"인쇄 또는 저장\"으로 받을 수 있습니다.",
+      revised: (d) => `ChemIP 자료 개정일 ${d}`,
+    },
     cached: "자료 있음",
     noData: "자료 없음",
     loadingSection: "항목 불러오는 중…",
@@ -167,6 +215,12 @@ const PRODUCT_LABELS_KO = {
     noNiosh: "NIOSH 포켓 가이드 자료가 없습니다.",
     noComptox: "CompTox 일치 자료가 없습니다.",
     comptoxNoKey: "EPA CompTox API 키가 설정되지 않았습니다.",
+    // 실시간 조회를 못 할 때(ECHA 는 2026-12 부터 외부 서버 조회를 막음, CompTox 는 키 없음) 원문 사이트로 보내는 한 줄
+    echaBlocked: "ECHA 가 외부 서버의 조회를 막고 있어 여기서는 기록을 받지 못합니다. 등록 현황은 위 REACH 칸에 있고, 나머지는 ECHA CHEM 에서 바로 보실 수 있습니다.",
+    echaOpen: (q) => `ECHA CHEM 에서 ${q} 보기`,
+    comptoxOff: "EPA CompTox 자료는 여기서 바로 불러오지 않습니다. CompTox 대시보드에서 보실 수 있습니다.",
+    comptoxOpen: (q) => `CompTox 대시보드에서 ${q} 보기`,
+    comptoxLinkShort: "원문 링크",
     intel: { ko: "검색에 쓴 이름", en: "Intelligence" },
     aliases: "별칭 수",
     terms: "검색어",
@@ -182,6 +236,7 @@ const PRODUCT_LABELS_KO = {
     comptoxNoKeyShort: "API key 미설정",
     kotraReach: "· REACH 자료",
     kotraNone: "REACH 관련 KOTRA 자료가 없습니다.",
+    kotraUnavailable: "KOTRA 자료를 지금 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.",
     krClass: "국내 규제·분류",
     kischemCount: (n) => `${n} 노출·응급 자료`,
     ncisCount: (n) => `${n} 분류 자료`,
@@ -240,6 +295,7 @@ const PRODUCT_LABELS_KO = {
       none: "일치하는 조문이 없습니다.",
       source: "원문 ↗",
       staticAsOf: (d) => `미리 받아 둔 조문, ${d} 기준`,
+      layers: { statute: "법령", kosha: "KOSHA", ecfr: "eCFR", technical: "기술기준·지침", permit: "인허가" }, // 조문이 나온 색인(backend epc_sources.py layer)
       note: "물질명·CAS로 그 나라 법령 본문(하위 법령·주 법령 포함)을 검색한 결과입니다. 목록 등재의 직접 근거가 아닐 수 있으니 원문을 확인하십시오.",
     },
     thresholds: {
@@ -303,7 +359,7 @@ const PRODUCT_LABELS_KO = {
   disciplineNames: {},
   handlers: {
     heading: { ko: "취급 사업장", en: "Handling Companies" },
-    sourceNote: "PRTR 화학물질 배출·이동량 · /api/handlers",
+    sourceNote: "출처: 화학물질안전원 화학물질 배출·이동량 정보(PRTR)",
     status: (n, year) => `${n}곳 · ${year}`,
     none: "PRTR 신고 없음",
     stats: {
@@ -313,17 +369,20 @@ const PRODUCT_LABELS_KO = {
       year: { m: "연도", sub: "신고 연도" },
     },
     company: "사업장",
-    cols: { address: "소재지", release: "배출", transfer: "이동", total: "합계" },
+    cols: { address: "소재지", release: "배출 (kg)", transfer: "이동 (kg)", total: "합계 (kg)" },
     empty: { scroll: "아래로 스크롤하면 조회합니다.", loading: "PRTR 조회 중…", failed: (e) => `조회 실패: ${e}`, none: "이 물질에 대한 PRTR 배출·이동량 신고 사업장이 없습니다." },
     topN: (n) => `상위 ${n}`,
     reported: (n) => ` / 신고 ${n}곳`,
     sortNote: " · 배출+이동 합계 기준 정렬",
-    collapse: "접기",
-    showAll: (n) => `${n}곳 모두 보기`,
     accidents: "화학사고 이력",
     accidentCount: (n) => `${n}건`,
     gyeonggi: "경기도 위험물 취급",
     gyeonggiCount: (n) => `${n}곳`,
+  },
+  // 물질 상세 긴 표 접기(디자인 표준 4.6, pd_table_more.jsx PdTableMore)
+  table: {
+    more: (n) => `나머지 ${n}개 보기`,
+    less: "접기",
   },
 };
 

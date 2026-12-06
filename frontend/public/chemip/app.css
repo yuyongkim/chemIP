@@ -101,34 +101,14 @@ table.tbl tr:hover td { background: var(--bg-sunken); }
 /* ──────────────────────────────────────────── */
 /* Shell / top chrome                           */
 /* ──────────────────────────────────────────── */
-.shell { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
+.shell { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); } /* 머리글 · 본문 · 바닥글 */
 
-.topbar {
-  position: sticky; top: 0; z-index: 30;
-  display: grid; grid-template-columns: auto 1fr auto;
-  align-items: center; gap: 16px;
-  height: 52px; padding: 0 20px;
-  background: color-mix(in oklch, var(--bg-elevated) 88%, transparent);
-  backdrop-filter: saturate(1.4) blur(8px);
-  border-bottom: 1px solid var(--border);
-}
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; font-size: calc(15px * var(--fs)); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; font-size: calc(18px * var(--fs)); }
 .brand .mark {
-  width: 22px; height: 22px; border-radius: 5px; background: var(--fg); color: var(--bg-elevated);
-  display: grid; place-items: center; font-family: var(--font-mono); font-weight: 700; font-size: calc(11px * var(--fs)); letter-spacing: 0;
+  width: 28px; height: 28px; border-radius: var(--r-2); background: var(--fg); color: var(--bg-elevated);
+  display: grid; place-items: center; font-family: var(--font-mono); font-weight: 700; font-size: calc(13px * var(--fs)); letter-spacing: 0;
 }
-.brand .sub { font-weight: 400; color: var(--fg-subtle); font-size: calc(11px * var(--fs)); margin-left: 4px; font-family: var(--font-mono); }
-
-.viewswitch { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--bg-sunken); }
-.viewswitch button {
-  padding: 5px 12px; border-radius: var(--r-2); font-size: calc(12px * var(--fs)); color: var(--fg-muted);
-  display: inline-flex; align-items: center; gap: 6px;
-}
-.viewswitch button[aria-pressed="true"] { background: var(--bg-elevated); color: var(--fg); box-shadow: var(--shadow-1); }
-
-.topbar .right { display: flex; align-items: center; gap: 8px; }
-.tweaks-toggle { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: var(--r-2); border: 1px solid var(--border); background: var(--bg-elevated); font-size: calc(12px * var(--fs)); color: var(--fg-muted); }
-.tweaks-toggle.on { background: var(--fg); color: var(--bg-elevated); border-color: var(--fg); }
+/* 머리글·4묶음 메뉴·메뉴 시트·바닥글은 nav.css(2026-12-06 디자인 표준 4.8·4.9). 위는 처음 화면 바닥글도 쓰는 로고 모양, 아래는 언어 단추 기본 */
 .lang-seg { height: 30px; flex: none; }
 .lang-seg button { padding: 0 8px; }
 
@@ -207,8 +187,7 @@ table.tbl tr:hover td { background: var(--bg-sunken); }
 .console-body .kw { color: var(--accent-ink); }
 .console-body .str { color: oklch(0.42 0.14 145); }
 .console-body .com { color: var(--fg-subtle); font-style: italic; }
-.console-body .cursor { display: inline-block; width: 7px; height: 14px; background: var(--accent); vertical-align: -2px; animation: blink 1s steps(2) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
+.console-body .cursor { display: inline-block; width: 7px; height: 14px; background: var(--accent); vertical-align: -2px; } /* 깜빡임 없음(디자인 표준 4.13) */
 
 .console-foot {
   border-top: 1px solid var(--border); background: var(--bg-sunken);
@@ -353,22 +332,22 @@ table.tbl tr:hover td { background: var(--bg-sunken); }
 .product {
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr);
-  min-height: calc(100vh - 52px);
+  min-height: calc(100vh - var(--topbar-h));
 }
 .rail {
   border-right: 1px solid var(--border);
   background: var(--bg-sunken);
   display: flex; flex-direction: column; align-items: stretch;
   padding: 12px 8px; gap: 3px;
-  position: sticky; top: 52px; height: calc(100vh - 52px);
+  position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h));
 }
 .rail button {
-  width: 100%; min-height: 54px; border-radius: var(--r-3);
+  width: 100%; min-height: 66px; border-radius: var(--r-3);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  padding: 8px 2px; color: var(--fg-muted); position: relative;
+  padding: 10px 4px; color: var(--fg-muted); position: relative;
   transition: background .12s, color .12s;
 }
-.rail button .rlabel { font-family: var(--font-body); font-size: calc(10px * var(--fs)); letter-spacing: .02em; line-height: 1; }
+.rail button .rlabel { font-family: var(--font-body); font-size: calc(13px * var(--fs)); font-weight: 500; letter-spacing: 0; line-height: 1.2; text-align: center; word-break: keep-all; }
 .rail button[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
 .rail button:hover:not([aria-current="page"]) { background: var(--bg-elevated); color: var(--fg); }
 .rail .spacer { flex: 1; }
@@ -384,7 +363,7 @@ table.tbl tr:hover td { background: var(--bg-sunken); }
 .cmd {
   height: 56px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px;
   padding: 0 24px; border-bottom: 1px solid var(--border); background: var(--bg-elevated);
-  position: sticky; top: 52px; z-index: 15;
+  position: sticky; top: var(--topbar-h); z-index: 15;
 }
 .cmd .crumbs { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: calc(12px * var(--fs)); color: var(--fg-muted); }
 .cmd .crumbs b { color: var(--fg); font-weight: 500; font-family: var(--font-body); font-size: calc(13px * var(--fs)); }
@@ -522,7 +501,7 @@ mark.hl { background: oklch(0.92 0.14 95); color: var(--fg); padding: 0 2px; bor
   background:
     linear-gradient(180deg, var(--bg-sunken), var(--bg)),
     repeating-linear-gradient(90deg, transparent 0 39px, var(--grid) 39px 40px);
-  min-height: calc(100vh - 52px);
+  min-height: calc(100vh - var(--topbar-h));
 }
 .mobile-board { display: grid; grid-template-columns: repeat(3, 390px); gap: 32px; align-items: start; }
 .phone {
@@ -615,31 +594,6 @@ mark.hl { background: oklch(0.92 0.14 95); color: var(--fg); padding: 0 2px; bor
   .layout-2col, .layout-3col { grid-template-columns: 1fr !important; }
   .product { grid-template-columns: 1fr; }
   .rail { display: none; }
-  /* Critical: topbar grid auto cols expand to max-content and force body width.
-     Use minmax(0, ...) so the brand can actually shrink below its content.
-     Two rows on mobile: brand + right on top, view switcher on its own full-width row. */
-  .topbar {
-    position: relative; /* 두 줄짜리 상단 바를 폰에서 붙여 두면 화면을 너무 가린다 */
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-    grid-template-areas: "brand right" "nav nav";
-    height: auto; gap: 8px; padding: 8px 12px; min-width: 0;
-  }
-  .topbar .brand { grid-area: brand; min-width: 0; overflow: hidden; }
-  .topbar .right { grid-area: right; }
-  /* Was display:none — that hid the whole view switcher (Landing/Product/Mobile/
-     Research/Benchmark) on mobile, so those views were unreachable on a phone.
-     Instead give it its own row and let it scroll horizontally, like .tabs does.
-     JSX puts inline style="display:flex;justify-content:center" on this wrapper,
-     so !important is needed to re-show it and left-align the scroll strip. */
-  .topbar > div:nth-child(2) {
-    grid-area: nav; min-width: 0;
-    display: flex !important; justify-content: flex-start !important;
-    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  }
-  .topbar > div:nth-child(2)::-webkit-scrollbar { display: none; }
-  .viewswitch { flex-wrap: nowrap; max-width: 100%; }
-  .viewswitch button { flex-shrink: 0; white-space: nowrap; }
-  .brand .sub { display: none; }   /* drop "v0.9.2 · KR/EN" sub on mobile, takes up space */
   /* Stack crumbs above search bar on mobile so neither gets squashed */
   .cmd { padding: 8px 12px; gap: 6px; height: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; position: static; }
   .cmd .crumbs { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -686,10 +640,6 @@ mark.hl { background: oklch(0.92 0.14 95); color: var(--fg); padding: 0 2px; bor
   .qs-col { min-width: 0; }
   .terminal { font-size: calc(11px * var(--fs)); padding: 14px 16px; }
 
-  /* Topbar right group: hide button labels on narrow, keep icons */
-  .topbar .right { gap: 6px; }
-  .topbar .right .btn { padding: 0 8px; font-size: calc(11px * var(--fs)); }
-
   /* Mobile-view phone mockup: shrink to fit viewport */
   .mobile-stage { padding: 24px 8px; }
   .phone {
@@ -726,9 +676,6 @@ mark.hl { background: oklch(0.92 0.14 95); color: var(--fg); padding: 0 2px; bor
   .msds-grid { grid-template-columns: 1fr; }
   .msds-item { border-right: 0 !important; }
   .hero-meta { flex-direction: column; gap: 10px; align-items: flex-start; }
-  .topbar .right .btn { padding: 0 6px; font-size: 0; }
-  .topbar .right .btn svg { width: 14px; height: 14px; }
-  .topbar .right .btn .kbd { font-size: calc(10px * var(--fs)); }
 }
 
 /* ── Glossary abbreviation tooltip ─────────────────────────── */
@@ -776,57 +723,17 @@ mark.hl { background: oklch(0.92 0.14 95); color: var(--fg); padding: 0 2px; bor
 }
 
 /* 예전 인라인 style 을 옮긴 것(app.jsx · product.jsx · tweaks.jsx) */
-.topbar .brand.is-link { cursor: pointer; }
-.topbar-nav-wrap { display: flex; justify-content: center; }
 .crumb-sep { opacity: .4; }
 .cmd-search-icon { color: var(--fg-subtle); }
 .tweaks-panel h3 .tweaks-close { color: var(--fg-muted); }
 .tweaks-foot { padding: calc(var(--unit) * 3) calc(var(--unit) * 4); font-family: var(--font-mono); font-size: calc(10px * var(--fs)); color: var(--fg-subtle); border-top: 1px solid var(--border); }
 .tweak-swatch.sw-blue { background: var(--accent-blue); }
-.tweak-swatch.sw-indigo { background: var(--accent-indigo); }
 .tweak-swatch.sw-teal { background: var(--accent-teal); }
 .tweak-swatch.sw-copper { background: var(--accent-copper); }
 .tweak-swatch.sw-mono { background: var(--accent-mono); }
 
-/* 패밀리 사이트 — 상단 바 메뉴(family_menu.jsx)·모든 화면 바닥 한 줄(family_footer.jsx). 목록은 family_sites.jsx */
-.shell { grid-template-rows: auto 1fr auto; }
-.fam-menu { position: relative; flex: none; }
-.fam-menu-list {
-  position: absolute; right: 0; top: calc(100% + var(--unit) * 1.5); z-index: 50;
-  width: min(calc(var(--unit) * 75), calc(100vw - var(--unit) * 8));
-  margin: 0; padding: var(--unit); list-style: none;
-  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-3); box-shadow: var(--shadow-2);
-}
-.fam-menu-item {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: calc(var(--unit) * 2) calc(var(--unit) * 2.5); border-radius: var(--r-2);
-  color: var(--fg); text-decoration: none; outline: none;
-}
-a.fam-menu-item:hover, .fam-menu-item:focus-visible { background: var(--bg-sunken); }
-.fam-menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
-.fam-menu-item.is-current { cursor: default; }
-.fam-menu-item .fam-name { font-size: calc(13px * var(--fs)); font-weight: 600; }
-.fam-current {
-  margin-left: calc(var(--unit) * 1.5); padding: 0 calc(var(--unit) * 1.5); border-radius: var(--r-2);
-  font-size: calc(10px * var(--fs)); font-weight: 500; color: var(--accent-ink); background: var(--accent-soft);
-}
-.fam-desc { font-size: calc(11px * var(--fs)); line-height: 1.45; color: var(--fg-muted); overflow-wrap: anywhere; }
-
-.fam-footer { border-top: 1px solid var(--border); background: var(--bg-sunken); }
-.fam-footer-inner {
-  max-width: var(--max-w); margin: 0 auto; padding: calc(var(--unit) * 4) calc(var(--unit) * 8);
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--unit) * 2) calc(var(--unit) * 6);
-}
-.fam-footer-title { margin: 0; font-size: calc(11px * var(--fs)); font-weight: 600; color: var(--fg-subtle); letter-spacing: 0; }
-.fam-footer-list { display: flex; flex-wrap: wrap; gap: calc(var(--unit) * 2) calc(var(--unit) * 6); margin: 0; padding: 0; list-style: none; min-width: 0; }
-.fam-footer-list li { min-width: 0; }
-.fam-footer-list a { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 calc(var(--unit) * 2); color: var(--fg-muted); text-decoration: none; }
-.fam-footer-list a:hover .fam-name { color: var(--fg); text-decoration: underline; }
-.fam-footer-list .fam-name { font-size: calc(12px * var(--fs)); font-weight: 600; }
-@media (max-width: 900px) {
-  /* 폰: 단추 기준으로 펼치면 왼쪽이 잘린다 → 상단 바(position: relative) 폭에 맞춰 바로 아래에 편다 */
-  .fam-menu { position: static; }
-  .fam-menu-list { top: 100%; left: calc(var(--unit) * 3); right: calc(var(--unit) * 3); width: auto; }
-  .fam-footer-inner { padding: calc(var(--unit) * 4); flex-direction: column; gap: calc(var(--unit) * 2); }
-  .fam-footer-list { flex-direction: column; }
-}
+/* index.html 의 정적 소개(검색엔진·무JS 방문자용). React 가 #app-root 를 그리면 사라진다 */
+.static-intro { max-width: 720px; margin: 0 auto; padding: calc(var(--unit) * 14) calc(var(--unit) * 5); font-family: var(--font-body); line-height: 1.7; color: var(--fg); }
+.static-intro h1 { font-size: 1.6rem; margin: 0 0 calc(var(--unit) * 4); }
+.static-intro a { color: var(--accent); }
+.static-intro-note { color: var(--fg-muted); font-size: .9rem; }

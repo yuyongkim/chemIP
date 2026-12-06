@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import oel_raw  # noqa: E402
 
-USER_AGENT = "Mozilla/5.0 (compatible; ChemIP-portal-build/1; +https://chemip.yule.pics)"
+USER_AGENT = "Mozilla/5.0 (compatible; ChemIP-portal-build/1; +https://chemip.org)"
 GAP_SECONDS = 1.0
 TIMEOUT = 90
 

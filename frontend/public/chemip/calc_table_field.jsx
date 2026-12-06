@@ -1,5 +1,5 @@
 // 계산기 행 표 입력(혼합물 성분) — 열 정의는 input.columns, 빈 행은 계산에서 건너뛴다. 행 추가·삭제.
-// 표·열의 term 이 있으면 표 이름·열 머리 옆에 용어 설명(TermHint).
+// 표 아래 한 줄 도움말(CalcFieldHelp: hint 또는 표 term 의 용어 설명 첫 문장 + "용어 설명 →", 디자인 표준 5.7). 열 머리의 term 은 머리 옆 용어 설명(TermHint).
 // input.rowFill 이 있으면 행마다 자료로 채우기 단추(CalcRowFill(calc_table_field_fill.jsx), 종류는 api_calc_fill.jsx CALC_ROW_FILLERS) + 표 아래 안내 줄. choices = 선택 칸 값.
 
 function CalcTableField({ input, rows, errors, onChange, choices }) {
@@ -15,7 +15,7 @@ function CalcTableField({ input, rows, errors, onChange, choices }) {
   const messages = Object.entries(errors).filter(([k]) => k === input.key || k.startsWith(`${input.key}.`)).map(([, m]) => m);
   return (
     <div className="calc-field calc-field-table">
-      <span className="calc-label">{input.label}{input.term && <TermHint term={input.term} />}</span>
+      <span className="calc-label">{input.label}</span>
       <div className="calc-table-wrap">
         <table className="calc-table">
           <thead>
@@ -68,7 +68,7 @@ function CalcTableField({ input, rows, errors, onChange, choices }) {
       )}
       {messages.map(m => <div key={m} className="calc-err">{m}</div>)}
       {Object.entries(fillNotes).map(([ri, n]) => <div key={`fill-${ri}`} className={n.ok ? "calc-hint" : "calc-err"} role="status">{n.text}</div>)}
-      {input.hint && <div className="calc-hint">{input.hint}</div>}
+      <CalcFieldHelp input={input} />
     </div>
   );
 }

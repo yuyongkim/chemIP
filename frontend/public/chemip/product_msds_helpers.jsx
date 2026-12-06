@@ -11,6 +11,12 @@ function parseSectionRows(section) {
     .map(it => ({ k: it.msdsItemNameKor, v: it.itemDetail, code: it.msdsItemCode, lev: it.lev }));
 }
 
+// KOSHA 값에 섞여 오는 HTML 엔티티(&gt; 등)를 화면 글자로. 문장 영어표는 원문(엔티티 포함)을 열쇠로 쓰므로 바꾼 뒤 마지막에 적용한다.
+const MSDS_ENTITIES = { "&gt;": ">", "&lt;": "<", "&amp;": "&", "&quot;": "\"", "&#39;": "'", "&nbsp;": " " };
+function msdsUnescape(text) {
+  return typeof text === "string" ? text.replace(/&(gt|lt|amp|quot|#39|nbsp);/g, m => MSDS_ENTITIES[m]) : text;
+}
+
 function sectionStatus(section) {
   const rows = parseSectionRows(section);
   return rows.length > 0 ? "ok" : "empty";
@@ -83,4 +89,15 @@ function chemLocalName(item) {
   return tr(krName || enName, enName || krName);
 }
 
-Object.assign(window, { parseSectionRows, sectionStatus, MSDS_REG_FLAGS, regChips, splitReg, msdsHazardSummary, chemDisplayNames, chemPrimaryName, chemLocalName });
+// "KOSHA 원문 보기" 양식 값: KOSHA 물질 번호(6자리)가 있을 때만 { action, fields, revised }. 주소·값은 MSDS_KOSHA_ORIGINAL.
+function msdsKoshaOriginal(selected, sections) {
+  const K = MSDS_KOSHA_ORIGINAL;
+  const id = String((selected && selected.chem_id) || "");
+  if (!K.idRe.test(id)) return null;
+  const sec = (sections || []).find(s => s.section_seq === K.revisedSection);
+  const row = parseSectionRows(sec).find(r => r.code === K.revisedCode);
+  const revised = row ? msdsUnescape(String(row.v)).trim() : "";
+  return { action: K.action, fields: { ...K.fields, [K.idField]: id }, revised };
+}
+
+Object.assign(window, { parseSectionRows, msdsUnescape, sectionStatus, MSDS_REG_FLAGS, regChips, splitReg, msdsHazardSummary, chemDisplayNames, chemPrimaryName, chemLocalName, msdsKoshaOriginal });

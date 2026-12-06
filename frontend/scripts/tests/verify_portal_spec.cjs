@@ -494,7 +494,7 @@ const SERVICES = [
     areas: ["rel"],
     pages: [
       { path: "", expect: { any: [{ sel: ".fam-footer" }, { sel: ".ld-disc-sec" }] } },
-      { path: BENZENE, actions: [{ scroll: true }], expect: { any: [{ sel: ".tabs" }, { sel: "#related" }] }, hangul: "report" },
+      { path: `${BENZENE}&anchor=related`, actions: [{ scroll: true }], expect: { any: [{ sel: ".tabs" }, { sel: "#related" }] }, hangul: "report" },
     ],
   },
   {
@@ -538,8 +538,14 @@ const SERVICES = [
       { path: "?view=product&pv=chemical&chem=74-85-1&anchor=catrules", actions: [{ scroll: true }, { wait: 2500 }],
         allowHttp: [{ re: /\/data\/v1\/(oel|rel|tp|tx|pv|feed\/by-cas)\/[^/]+\.json/, status: 404 }],
         hangulExclude: ["#intl-regulation .pd-reg-entry", "#catrules .pd-reg-entry.muted"],
-        expect: { any: [{ sel: "#catrules .pd-reg-group" }, /5,000 kg/, /10,000 lb/, /P2/], ko: ["분류로 걸리는 규제", /목록 \d+개 · \d+개 국가·기구/, "다른 이름: Ethene"],
-          en: [/Rules by hazard class/, /\d+ lists · \d+ jurisdictions/, /Also listed as: Ethene/] }, hangul: "report" },
+        expect: { any: [{ sel: "#catrules .pd-reg-group" }, /5,000 kg/, /10,000 lb/, /P2/], ko: ["분류로 걸리는 규제"],
+          en: [/Rules by hazard class/] }, hangul: "report" },
+      // 2026-11-03: the merged country lists (intl_merge.jsx) are on the regulation tab since the tab split (product_tab_panels.jsx)
+      { path: "?view=product&pv=chemical&chem=74-85-1&anchor=intl-regulation", actions: [{ scroll: true }, { wait: 2500 }],
+        allowHttp: [{ re: /\/data\/v1\/(oel|rel|tp|tx|pv|feed\/by-cas)\/[^/]+\.json/, status: 404 }],
+        hangulExclude: ["#intl-regulation .pd-reg-entry"],
+        expect: { any: [{ sel: "#intl-regulation" }], ko: [/목록 \d+개 · \d+개 국가·기구/, "다른 이름: Ethene"],
+          en: [/\d+ lists · \d+ jurisdictions/, /Also listed as: Ethene/] }, hangul: "report" },
       // benzene: liquid — PSM 제2호, 별표 9 제4호나 400 L, 위험물 제1석유류 200 L (MSDS 15항), Seveso P5c
       { path: `${BENZENE}&anchor=catrules`, actions: [{ scroll: true }, { wait: 2500 }],
         hangulExclude: ["#intl-regulation .pd-reg-entry", "#catrules .pd-reg-entry.muted"],

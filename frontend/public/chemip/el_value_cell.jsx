@@ -4,13 +4,13 @@
 function ElValueCell({ v, flag, flagTitles }) {
   const L = EL_LABELS;
   if (!v) {
-    if (flag === "NR") return <td className="muted pd-el-val" title={L.aegl.nrTitle}>{L.aegl.nr}</td>;
-    if (flag === "ND") return <td className="muted pd-el-val" title={L.aegl.ndTitle}>{L.aegl.nd}</td>;
-    return <td className="muted pd-el-val">—</td>;
+    if (flag === "NR") return <td className="muted pd-el-val num" title={L.aegl.nrTitle}>{L.aegl.nr}</td>;
+    if (flag === "ND") return <td className="muted pd-el-val num" title={L.aegl.ndTitle}>{L.aegl.nd}</td>;
+    return <td className="muted pd-el-val num">{PD_TABLE_EMPTY}</td>;
   }
   const star = flag && flag !== "NR" && flag !== "ND" ? flag : "";
   return (
-    <td className="pd-el-val">
+    <td className="pd-el-val num">
       <span className="mono tnum">{v.text}</span>
       {star && <sup className="pd-el-flag" title={(flagTitles || {})[star] || ""}>{star}</sup>}{" "}
       <span className="muted">{v.unit}</span>

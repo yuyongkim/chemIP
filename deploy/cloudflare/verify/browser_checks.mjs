@@ -2,8 +2,12 @@
 // 규제·인허가 / 수출입 tab (import, US, export), board list + one TEST post. Screenshots go to outDir.
 import fs from "node:fs";
 import path from "node:path";
+import { SITE } from "../config.mjs";
 import { playwright } from "./pw.mjs";
 import { OFFLINE_TEXT, SEARCH_QUERIES, SELECTORS as S, TEST_POST } from "./cases.mjs";
+
+// The app page (SITE.appPath, "/") with an optional query.
+const app = (base, q = "") => `${base}${SITE.appPath}${q ? `?${q}` : ""}`;
 
 function recorder(results) {
   return (name, ok, note = "") => {
@@ -22,7 +26,7 @@ function trackRequests(page) {
 }
 
 async function landing(page, base, check, shot) {
-  await page.goto(`${base}/chemip`, { waitUntil: "domcontentloaded" });
+  await page.goto(app(base), { waitUntil: "domcontentloaded" });
   await page.locator(S.appReady).waitFor({ timeout: 60000 });
   await page.waitForTimeout(1500);
   const text = await page.locator("body").innerText();
@@ -33,7 +37,7 @@ async function landing(page, base, check, shot) {
 async function search(page, base, check, shot, log) {
   for (const [i, q] of SEARCH_QUERIES.entries()) {
     const before = log.length;
-    await page.goto(`${base}/chemip?q=${encodeURIComponent(q)}`, { waitUntil: "domcontentloaded" });
+    await page.goto(app(base, `q=${encodeURIComponent(q)}`), { waitUntil: "domcontentloaded" });
     await page.locator(S.searchRow).first().waitFor({ timeout: 60000 }).catch(() => {});
     const n = await page.locator(S.searchRow).count();
     const calls = log.slice(before);
@@ -46,7 +50,7 @@ async function search(page, base, check, shot, log) {
 
 async function substance(page, base, chem, check, shot, log, requireR2) {
   const before = log.length;
-  await page.goto(`${base}/chemip?view=product&pv=chemical&chem=${encodeURIComponent(chem)}`, { waitUntil: "domcontentloaded" });
+  await page.goto(app(base, `view=product&pv=chemical&chem=${encodeURIComponent(chem)}`), { waitUntil: "domcontentloaded" });
   await page.locator(S.tabs).first().waitFor({ timeout: 60000 }).catch(() => {});
   await page.waitForFunction(() => /MSDS/.test(document.body.innerText), null, { timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(1500);
@@ -77,7 +81,7 @@ async function trade(page, check, shot) {
 }
 
 async function board(page, base, check, shot) {
-  await page.goto(`${base}/chemip?view=board`, { waitUntil: "domcontentloaded" });
+  await page.goto(app(base, "view=board"), { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: S.boardWrite }).first().waitFor({ timeout: 60000 });
   await page.waitForTimeout(1000);
   check("board list renders", !(await page.locator("body").innerText()).includes(OFFLINE_TEXT));

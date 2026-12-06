@@ -6,12 +6,13 @@ const APP_LANG_NAMES = { ko: "한", en: "EN" };
 const APP_LANG_TITLES = { ko: "한국어로 보기", en: "View in English" };
 
 const APP_LABELS_KO = {
-  brandSub: "무료 · 오픈소스",
   brandAria: "ChemIP 처음 화면으로",
   screens: {
     landing: "처음 화면",
     product: "물질 검색",
     calc: "공학 계산기",
+    struct: "구조식 검색",
+    msds: "MSDS 16항목 보기",
     board: "요청 게시판",
     sources: "자료 출처",
     dev: "연구·개발",
@@ -29,6 +30,7 @@ const APP_LABELS_KO = {
     hazop: "HAZOP 워크시트",
     applicability: "적용 법규 판정기",
     law: "국내 법령 보기",
+    assistant: "질문하기",
   },
   screenHints: {
     landing: "Home", product: "Search", calc: "Calculators", board: "Requests", sources: "Sources",
@@ -54,8 +56,8 @@ const APP_LABELS_KO = {
     },
     options: {
       light: "밝게", dark: "어둡게",
-      blue: "파랑", indigo: "남색", teal: "청록", copper: "구리", mono: "흑백",
-      default: "기본", serif: "명조", monoType: "고정폭", korean: "프리텐다드",
+      blue: "파랑", teal: "청록", copper: "구리", mono: "흑백",
+      default: "기본", korean: "프리텐다드",
       compact: "촘촘", comfy: "넉넉", sm: "작게", lg: "크게",
       "2col": "2단", "3col": "3단", wide: "넓게",
       spark: "선", heat: "열지도", bar: "막대",

@@ -8,7 +8,7 @@ function MixPictogram({ code }) {
   return (
     <figure className="sft-picto" title={`${code} · ${name}`}>
       {broken ? <span className="sft-picto-text mono">{code}</span>
-        : <img src={`assets/ghs/${code}.svg`} alt={`${code} ${name}`} width="64" height="64" onError={() => setBroken(true)} />}
+        : <img src={chemipImage(`assets/ghs/${code}.svg`)} alt={`${code} ${name}`} width="64" height="64" onError={() => setBroken(true)} />}
       <figcaption>{name}</figcaption>
     </figure>
   );

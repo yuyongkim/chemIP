@@ -28,7 +28,7 @@ function LabelTab() {
     setSheetKey(key);
     const inline = window.__CHSB && window.__CHSB.csv && window.__CHSB.csv[key];
     if (inline) { load(inline, SHEETS[key].name); return; }
-    fetch(SHEETS[key].url).then(r => { if (!r.ok) throw new Error(); return r.text(); }).then(t => load(t, SHEETS[key].name)).catch(() => {});
+    fetch(chemipAsset(SHEETS[key].url)).then(r => { if (!r.ok) throw new Error(); return r.text(); }).then(t => load(t, SHEETS[key].name)).catch(() => {});
   };
   useEffect(() => { loadSheet("adjudication"); /* eslint-disable-next-line */ }, []);
 

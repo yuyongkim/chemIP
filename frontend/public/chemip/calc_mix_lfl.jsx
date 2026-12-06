@@ -7,6 +7,22 @@ function calcLeChatelier(rows, key) {
   return 1 / rows.reduce((s, r) => s + (r.y / total) / r[key], 0);
 }
 
+// 합계 농도의 자리 — "below"(LFL 미만) | "above_lfl"(LFL 이상, UFL 없음) | "within"(연소 범위 안) | "above_ufl"(UFL 초과).
+// 판정 글자와 배지 색(calc_verdict.jsx)이 함께 쓴다.
+function calcMixLflState(total, lfl, ufl) {
+  if (total < lfl) return "below";
+  if (ufl == null) return "above_lfl";
+  return total > ufl ? "above_ufl" : "within";
+}
+
+// 배지 색: LFL 미만 충족, 연소 범위 안·LFL 이상(UFL 모름) 위험, UFL 초과는 주의(공기가 섞이면 범위에 들어감 — 판정 글자 그대로)
+const CALC_MIX_LFL_TONES = { below: "safe", above_lfl: "hazard", within: "hazard", above_ufl: "warn" };
+
+function calcMixLflTone(o) {
+  if (o.total == null || o.lfl == null) return null;
+  return CALC_MIX_LFL_TONES[calcMixLflState(o.total, o.lfl, o.ufl)] || null;
+}
+
 const CALC_DEF_MIX_LFL = {
   key: "mix_lfl",
   group: "flammability",
@@ -30,7 +46,7 @@ const CALC_DEF_MIX_LFL = {
     { key: "lfl", term: "lfl", label: tr("혼합물 LFL", "Mixture LFL"), unit: "vol%", digits: 3 },
     { key: "ufl", term: "ufl", label: tr("혼합물 UFL", "Mixture UFL"), unit: "vol%", digits: 3 },
     { key: "total", label: tr("가연성 성분 합계 농도", "Total flammable concentration"), unit: "vol%", digits: 3 },
-    { key: "verdict", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict", label: tr("판정", "Assessment"), type: "text", tone: calcMixLflTone },
   ],
   compute(v) {
     const lfl = calcLeChatelier(v.rows, "LFL");
@@ -38,8 +54,12 @@ const CALC_DEF_MIX_LFL = {
     const total = v.rows.reduce((s, r) => s + r.y, 0);
     if (total > 100) return { error: tr("공기 중 농도 합계가 100 vol% 를 넘습니다.", "Total concentration in air exceeds 100 vol%.") };
     if (ufl != null && ufl <= lfl) return { error: tr("UFL 이 LFL 보다 커야 합니다. 입력을 확인하십시오.", "UFL must be greater than LFL. Check the inputs.") };
-    let verdict = total < lfl ? tr("연소 하한 미만", "Below LFL") : tr("연소 하한 이상", "At or above LFL");
-    if (ufl != null && total >= lfl) verdict = total > ufl ? tr("연소 상한 초과 — 공기가 더 섞이면 연소 범위에 들어갈 수 있음", "Above UFL — may enter the flammable range if diluted with more air") : tr("연소 범위 안", "Within flammable range");
+    const verdict = {
+      below: () => tr("연소 하한 미만", "Below LFL"),
+      above_lfl: () => tr("연소 하한 이상", "At or above LFL"),
+      above_ufl: () => tr("연소 상한 초과 — 공기가 더 섞이면 연소 범위에 들어갈 수 있음", "Above UFL — may enter the flammable range if diluted with more air"),
+      within: () => tr("연소 범위 안", "Within flammable range"),
+    }[calcMixLflState(total, lfl, ufl)]();
     return { lfl, ufl: ufl == null ? undefined : ufl, total, verdict };
   },
   formula: ["LFL_mix = 1 / Σ (yᵢ / LFLᵢ)", "UFL_mix = 1 / Σ (yᵢ / UFLᵢ)", tr("yᵢ = 성분 i 농도 ÷ 가연성 성분 합계 (가연성 기준 몰분율)", "yᵢ = concentration of component i ÷ total flammable concentration (mole fraction on a flammables-only basis)")],
@@ -57,4 +77,4 @@ const CALC_DEF_MIX_LFL = {
   ],
 };
 
-Object.assign(window, { CALC_DEF_MIX_LFL, calcLeChatelier });
+Object.assign(window, { CALC_DEF_MIX_LFL, calcLeChatelier, calcMixLflState, calcMixLflTone });

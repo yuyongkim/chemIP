@@ -680,6 +680,15 @@ check("X = 100 % → 칸 오류", Boolean(r.errors.X));
 // ── 설비 사이징(펌프·조절밸브·압축기·ε-NTU·피팅·분리기) ── 사례는 test_calc_sizing_cases.cjs
 require("./test_calc_sizing_cases.cjs")({ W, runX, near, check });
 
+// ── 설비 건전성·안전계장(용기·배관 두께, 잔여 수명, 국부 감육 RSF, SIL PFDavg) ── 사례는 test_calc_integrity_cases.cjs
+require("./test_calc_integrity_cases.cjs")({ W, runX, near, check });
+
+// ── 판정 배지 색(정의의 tone) ── 문턱 양쪽 값, 사례는 test_calc_tones.cjs
+require("./test_calc_tones.cjs")({ W, runX, check });
+
+// ── 출처 줄 "식 수정일"(calc_dates_data.jsx, 생성 파일) ── 빠짐·낡음, 사례는 test_calc_dates.cjs
+require("./test_calc_dates.cjs")({ W, WE, check });
+
 // ── 반응·경제 묶음 ── 자세한 기준값 시험은 test_calc_reaction.cjs([src]/[calc] 표시). 여기서는 대표 사례만.
 r = runX("batch_reactor");
 near("회분 1차 k 0.1/min, X 90 % → 23.03 min", r.outputs?.t_out / 60, Math.log(10) / 0.1, 1e-9);
@@ -1007,7 +1016,8 @@ const missing = W.CALC_REGISTRY.map(d => d.key).filter(k => !covered.has(k));
 check("등록된 계산기 모두 시험함", missing.length === 0, missing.join(", "));
 // v2 계산기는 기본값 돌리기만으로는 부족 — 기준값 시험(runX)이 있어야 한다
 const V2_KEYS = ["twa8h", "stoich_air", "evaporation", "gaussian_plume", "relief_valve", "compressibility", "buffer_ph", "water_sat",
-  "pipe_size", "npsha", "orifice", "insulation_loss", "nusselt", "psychro", "vessel_volume", "reactor", "pid_tuning", "loop_sim", "tf_tools", "batch_reactor", "runaway", "economics", "flue_gas"];
+  "pipe_size", "npsha", "orifice", "insulation_loss", "nusselt", "psychro", "vessel_volume", "reactor", "pid_tuning", "loop_sim", "tf_tools", "batch_reactor", "runaway", "economics", "flue_gas",
+  "vessel_thickness", "pipe_wall", "remaining_life", "ffs_lta", "sil_pfd"];
 const noRef = V2_KEYS.filter(k => !explicit.has(k));
 check(`v2 계산기 ${V2_KEYS.length}개 모두 기준값 시험`, noRef.length === 0 && V2_KEYS.every(k => W.calcFind(k)), noRef.join(", "));
 

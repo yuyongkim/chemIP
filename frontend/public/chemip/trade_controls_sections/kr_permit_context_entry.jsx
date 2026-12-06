@@ -5,14 +5,14 @@ function KrPermitContextEntry({ entry }) {
   const L = KR_PERMIT_CONTEXT_LABELS;
   const p = entry.primary;
   const relationText = entry.relation === "direct" ? L.relation.direct
-    : entry.relation === "family_parent" ? L.relation.family_parent(entry.label)
-    : L.relation.related(entry.label, entry.expressed_as);
+    : entry.relation === "family_parent" ? L.relation.family_parent(kpcName(entry.label))
+    : L.relation.related(kpcName(entry.label), kpcName(entry.expressed_as));
   const others = kpcOtherDistributions(entry);
   const industries = kpcTopIndustries(entry, L.maxIndustries);
   return (
     <div className="tc-item">
       <div className="tc-item-head">
-        <span className="tc-item-title">{entry.label}</span>
+        <span className="tc-item-title" title={entry.label}>{kpcName(entry.label)}</span>
         <Badge tone={entry.relation === "direct" ? "accent" : ""} title={L.relationHint[entry.relation] || ""}>{relationText}</Badge>
       </div>
       <div className="tc-line">
@@ -43,7 +43,7 @@ function KrPermitContextEntry({ entry }) {
           {entry.samples.map(s => (
             <div key={s.post_id} className="tc-line">
               {s.site_name} <span className="tc-muted">
-                · {kpcIndustryName(s.industry)} · {s.post_type} · {s.permit_date ? L.sampleDate.permit(s.permit_date) : L.sampleDate.post(s.post_date)}
+                · {kpcIndustryName(s.industry)} · {kpcName(s.post_type)} · {s.permit_date ? L.sampleDate.permit(s.permit_date) : L.sampleDate.post(s.post_date)}
                 {s.limits ? ` · ${s.limits}` : ""}{s.decision_no ? ` · ${L.sampleDecision(s.decision_no)}` : ""}
               </span>
               <SourceLink url={s.url} label={L.sampleLink} />

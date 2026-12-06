@@ -12,6 +12,16 @@ function calcStaticClass(kappa) {
   return hit ? hit.label() : tr("고도전성 (10,000 pS/m 초과) — 접지하면 전하가 빨리 빠짐", "High conductivity (above 10,000 pS/m) — charge drains quickly when grounded");
 }
 
+// W / MIE ≥ 1 이면 그 혼합기를 점화할 수 있는 수준 — 판정 글자와 배지 색(calc_verdict.jsx)이 함께 쓴다.
+function calcStaticIgnites(ratio) {
+  return ratio >= 1;
+}
+
+function calcStaticTone(o) {
+  if (o.ratio == null) return null;
+  return calcStaticIgnites(o.ratio) ? "hazard" : "safe";
+}
+
 // τ [s] (κ: S/m)
 function calcRelaxationTime(epsr, kappaSm) {
   return CALC_EPS0 * epsr / kappaSm;
@@ -54,14 +64,14 @@ const CALC_DEF_STATIC_CHARGE = {
     { key: "Q", term: "stored_charge", label: tr("쌓인 전하 Q = CV", "Stored charge Q = CV"), unit: "µC", digits: 4 },
     { key: "W", term: "spark_energy", label: tr("방전 에너지 W = ½CV²", "Spark energy W = ½CV²"), unit: "mJ", digits: 4 },
     { key: "ratio", term: "spark_energy", label: "W / MIE", unit: "—", digits: 4 },
-    { key: "verdict", term: "mie_ref", label: tr("비교", "Comparison"), type: "text" },
+    { key: "verdict", term: "mie_ref", label: tr("비교", "Comparison"), type: "text", tone: calcStaticTone },
   ],
   compute(v) {
     const tau = calcRelaxationTime(v.epsr, v.kappa * 1e-12);
     const Cf = v.C * 1e-12, Vv = v.V * 1e3;
     const W = 0.5 * Cf * Vv * Vv * 1e3;     // mJ
     const ratio = W / v.mie;
-    const verdict = ratio >= 1
+    const verdict = calcStaticIgnites(ratio)
       ? tr("방전 에너지가 MIE 이상 — 그 혼합기를 점화할 수 있는 수준(참고용)", "Spark energy at or above the MIE — enough to ignite that mixture (screening)")
       : tr("방전 에너지가 MIE 미만 — 이 조건만으로는 점화 에너지에 못 미침(참고용)", "Spark energy below the MIE — not enough on its own in these conditions (screening)");
     const warnings = [];
@@ -90,4 +100,4 @@ const CALC_DEF_STATIC_CHARGE = {
   ],
 };
 
-Object.assign(window, { CALC_DEF_STATIC_CHARGE, calcRelaxationTime, calcStaticClass });
+Object.assign(window, { CALC_DEF_STATIC_CHARGE, calcRelaxationTime, calcStaticClass, calcStaticIgnites, calcStaticTone });

@@ -11,8 +11,13 @@ function kpcUnitText(d) {
   return d?.o2_ref ? `${d.unit} · ${L.o2(d.o2_ref)}` : d?.unit || "";
 }
 
+// 자료 값(물질·물질군 이름, 업종, 허가 구분)의 화면 이름. 영어 화면은 KR_PERMIT_CONTEXT_LABELS.names, 없으면 자료 값 그대로.
+function kpcName(v) {
+  return (KR_PERMIT_CONTEXT_LABELS.names || {})[v] || v || "";
+}
+
 function kpcIndustryName(ind) {
-  return !ind || ind === KPC_KEYS.unknownIndustry ? KR_PERMIT_CONTEXT_LABELS.unknownIndustry : ind;
+  return !ind || ind === KPC_KEYS.unknownIndustry ? KR_PERMIT_CONTEXT_LABELS.unknownIndustry : kpcName(ind);
 }
 
 // 대표 분포 외의 분포(다른 단위·산소 기준), 건수 많은 순.
@@ -47,6 +52,6 @@ function kpcLatestEmission(em) {
 }
 
 Object.assign(window, {
-  kpcNum, kpcUnitText, kpcIndustryName, kpcOtherDistributions, kpcTopIndustries,
+  kpcNum, kpcUnitText, kpcName, kpcIndustryName, kpcOtherDistributions, kpcTopIndustries,
   kpcOverallDuration, kpcIndustryDurations, kpcLatestEmission,
 });

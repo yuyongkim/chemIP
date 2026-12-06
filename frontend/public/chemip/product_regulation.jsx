@@ -10,14 +10,15 @@ function RegulationTab({ selected }) {
   const kotra = useKotraReach(name);
   const reach = useReachRegistration(selected?.cas_no || "");
   const src = intelSources(intel.data);
+  const q = selected?.cas_no || selected?.name_en || ""; // 원문 사이트 링크 검색어(intel_source_links.jsx)
 
   return (
     <div className="layout-2col">
       <div>
         <ReachStatusPanel reach={reach} />
-        <EchaRecordsPanel intel={intel} echa={src.echa} onRetry={() => setNonce(n => n + 1)} />
+        <EchaRecordsPanel intel={intel} echa={src.echa} onRetry={() => setNonce(n => n + 1)} q={q} />
         <NioshPanel intel={intel} niosh={src.niosh} />
-        <CompToxPanel intel={intel} comptox={src.comptox} />
+        <CompToxPanel intel={intel} comptox={src.comptox} q={q} />
       </div>
       <aside>
         <KotraReachPanel kotra={kotra} />

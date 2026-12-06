@@ -5,12 +5,13 @@ function KotraReachPanel({ kotra }) {
   const G = PRODUCT_LABELS.regulation;
   const ST = PRODUCT_LABELS.status;
   const items = kotra.data?.data || kotra.data?.items || [];
+  const unavailable = !!kotra.data?.unavailable;
   return (
     <div className="panel">
-      <h3><b><Abbr code="KOTRA" /> {G.kotraReach}</b> <span className="muted">{kotra.loading ? ST.loading : kotra.error ? ST.error(kotra.error) : G.recs(items.length)}</span></h3>
+      <h3><b><Abbr code="KOTRA" /> {G.kotraReach}</b> <span className="muted">{kotra.loading ? ST.loading : kotra.error ? ST.error(kotra.error) : unavailable ? "" : G.recs(items.length)}</span></h3>
       <div className="body pd-flush">
         {items.length === 0 && !kotra.loading && !kotra.error && (
-          <div className="muted pd-flush-empty-sm">{G.kotraNone}</div>
+          <div className="muted pd-flush-empty-sm">{unavailable ? G.kotraUnavailable : G.kotraNone}</div>
         )}
         {items.slice(0, 8).map((n, i) => {
           const title = n.newsTitl || n.title || "—";

@@ -7,7 +7,7 @@ let worldPromise = null;
 
 function loadWorld() {
   if (!worldPromise) {
-    worldPromise = fetch(WORLD_URL)
+    worldPromise = fetch(chemipAsset(WORLD_URL))
       .then(r => { if (!r.ok) throw new Error(`map ${r.status}`); return r.json(); })
       .then(topo => window.topojson.feature(topo, topo.objects.countries).features
         .filter(f => f.id !== "010")); // Antarctica only wastes vertical space

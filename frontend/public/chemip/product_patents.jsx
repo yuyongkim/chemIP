@@ -1,6 +1,7 @@
 // 상세 탭 "특허" — 맨 위 "관련 특허(공개 특허 문헌 매핑)"(product_patent_mapping.jsx, CAS 기준 정적 파일),
 // 아래 KIPRIS 결과 표와 연도별 출원 막대·주요 출원인. 링크 전용 모드면 KIPRIS 쪽은 바로가기만.
 // 문구: PRODUCT_LABELS.patents. 순수 함수: product_tab_helpers.jsx(highlightTerms·patentStats). 스타일: product_detail.css.
+// KIPRIS 표(디자인 표준 4.6): 머리 행 붙임(.pd-table-scroll), 빈 칸 "—"(pdCell), 처음 10건 + "나머지 N개 보기"(usePdTableFold · PdTableMore).
 
 function PatentYearBars({ bars }) {
   if (bars.length === 0) return <div className="muted pd-note">—</div>;
@@ -43,6 +44,7 @@ function PatentsTab({ selected }) {
     [q, selected?.name_en, selected?.name, selected?.cas_no]
   );
   const { yearBars, topApplicants } = React.useMemo(() => patentStats(results), [results]);
+  const fold = usePdTableFold(results.slice(0, 30));
 
   const mapping = <PatentMappingSection cas={selected?.cas_no || ""} />;
 
@@ -64,29 +66,32 @@ function PatentsTab({ selected }) {
             </span>
           </div>
         </div>
-        <table className="pat-table">
-          <thead><tr>{P.cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
-          <tbody>
-            {results.length === 0 && !loading && !error && (
-              <tr><td colSpan="4" className="pd-table-empty">{P.none}</td></tr>
-            )}
-            {results.slice(0, 30).map(p => (
-              <tr key={p.applicationNumber}>
-                <td><span className="pid">{p.applicationNumber}</span></td>
-                <td className="title-cell">
-                  <b><Highlight text={p.inventionTitle} terms={hlTerms} /></b>
-                  {p.abstract && (
-                    <span className="kr pd-abstract">
-                      <Highlight text={(p.abstract || "").slice(0, 200) + (p.abstract.length > 200 ? "…" : "")} terms={hlTerms} />
-                    </span>
-                  )}
-                </td>
-                <td className="pd-td-sm">{p.applicantName || "—"}</td>
-                <td className="mono">{(p.applicationDate || "").slice(0, 4) || "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="pd-table-scroll">
+          <table className="pat-table">
+            <thead><tr>{P.cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
+            <tbody>
+              {results.length === 0 && !loading && !error && (
+                <tr><td colSpan="4" className="pd-table-empty">{P.none}</td></tr>
+              )}
+              {fold.shown.map(p => (
+                <tr key={p.applicationNumber}>
+                  <td><span className="pid">{p.applicationNumber}</span></td>
+                  <td className="title-cell">
+                    <b><Highlight text={p.inventionTitle} terms={hlTerms} /></b>
+                    {p.abstract && (
+                      <span className="kr pd-abstract">
+                        <Highlight text={(p.abstract || "").slice(0, 200) + (p.abstract.length > 200 ? "…" : "")} terms={hlTerms} />
+                      </span>
+                    )}
+                  </td>
+                  <td className="pd-td-sm">{pdCell(p.applicantName)}</td>
+                  <td className="mono">{pdCell((p.applicationDate || "").slice(0, 4))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <PdTableMore fold={fold} />
       </div>
 
       <aside>

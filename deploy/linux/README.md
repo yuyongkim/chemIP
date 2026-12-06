@@ -1,11 +1,11 @@
 # ChemIP 클라우드 이전 키트 (Linux VM)
 
-지금 ChemIP는 사장님 PC(pm2 `T3-ChemIP-Backend` 127.0.0.1:7011, `T3-ChemIP-Frontend` :7000)에서 돌고, Cloudflare Tunnel `chemip`을 거쳐 `chemip.yule.pics`로 공개되어 있습니다. 이 폴더는 같은 구성을 Ubuntu VM 한 대로 옮기는 데 필요한 파일입니다.
+지금 ChemIP는 사장님 PC(pm2 `T3-ChemIP-Backend` 127.0.0.1:7011, `T3-ChemIP-Frontend` :7000)에서 돌고, Cloudflare Tunnel `chemip`을 거쳐 `chemip.org`(2026-11 이전 전 주소 `chemip.yule.pics`)로 공개되어 있습니다. 이 폴더는 같은 구성을 Ubuntu VM 한 대로 옮기는 데 필요한 파일입니다.
 
 - 1순위 VM: Oracle Cloud Always Free, Ampere A1(ARM64), Ubuntu 24.04, 서울(ap-seoul-1)
 - 2순위 VM: Contabo VPS(x86_64), Ubuntu 24.04
 
-PC 서비스는 전환하는 동안 멈추지 않습니다. 이전은 DNS 레코드 하나(`chemip.yule.pics`)를 새 터널로 돌리는 것으로 끝나고, 되돌릴 때도 그 레코드만 다시 돌리면 됩니다.
+PC 서비스는 전환하는 동안 멈추지 않습니다. 이전은 DNS 레코드 하나(`chemip.org`)를 새 터널로 돌리는 것으로 끝나고, 되돌릴 때도 그 레코드만 다시 돌리면 됩니다.
 
 ## 파일
 
@@ -138,13 +138,13 @@ staging 주소에서는 Origin이 `chemip-staging`이라 요청 게시판 쓰기
 # 1) 운영 상태 DB(요청 게시판·이용 집계)를 마지막으로 맞춥니다
 powershell -ExecutionPolicy Bypass -File deploy\linux\sync_to_server.ps1 -Server ubuntu@<IP> -IdentityFile $HOME\.ssh\chemip_cloud -Parts none -IncludeState
 # 2) DNS를 새 터널로 돌립니다. Cloudflare 프록시 레코드라 몇 초 안에 반영됩니다
-cloudflared tunnel route dns --overwrite-dns chemip-cloud chemip.yule.pics
+cloudflared tunnel route dns --overwrite-dns chemip-cloud chemip.org
 ```
 
 서버에서 공개 주소로 확인합니다.
 
 ```bash
-PUBLIC_URL=https://chemip.yule.pics bash /srv/chemip/app/deploy/linux/verify.sh
+PUBLIC_URL=https://chemip.org bash /srv/chemip/app/deploy/linux/verify.sh
 ```
 
 ### 7. 되돌리기(1분)
@@ -152,14 +152,14 @@ PUBLIC_URL=https://chemip.yule.pics bash /srv/chemip/app/deploy/linux/verify.sh
 PC의 pm2 서비스와 기존 터널 `chemip`은 전혀 건드리지 않았으므로 DNS만 돌려놓으면 됩니다.
 
 ```powershell
-cloudflared tunnel route dns --overwrite-dns chemip chemip.yule.pics
+cloudflared tunnel route dns --overwrite-dns chemip chemip.org
 ```
 
 전환한 뒤 서버에 새 요청 글이 쌓였다면 서버의 `/srv/chemip/app/data/feedback.db`를 PC로 받아 옵니다. PC 백엔드가 그 파일을 열고 있으므로 `pm2 stop T3-ChemIP-Backend` → 복사 → `pm2 start T3-ChemIP-Backend` 순서로 합니다.
 
 ### 8. 안정화 후(선택)
 
-- 며칠 지켜본 뒤 PC의 `T3-ChemIP-*`를 멈출지는 사장님이 정합니다. PC 터널 설정의 `chemip.yule.pics` ingress 줄은 DNS가 가리키지 않으므로 남겨 두어도 영향이 없습니다.
+- 며칠 지켜본 뒤 PC의 `T3-ChemIP-*`를 멈출지는 사장님이 정합니다. PC 터널 설정의 `chemip.org` ingress 줄은 DNS가 가리키지 않으므로 남겨 두어도 영향이 없습니다.
 - staging 주소는 Cloudflare 대시보드에서 DNS 레코드를 지우고, 서버 `/etc/cloudflared/config.yml`에서 해당 블록을 지운 뒤 `sudo systemctl restart cloudflared`를 실행합니다.
 
 ## 운영 명령(서버)

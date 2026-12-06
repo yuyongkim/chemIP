@@ -43,5 +43,5 @@ if ($backend -ne 200 -or $frontend -ne 200) {
 
 # 3) 공개 도메인 점검은 창을 띄우지 않으므로(단순 HTTP) 항상 수행한다.
 #    로컬이 정상이어도 터널만 죽는 경우를 잡기 위함. 조치는 안 하고 로그만 남긴다.
-$pub = Probe 'https://chemip.yule.pics/api/chemicals/001067'
+$pub = Probe 'https://chemip.org/api/chemicals/001067'
 if ($pub -ne 200) { Log "public API FAIL status=$pub (tunnel 점검 필요)" }

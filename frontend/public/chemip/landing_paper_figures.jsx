@@ -6,8 +6,8 @@ function LandingPaperFigures() {
     <div className="ld-figs">
       {P.figures.map(f => (
         <figure key={f.src} className="ld-fig">
-          <a href={f.src} target="_blank" rel="noopener noreferrer" className="ld-fig-frame">
-            <img src={f.src} width={f.w} height={f.h} alt={`${f.title} — ${f.desc}`} loading="lazy" decoding="async" />
+          <a href={chemipImage(f.src)} target="_blank" rel="noopener noreferrer" className="ld-fig-frame">
+            <img src={chemipImage(f.src)} width={f.w} height={f.h} alt={`${f.title} — ${f.desc}`} loading="lazy" decoding="async" />
           </a>
           <figcaption><b>{f.title}</b><span>{f.desc}</span></figcaption>
         </figure>

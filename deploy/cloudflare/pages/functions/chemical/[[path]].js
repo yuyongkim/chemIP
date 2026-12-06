@@ -1,15 +1,5 @@
-// /chemical/<chem_id> (legacy Next detail page on the PC site; the SPA "전체 화면" link still points here)
-// → the SPA's substance view. Pages _redirects cannot put a path placeholder into a query string, hence a Function.
-const SPA = "/chemip";
-
-function decoded(seg) {
-  try { return decodeURIComponent(seg); } catch { return seg; }
-}
-
-export function onRequest({ request, params }) {
-  const parts = [].concat(params.path || []).filter(Boolean);
-  const target = parts.length
-    ? `${SPA}?view=product&pv=chemical&chem=${encodeURIComponent(decoded(parts[0]))}`
-    : SPA;
-  return Response.redirect(new URL(target, request.url).toString(), 302);
-}
+// /chemical/<chem_id>[/…] (legacy Next detail page of the PC site) → 301 /?view=product&pv=chemical&chem=<id>.
+// Pages _redirects cannot put a path placeholder into a query string, so this Function hands the request to the ChemIP
+// Worker (pages/lib/forward.js), which owns the old → current path table (cloudflare/worker/src/config.js SITE_PATHS,
+// routes/path_redirect.js) and answers with a Location on this same host.
+export { onRequest } from "../../lib/forward.js";

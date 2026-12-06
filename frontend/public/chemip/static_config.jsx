@@ -2,7 +2,7 @@
 // 배포 화면은 이 파일보다 먼저 window.CHEMIP_STATIC = { base, searchBase, version } 을 둘 수 있다.
 // base 가 비어 있으면 정적 자료를 쓰지 않는다(지금처럼 모든 훅이 /api 를 부른다).
 //
-//   base        물질 파일(p/)·공용 파일(g/)의 뿌리 주소(R2, 예: "https://data.chemip.yule.pics"). 끝의 "/" 는 뗀다.
+//   base        물질 파일(p/)·공용 파일(g/)의 뿌리 주소(R2, 예: "https://data.chemip.org"). 끝의 "/" 는 뗀다.
 //   searchBase  검색 색인(search/)의 뿌리 주소(Pages). 비우면 base 를 쓴다.
 //   version     자료 형식 버전 = 경로 한 칸(<base>/v1/p/...). 형식이 바뀌면 뿌리가 바뀐다(v2/).
 //
@@ -59,8 +59,40 @@ const STATIC_LAYOUT = {
     intlAdd: { index: "g/intl_add.json", shard: n => `g/intl_add_${n}.json` },
     // p/ 내보내기 뒤에 적재한 국가별 규제 DB 코드(US DOT HMT·일본 化管法/安衛法 등) — 머리 + CAS 조각. 2026-11-01 추가, CONTRACT.md "g/intl_reg_add.json".
     intlRegAdd: { index: "g/intl_reg_add.json", shard: n => `g/intl_reg_add_${n}.json` },
+    // 구조식 검색 — 목록(CAS·이름·SMILES·InChIKey·Morgan 지문)과 부분 구조 거르개(pattern 지문, 고를 때만). 2026-12-05 추가, CONTRACT.md "g/struct_index.json".
+    struct: { index: "g/struct_index.json", pattern: "g/struct_pat.json" },
   },
 };
+
+// 공개 사이트 주소 — 화면 안 문구(인쇄 바닥글·내려받기 표시·패밀리 사이트 목록)가 읽는 단 한 곳.
+// index.html 의 canonical·og:url·hreflang 과 같은 값이다(HTML 머리는 JS 를 못 읽어 그쪽에만 글자로 둔다).
+// 2026-11-29: chemip.yule.pics → chemip.org, 같은 날 화면 주소 /chemip → / (주소창에 chemip.org 만 보이게).
+// 옛 주소(/chemip, /chemip/cas/…, 옛 호스트)는 Worker 가 301 로 넘긴다(cloudflare/worker/src/config.js SITE_PATHS).
+//   appPath    화면 주소. 화면 안 링크 "?view=…" 는 배포 화면(<base href="/">)에서 "/?view=…" 가 된다.
+//   assetPath  화면이 읽는 정적 파일(그림·JSON·vendor)의 뿌리. 화면 주소와 따로 /chemip/ 에 남는다.
+const CHEMIP_SITE = (() => {
+  const host = "chemip.org";
+  const origin = `https://${host}`;
+  const appPath = "/";
+  return { host, origin, appPath, assetPath: "/chemip/", app: origin + appPath };
+})();
+
+// 화면이 실행 중에 읽는 정적 파일 주소(assets/ghs/GHS02.svg → /chemip/assets/ghs/GHS02.svg). <base> 와 관계없이
+// 같은 파일을 가리키게 절대 경로로 바꾼다. 이미 절대 주소·data: 이면 그대로.
+function chemipAsset(rel) {
+  const s = String(rel || "");
+  if (!s || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(s)) return s;
+  return CHEMIP_SITE.assetPath + s.replace(/^\.\//, "");
+}
+
+// <img> 그림 주소(GHS 그림문자·사례 캡처·논문 그림). 운영에서는 Worker 가 window.CHEMIP_ASSET_ORIGIN(Pages 주소)을 넣어 주므로
+// 그림이 chemip.org(Worker, 하루 요청 한도에 잡힘)를 거치지 않고 Pages 에서 바로 온다(2026-12-06, cloudflare/worker/src/routes/site_assets.js).
+// 그림 태그에만 쓴다 — fetch·iframe(구조 그리기)·wasm·캔버스로 읽는 그림(MSDS 내려받기)은 같은 출처가 필요하므로 chemipAsset 그대로.
+function chemipImage(rel) {
+  const path = chemipAsset(rel);
+  const origin = typeof window !== "undefined" && typeof window.CHEMIP_ASSET_ORIGIN === "string" ? window.CHEMIP_ASSET_ORIGIN : "";
+  return origin && path.charAt(0) === "/" && path.charAt(1) !== "/" ? origin.replace(/\/+$/, "") + path : path;
+}
 
 function staticTrimSlash(s) {
   return String(s || "").trim().replace(/\/+$/, "");
@@ -93,4 +125,4 @@ function staticUrl(area, rel) {
   return root ? `${root}/${rel}` : "";
 }
 
-Object.assign(window, { STATIC_LAYOUT, staticConfig, staticEnabled, staticUrl });
+Object.assign(window, { CHEMIP_SITE, chemipAsset, chemipImage, STATIC_LAYOUT, staticConfig, staticEnabled, staticUrl });

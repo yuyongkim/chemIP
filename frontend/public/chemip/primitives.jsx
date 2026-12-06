@@ -8,6 +8,7 @@ function Icon({ name, size = 16, stroke = 1.5, style, className }) {
   const props = { width: s, height: s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: sw, strokeLinecap: "round", strokeLinejoin: "round", style, className };
   switch (name) {
     case "search": return (<svg {...props}><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>);
+    case "hexagon": return (<svg {...props}><path d="M12 3 19.8 7.5v9L12 21l-7.8-4.5v-9Z"/><path d="M12 7.2 15.9 9.5v4.5"/></svg>); // 구조식(벤젠 고리)
     case "atom": return (<svg {...props}><circle cx="12" cy="12" r="1.5" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>);
     case "flask": return (<svg {...props}><path d="M9 3h6M10 3v6l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 9V3"/></svg>);
     case "shield": return (<svg {...props}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>);

@@ -73,4 +73,20 @@ function thresholdScale(rows) {
   return { lo: Math.min(...vals) / 3, hi: Math.max(...vals) * 1.5, strictest, ratio: Math.max(...rows.map(r => r.kg)) / strictest };
 }
 
-Object.assign(window, { isoIndex, meaningfulDetail, intlListName, intlDetailText, intlEntriesOf, groupByRegulation, mapCellPaint, logPos, thresholdScale });
+// 국가별 규제 응답 → 집계(국가별 규제 패널의 숫자 줄). 물질 머리 집계 줄의 "해외 n개국 목록"은 이것이 아니라
+// regCounts(reg_counts.jsx: 상대국 법령 목록만, 재고 목록 뺌 — 정적 물질 페이지와 같은 정의)를 쓴다.
+// counts: 나라 코드 → 등재 건수, codes: 건수 많은 순, listed: 실제 등재가 있는 나라(상태 줄만 있는 곳 빼고),
+// lists: 서로 다른 규제 목록 수(상태 줄 빼고), listings: 전체 등재 건수.
+// 해외 규제 탭이므로 국내(KR) 줄은 세지도 그리지도 않는다(예: KR_OSHA_PSM 은 국내 PSM 규정량 — 국내 탭에 있다). 2026-12-06
+const INTL_HOME_CODE = "KR";
+
+function intlTally(data) {
+  const jurisdictions = Object.fromEntries(Object.entries((data && data.jurisdictions) || {}).filter(([c]) => c !== INTL_HOME_CODE));
+  const counts = Object.fromEntries(Object.keys(jurisdictions).map(c => [c, intlListingCount(jurisdictions[c])]));
+  const codes = Object.keys(jurisdictions).sort((a, b) => counts[b] - counts[a]);
+  const listed = codes.filter(c => counts[c] > 0);
+  const lists = new Set(codes.flatMap(c => jurisdictions[c].filter(x => !x.status_only).map(x => x.regulation))).size;
+  return { counts, codes, listed, lists, listings: codes.reduce((n, c) => n + counts[c], 0) };
+}
+
+Object.assign(window, { INTL_HOME_CODE, isoIndex, meaningfulDetail, intlListName, intlDetailText, intlEntriesOf, groupByRegulation, mapCellPaint, logPos, thresholdScale, intlTally });

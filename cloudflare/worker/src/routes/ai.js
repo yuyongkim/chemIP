@@ -19,10 +19,14 @@ import {
 import { LIMIT_MESSAGES, reserve } from "../ai/limits.js";
 import {
   ANALYZE_SYSTEM,
+  ANALYZE_SYSTEM_EN,
   SUMMARIZE_SYSTEM,
   analyzePrompt,
+  analyzePromptEn,
   buildReportMarkdown,
+  buildReportMarkdownEn,
   sanitizeLlmOutput,
+  sanitizeLlmOutputEn,
   summarizePrompt,
   summaryFallback,
 } from "../ai/report.js";
@@ -44,8 +48,10 @@ async function analyze({ request, env }) {
   const chemId = bodyString(body, "chemId");
   const chemicalName = bodyString(body, "chemicalName");
   const useLlm = body.use_llm === undefined ? true : Boolean(body.use_llm);
+  const english = bodyString(body, "lang", { required: false }) === "en"; // chemip screen language; English reports are cached apart
+  const cacheKey = english ? `en:${chemId}` : chemId;
 
-  let cached = await getCached(env, chemId);
+  let cached = await getCached(env, cacheKey);
   if (cached && !boolSetting(env, "KIPRIS_IN_AI") && containsKiprisEvidence(cached)) cached = null;
   if (cached && useLlm) return json({ ...cached, cached: true });
 
@@ -58,15 +64,17 @@ async function analyze({ request, env }) {
   let llmUsed = false;
   let limited = null;
   if (useLlm) {
-    const out = await guardedGenerate(request, env, analyzePrompt(bundle), ANALYZE_SYSTEM);
+    const out = english
+      ? await guardedGenerate(request, env, analyzePromptEn(bundle), ANALYZE_SYSTEM_EN)
+      : await guardedGenerate(request, env, analyzePrompt(bundle), ANALYZE_SYSTEM);
     limited = out.limited;
     if (out.resp.available && out.resp.text) {
-      analysis = sanitizeLlmOutput(out.resp.text, chemicalName) || out.resp.text;
+      analysis = (english ? sanitizeLlmOutputEn : sanitizeLlmOutput)(out.resp.text, chemicalName) || out.resp.text;
       model = out.resp.model;
       llmUsed = true;
     }
   }
-  if (!llmUsed) analysis = buildReportMarkdown(bundle);
+  if (!llmUsed) analysis = english ? buildReportMarkdownEn(bundle) : buildReportMarkdown(bundle);
 
   const result = {
     analysis,
@@ -77,7 +85,7 @@ async function analyze({ request, env }) {
     llm_used: llmUsed,
     model,
   };
-  if (llmUsed) await setCached(env, chemId, result, model);
+  if (llmUsed) await setCached(env, cacheKey, result, model);
   return json({ ...result, ...limitFields(limited) });
 }
 

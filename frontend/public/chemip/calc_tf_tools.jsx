@@ -36,7 +36,8 @@ function ctrlRootsText(roots) {
   return roots.map(r => (r.im === 0 ? calcFormatNumber(r.re, 4) : `${calcFormatNumber(r.re, 4)} ${r.im < 0 ? "−" : "+"} ${calcFormatNumber(Math.abs(r.im), 4)}j`)).join(",  ");
 }
 
-function ctrlTfRouth(v) {
+// 입력 행 → 특성 방정식 계수(앞쪽 0 행을 떼고 Kc 를 곱해 더함). { error } 또는 { a, b, hasGain, Kc, coeffs }
+function ctrlTfRouthCoeffs(v) {
   const a = v.poly.map(r => r.a), b = v.poly.map(r => r.b ?? 0);
   while (a.length > 1 && a[0] === 0 && b[0] === 0) { a.shift(); b.shift(); }
   if (a.length < 2) return { error: tr("1차 이상의 다항식을 넣으십시오(계수 2개 이상).", "Enter a polynomial of degree 1 or more (at least two coefficients).") };
@@ -44,12 +45,33 @@ function ctrlTfRouth(v) {
   const Kc = hasGain ? (v.Kc ?? 1) : 0;
   const coeffs = ctrlPolyWithGain(a, b, Kc);
   if (coeffs[0] === 0) return { error: tr("최고차 계수가 0 입니다. 맨 윗행을 지우거나 고치십시오.", "The leading coefficient is zero. Delete or fix the top row.") };
+  return { a, b, hasGain, Kc, coeffs };
+}
+
+// Routh 배열 → "stable" | "unstable"(첫 열 부호 변화) | "marginal"(ε·0 행 — 허수축 위 근, 판정 보류)
+function ctrlRouthState(arr) {
+  if (arr.signChanges) return "unstable";
+  return arr.epsRows.length || arr.zeroRows.length ? "marginal" : "stable";
+}
+
+// 판정 배지 색(calc_verdict.jsx) — Routh: 안정 충족, 불안정 위험, 임계 안정(판정 보류)은 판정 불가. 입력 계수로 같은 배열을 다시 만든다.
+const CTRL_ROUTH_TONES = { stable: "safe", unstable: "hazard", marginal: null };
+function ctrlRouthTone(o, v) {
+  if (!Array.isArray(v.poly)) return null;
+  const c = ctrlTfRouthCoeffs(v);
+  return c.error ? null : CTRL_ROUTH_TONES[ctrlRouthState(ctrlRouthArray(c.coeffs))];
+}
+
+function ctrlTfRouth(v) {
+  const c = ctrlTfRouthCoeffs(v);
+  if (c.error) return { error: c.error };
+  const { a, b, hasGain, Kc, coeffs } = c;
   const arr = ctrlRouthArray(coeffs);
-  const stable = arr.signChanges === 0 && !arr.epsRows.length && !arr.zeroRows.length;
+  const state = ctrlRouthState(arr);
   const out = {
     routh: ctrlRouthTable(arr), rhp: arr.signChanges,
-    verdict: stable ? tr("안정 (모든 근이 왼쪽 반평면)", "Stable (all roots in the left half-plane)")
-      : arr.signChanges ? tr(`불안정 — 오른쪽 반평면 근 ${arr.signChanges}개`, `Unstable — ${arr.signChanges} right-half-plane root(s)`)
+    verdict: state === "stable" ? tr("안정 (모든 근이 왼쪽 반평면)", "Stable (all roots in the left half-plane)")
+      : state === "unstable" ? tr(`불안정 — 오른쪽 반평면 근 ${arr.signChanges}개`, `Unstable — ${arr.signChanges} right-half-plane root(s)`)
         : tr("임계 안정 또는 판정 보류 — 허수축 위 근이 있습니다", "Marginally stable — roots on the imaginary axis"),
     roots: ctrlRootsText(ctrlPolyRoots(coeffs)), KcUsed: hasGain ? Kc : undefined, warnings: [],
   };
@@ -75,15 +97,35 @@ function ctrlTfModel(v) {
   return { K: v.K_b, tau: v.tau_b, theta: v.theta_b };
 }
 
+// 흔한 설계 여유 기준의 아래 끝(Seborg 14장: GM 1.7–2.0, PM 30–45°) — 이보다 작으면 "여유가 작음"
+const CTRL_MARGIN_GUIDE = { gm: 1.7, pm: 30 };
+
+// 폐루프 안정(GM > 1, PM > 0). gm·pm 은 없으면 null(교차 주파수 없음).
+function ctrlBodeStable(gm, pm) {
+  return gm != null ? gm > 1 && (pm == null || pm > 0) : pm == null || pm > 0;
+}
+
+// 안정하지만 여유가 작음 — GM 이 있고 GM < 1.7 또는 PM < 30°. PM 이 없을 때(이득 교차 없음)도 작다고 보는 기존 규칙 그대로.
+function ctrlBodeMarginsSmall(gm, pm) {
+  return gm != null && (gm < CTRL_MARGIN_GUIDE.gm || pm == null || pm < CTRL_MARGIN_GUIDE.pm);
+}
+
+// 판정 배지 색(calc_verdict.jsx) — Bode: 불안정 위험, 안정이지만 여유가 작음(경고와 같은 기준) 주의, 그 밖 충족.
+function ctrlBodeTone(o) {
+  const gm = o.gm ?? null, pm = o.pm ?? null;
+  if (!ctrlBodeStable(gm, pm)) return "hazard";
+  return ctrlBodeMarginsSmall(gm, pm) ? "warn" : "safe";
+}
+
 function ctrlTfBode(v) {
   const m = ctrlTfModel(v), c = ctrlTfController(v);
   const g = ctrlMargins(m, c);
-  const stable = g.gm != null ? g.gm > 1 && (g.pm == null || g.pm > 0) : g.pm == null || g.pm > 0;
+  const stable = ctrlBodeStable(g.gm, g.pm);
   const out = { wc: g.wc ?? undefined, pm: g.pm ?? undefined, w180: g.w180 ?? undefined, gm: g.gm ?? undefined, gmDb: g.gmDb ?? undefined,
     verdict: stable ? tr("폐루프 안정 (GM > 1, PM > 0)", "Closed loop stable (GM > 1, PM > 0)") : tr("폐루프 불안정 (GM ≤ 1 또는 PM ≤ 0)", "Closed loop unstable (GM ≤ 1 or PM ≤ 0)"), warnings: [] };
   if (g.wc == null) out.warnings.push(tr("|L| = 1 인 이득 교차 주파수가 없습니다(루프 이득이 늘 1 보다 작거나 큼).", "There is no gain crossover (|L| never equals 1)."));
   if (g.w180 == null) out.warnings.push(tr("위상이 −180° 를 지나지 않아 이득여유가 무한대입니다(데드타임 0).", "The phase never reaches −180°, so the gain margin is infinite (zero dead time)."));
-  if (stable && g.gm != null && (g.gm < 1.7 || g.pm < 30)) out.warnings.push(tr("여유가 작습니다. 흔한 설계 기준은 GM 1.7–2.0 이상, PM 30–45° 이상입니다(Seborg 14장).", "Margins are small. Common design guidelines are GM ≥ 1.7–2.0 and PM ≥ 30–45° (Seborg Ch. 14)."));
+  if (stable && ctrlBodeMarginsSmall(g.gm, g.pm)) out.warnings.push(tr("여유가 작습니다. 흔한 설계 기준은 GM 1.7–2.0 이상, PM 30–45° 이상입니다(Seborg 14장).", "Margins are small. Common design guidelines are GM ≥ 1.7–2.0 and PM ≥ 30–45° (Seborg Ch. 14)."));
   return out;
 }
 
@@ -164,7 +206,7 @@ const CALC_DEF_TF_TOOLS = {
     { key: "ts", label: tr("정착 시간 t_s (±5 %)", "Settling time t_s (±5 %)"), term: "rise_time_settling_time", unit: CTRL_TIME_TEXT, digits: 4 },
     // Routh
     { key: "routh", type: "table", label: tr("Routh 배열", "Routh array"), term: "routh_hurwitz" },
-    { key: "verdict_routh", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict_routh", label: tr("판정", "Assessment"), type: "text", tone: ctrlRouthTone },
     { key: "rhp", label: tr("오른쪽 반평면 근 수 (첫 열 부호 변화)", "Right-half-plane roots (first-column sign changes)"), term: "rhp_roots", unit: tr("개", "roots"), digits: 2 },
     { key: "KcUsed", label: tr("판정에 쓴 Kc", "Kc used"), unit: "—", digits: 4 },
     { key: "roots", label: tr("근 (수치 풀이)", "Roots (numerical)"), type: "text" },
@@ -173,7 +215,7 @@ const CALC_DEF_TF_TOOLS = {
     { key: "wu", label: tr("한계 주파수 ω_u", "Ultimate frequency ω_u"), term: "crossover_freq", unit: CTRL_RAD_TEXT, digits: 4 },
     { key: "Pu", label: tr("한계 주기 Pu = 2π/ω_u", "Ultimate period Pu = 2π/ω_u"), term: "ultimate_period", unit: CTRL_TIME_TEXT, digits: 4 },
     // Bode
-    { key: "verdict_bode", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict_bode", label: tr("판정", "Assessment"), type: "text", tone: ctrlBodeTone },
     { key: "gm", label: tr("이득여유 GM", "Gain margin GM"), term: "gain_margin", unit: "—", digits: 4 },
     { key: "gmDb", label: tr("이득여유 (dB)", "Gain margin (dB)"), unit: "dB", digits: 4 },
     { key: "pm", label: tr("위상여유 PM", "Phase margin PM"), term: "phase_margin", unit: "°", digits: 4 },
@@ -210,4 +252,7 @@ const CALC_DEF_TF_TOOLS = {
   ],
 };
 
-Object.assign(window, { CALC_DEF_TF_TOOLS, ctrlTfStep, ctrlTfRouth, ctrlTfBode, ctrlTfChart, ctrlRouthTable, ctrlRootsText });
+Object.assign(window, {
+  CALC_DEF_TF_TOOLS, ctrlTfStep, ctrlTfRouth, ctrlTfBode, ctrlTfChart, ctrlRouthTable, ctrlRootsText,
+  ctrlTfRouthCoeffs, ctrlRouthState, ctrlRouthTone, CTRL_MARGIN_GUIDE, ctrlBodeStable, ctrlBodeMarginsSmall, ctrlBodeTone,
+});

@@ -4,7 +4,7 @@
 const LANDING_FAQ_EN = {
   eyebrow: "Use cases",
   title: "How ChemIP solves everyday compliance questions",
-  lede: "Common situations from day-to-day work. The screenshot under each answer is a real lookup of benzene (CAS 71-43-2) on the Korean-language screen. (The situations are fictional examples, not customer testimonials.)",
+  lede: "Common situations from day-to-day work. The screenshot with each answer is a real lookup of benzene (CAS 71-43-2) on the Korean-language screen. (The situations are fictional examples, not customer testimonials.)",
   items: [
     {
       role: "Export manager",

@@ -3,12 +3,13 @@
 // the Korean SEO default).
 
 const APP_LABELS_EN = {
-  brandSub: "Free · Open source",
   brandAria: "Go to the ChemIP home screen",
   screens: {
     landing: "Home",
     product: "Search",
     calc: "Calculators",
+    struct: "Structure search",
+    msds: "Safety data sheet",
     board: "Requests",
     sources: "Sources",
     dev: "R&D",
@@ -26,6 +27,7 @@ const APP_LABELS_EN = {
     hazop: "HAZOP worksheet",
     applicability: "Regulatory applicability checker",
     law: "Korean law texts",
+    assistant: "Ask",
   },
   langAria: "Display language",
   sourceCode: "Source code",
@@ -47,8 +49,8 @@ const APP_LABELS_EN = {
     },
     options: {
       light: "Light", dark: "Dark",
-      blue: "Blue", indigo: "Indigo", teal: "Teal", copper: "Copper", mono: "Mono",
-      default: "Default", serif: "Serif", monoType: "Monospace", korean: "Pretendard",
+      blue: "Blue", teal: "Teal", copper: "Copper", mono: "Mono",
+      default: "Default", korean: "Pretendard",
       compact: "Compact", comfy: "Comfortable", sm: "Small", lg: "Large",
       "2col": "2 columns", "3col": "3 columns", wide: "Wide",
       spark: "Line", heat: "Heatmap", bar: "Bar",

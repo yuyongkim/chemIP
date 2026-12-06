@@ -1,5 +1,5 @@
 // 물질 화면 ?anchor=<키> — 다른 사이트(형제 프로젝트) 링크가 아래 패널로 바로 가게 한다.
-// 키 → 섹션 id 표는 여기 한 곳. 링크 형식 문서: docs/integration/LINK_CONTRACT_v9.md (키를 바꾸면 같이 고친다).
+// 키 → 섹션 id 표는 여기 한 곳. 링크 형식 문서: docs/integration/LINK_CONTRACT_v10.md (키를 바꾸면 같이 고친다).
 // 위쪽 패널이 늦게 채워지면 자리가 밀리므로 잠깐 동안 다시 맞추고, 사용자가 스크롤·클릭·키를 누르면 바로 멈춘다.
 
 // 키 → 섹션 id 후보(앞에서부터 화면에 있는 것). 근거 조문은 해외 규제 자료가 온 뒤에 생기므로 그 전에는 해외 규제로 간다.
@@ -10,6 +10,7 @@ const SECTION_ANCHORS = {
   enforcement: ["enforcement"],
   "tceq-events": ["tceq-events"],
   handlers: ["handlers"],
+  related: ["related"], // 관련 물질(product_related.jsx)
   "kr-law": ["kr-law"],
   catrules: ["catrules"], // 분류로 걸리는 규제(product_catrules.jsx)
   oel: ["oel"],

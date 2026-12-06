@@ -1,5 +1,11 @@
-User-agent: *
-Allow: /
-Disallow: /api/
+User-agent: MJ12bot
+Disallow: /
 
-Sitemap: https://chemip.yule.pics/sitemap.xml
+User-agent: *
+Disallow: /api/
+Disallow: /data/
+Disallow: /?
+Disallow: /chemip?
+Allow: /
+
+Sitemap: https://chemip.org/sitemap.xml

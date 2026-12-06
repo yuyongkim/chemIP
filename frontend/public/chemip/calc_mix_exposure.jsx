@@ -1,5 +1,15 @@
 // 계산기: 혼합물 노출지수 E = Σ Cᵢ / TLVᵢ (상가작용 가정).
 
+// E > 1 이면 혼합물 노출기준 초과 — 판정 글자와 배지 색(calc_verdict.jsx)이 함께 쓴다.
+function calcMixExposureExceeds(E) {
+  return E > 1;
+}
+
+function calcMixExposureTone(o) {
+  if (o.E == null) return null;
+  return calcMixExposureExceeds(o.E) ? "hazard" : "safe";
+}
+
 const CALC_DEF_MIX_EXPOSURE = {
   key: "mix_exposure",
   group: "safety",
@@ -19,7 +29,7 @@ const CALC_DEF_MIX_EXPOSURE = {
   ],
   outputs: [
     { key: "E", term: "exposure_index", label: tr("노출지수 E", "Exposure index E"), unit: "—", digits: 3 },
-    { key: "verdict", label: tr("판정", "Assessment"), type: "text" },
+    { key: "verdict", label: tr("판정", "Assessment"), type: "text", tone: calcMixExposureTone },
     { key: "top", label: tr("가장 큰 기여 성분", "Largest contributor"), type: "text" },
   ],
   compute(v) {
@@ -28,7 +38,7 @@ const CALC_DEF_MIX_EXPOSURE = {
     const top = parts.reduce((a, b) => (b.ratio > a.ratio ? b : a));
     return {
       E,
-      verdict: E > 1 ? tr("노출기준 초과 (E > 1)", "Exceeds exposure limit (E > 1)") : tr("노출기준 이내 (E ≤ 1)", "Within exposure limit (E ≤ 1)"),
+      verdict: calcMixExposureExceeds(E) ? tr("노출기준 초과 (E > 1)", "Exceeds exposure limit (E > 1)") : tr("노출기준 이내 (E ≤ 1)", "Within exposure limit (E ≤ 1)"),
       top: E > 0 ? `${top.name} (${Math.round(top.ratio / E * 100)} %)` : "—",
     };
   },
@@ -49,4 +59,4 @@ const CALC_DEF_MIX_EXPOSURE = {
   ],
 };
 
-Object.assign(window, { CALC_DEF_MIX_EXPOSURE });
+Object.assign(window, { CALC_DEF_MIX_EXPOSURE, calcMixExposureExceeds, calcMixExposureTone });

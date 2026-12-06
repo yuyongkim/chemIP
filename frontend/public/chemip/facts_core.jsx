@@ -78,7 +78,12 @@ function factsRows(facts, prop) {
 function factsValueText(row) {
   const t = String((row && row.t) || "").trim();
   if (!row || !row.c) return t;
-  const cut = t.replace(/\s*\(+[^()]*\)*\)?\s*$/, "").trim();
+  // 조건이 "(" 바로 뒤에 그대로 있으면 그 괄호부터 뗀다 — 괄호 안에 괄호가 더 있어도(2026-12-05 QA: 질소 끓는점
+  // "-196 ℃(-195.79 DEG C /LIQ/ (NLM;HSDB))" 가 "-196 ℃(-195.79 DEG C /LIQ/" 로 반만 떼어졌다). 아니면 끝 괄호 하나를 뗀다.
+  const c = String(row.c).trim();
+  const at0 = c ? t.lastIndexOf(`(${c}`) : -1;
+  const at = at0 > 0 && /^[\s)]*$/.test(t.slice(at0 + 1 + c.length)) ? at0 : -1; // 조건 뒤에 닫는 괄호만 남을 때
+  const cut = at > 0 ? t.slice(0, at).replace(/[\s(]+$/, "") : t.replace(/\s*\(+[^()]*\)*\)?\s*$/, "").trim();
   return cut || t;
 }
 
@@ -90,13 +95,34 @@ function factsFmtNum(n) {
   return String(Math.round(v * 1e4) / 1e4);
 }
 
-// 화면에 보일 값: 원문(조건 뗌). 영어 화면에서 원문에 한글이 있으면 숫자·SI 단위로, 숫자가 없으면 원문 그대로(sourceText).
-function factsDisplayValue(row, lang) {
+// 영어 화면용: 원문 글자의 한국어 낱말을 terms([[원문, 영어]], FACTS_LABELS.valueTerms — 영어 쪽에만 있음)로 바꾼다.
+// 긴 구절부터 바꾸고, 바꾼 뒤에도 한글이 남으면 반쪽 번역을 피해 원문 그대로. (같은 방식: oel_helpers.jsx oelNoteText)
+let factsTermsSorted = null;
+function factsTermText(text, terms) {
+  const t = String(text == null ? "" : text);
+  if (!t || !terms || !terms.length || !FACTS_HANGUL_RE.test(t)) return t;
+  if (!factsTermsSorted || factsTermsSorted.src !== terms) {
+    factsTermsSorted = { src: terms, list: [...terms].sort((a, b) => b[0].length - a[0].length) };
+  }
+  let out = t;
+  for (const [from, to] of factsTermsSorted.list) out = out.split(from).join(to);
+  out = out.replace(/\s+/g, " ").replace(/\s+([,)\]])/g, "$1").replace(/([(\[])\s+/g, "$1").trim();
+  return FACTS_HANGUL_RE.test(out) ? t : out;
+}
+
+function factsDefaultTerms(lang) {
+  return lang === "en" && typeof FACTS_LABELS !== "undefined" ? FACTS_LABELS.valueTerms : null;
+}
+
+// 화면에 보일 값: 원문(조건 뗌). 영어 화면에서 원문에 한글이 있으면 숫자·SI 단위로, 숫자가 없으면 낱말표로 바꾸고,
+// 그래도 한글이 남으면 원문 그대로(sourceText).
+function factsDisplayValue(row, lang, terms = factsDefaultTerms(lang)) {
   const t = factsValueText(row);
   if (lang === "en" && FACTS_HANGUL_RE.test(t) && row && row.n != null) {
     return { text: `${factsFmtNum(row.n)}${row.u ? ` ${row.u}` : ""}`, sourceText: false };
   }
-  return { text: t, sourceText: FACTS_HANGUL_RE.test(t) };
+  const shown = lang === "en" ? factsTermText(t, terms) : t;
+  return { text: shown, sourceText: FACTS_HANGUL_RE.test(shown) };
 }
 
 // "벤젠(BENZENE)" → 영어 화면에서는 괄호 속 영어. 한글이 없으면 그대로.
@@ -132,8 +158,8 @@ function factsAnswer(facts, prop, item, labels, lang) {
   const values = rows.map(({ p, row }) => ({
     part: p === "lfl" ? L.lower : p === "ufl" ? L.upper : "",
     ...factsDisplayValue(row, lang),
-    condition: row.c || "",
-    origin: row.o || "",
+    condition: lang === "en" ? factsTermText(row.c || "", factsDefaultTerms(lang)) : (row.c || ""),
+    origin: lang === "en" ? factsTermText(row.o || "", factsDefaultTerms(lang)) : (row.o || ""),
   }));
   return { prop, label, title: L.answerTitle(label, name || facts.cas), cas: facts.cas, href, values, source: factsSourceName(facts, rows[0].row.s) };
 }
@@ -166,7 +192,8 @@ function factsStripItems(facts, labels, lang) {
       ? rows.map(({ p }, i) => `${p === "lfl" ? L.lower : L.upper} ${shown[i].text}`).join(" · ")
       : shown[0].text;
     out.push({ k: prop, label: ((L.props || {})[prop] || {}).label || prop, text, sourceText: shown.some(s => s.sourceText),
-      origin: rows[0].row.o || "", condition: rows[0].row.c || "" });
+      origin: lang === "en" ? factsTermText(rows[0].row.o || "", factsDefaultTerms(lang)) : (rows[0].row.o || ""),
+      condition: lang === "en" ? factsTermText(rows[0].row.c || "", factsDefaultTerms(lang)) : (rows[0].row.c || "") });
   }
   const t = (facts.transport || [])[0];
   if (t) {
@@ -209,6 +236,6 @@ function factsPickName(ko, en, lang) {
 
 Object.assign(window, {
   FACTS_PROP_ROWS, FACTS_STRIP_PROPS, factsNorm, factsPropWords, factsParseQuery, factsPickItem, factsRows, factsValueText,
-  factsFmtNum, factsDisplayValue, factsEnglishPart, factsAnswer, factsTransportView, factsStripItems, factsDetectId,
+  factsFmtNum, factsTermText, factsDisplayValue, factsEnglishPart, factsAnswer, factsTransportView, factsStripItems, factsDetectId,
   factsDetectUn, factsIdBucket, factsPickName,
 });

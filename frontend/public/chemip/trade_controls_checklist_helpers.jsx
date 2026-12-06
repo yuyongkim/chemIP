@@ -25,7 +25,7 @@ function tcChecklistGroups(data) {
   const G = TC_CHECKLIST_LABELS.groups;
   const groups = [];
   groups.push({ key: "krLaw", title: G.krLaw, rows: (data.kr_law_lists || []).flatMap(g => (g.lists || []).map(l => ({
-    title: `${g.law} · ${l.title || l.list_id}`,
+    title: `${tcLawName(g.law)} · ${tcListTitle(l)}`,
     details: [...(l.entries || []), ...(l.family_entries || [])].map(e => [tcEntryName(e), e.detail].filter(Boolean).join(" ")).join(" · "),
     note: tcJoin(l.obligations),
     basis: l.legal_basis || "",
@@ -37,15 +37,15 @@ function tcChecklistGroups(data) {
     if (!row.condition && p.trigger?.condition) row.condition = p.trigger.condition;
     return row;
   }) });
-  groups.push({ key: "obligations", title: G.obligations, rows: (data.kr_obligations || []).map(r => tcRuleRow(r, r.obligation)) });
+  groups.push({ key: "obligations", title: G.obligations, rows: (data.kr_obligations || []).map(r => tcRuleRow(r, tcRuleTitle(r))) });
   if ((data.kr_unverified || []).length) {
-    groups.push({ key: "unverified", title: G.unverified, rows: data.kr_unverified.map(r => tcRuleRow(r, r.obligation)) });
+    groups.push({ key: "unverified", title: G.unverified, rows: data.kr_unverified.map(r => tcRuleRow(r, tcRuleTitle(r))) });
   }
   groups.push({ key: "lists", title: G.lists, rows: (data.controlled_lists || []).map(l => ({
-    title: l.title || l.list_id,
-    authority: l.authority || "",
-    details: [...(l.entries || []), ...(l.family_entries || [])].map(e => [e.category, tcEntryName(e), e.detail].filter(Boolean).join(" ")).join(" · "),
-    note: [l.kr_obligation, l.source_version].filter(Boolean).join(" · "),
+    title: tcListTitle(l),
+    authority: tcControlledText(l, "authority"),
+    details: [...(l.entries || []), ...(l.family_entries || [])].map(e => [e.category && tcCategoryText(e.category), tcEntryName(e), e.detail].filter(Boolean).join(" ")).join(" · "),
+    note: [tcControlledText(l, "kr_obligation"), l.source_version].filter(Boolean).join(" · "),
     basis: l.legal_basis || "",
     url: l.source_url || "",
   })) });

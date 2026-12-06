@@ -1,0 +1,83 @@
+/* MSDS 16항목 보기 화면(?view=msds, msds_reader_*.jsx) — 머리 · 왼쪽 항목 목차(붙어 따라옴) · 1~16항 본문, 인쇄용 서식.
+   색·글꼴·간격은 tokens.css 변수만. 좁은 화면(≤900px)은 목차를 본문 위 접이 목록(<details>)으로 바꾼다(정적 물질 페이지 .toc-m 과 같은 틀). */
+
+.msr-view { max-width: 1200px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s-8); }
+.msr-status { margin: var(--s-5) 0; color: var(--fg-muted); font-size: var(--t-md); }
+
+/* 머리 */
+.msr-head { padding-bottom: var(--s-5); border-bottom: 1px solid var(--border-strong); }
+.msr-back { display: inline-flex; align-items: center; min-height: calc(var(--unit) * 11); font-size: var(--t-sm); color: var(--link); text-decoration: none; }
+.msr-back:hover { text-decoration: underline; }
+.msr-kicker { margin: var(--s-2) 0 0; font-size: var(--t-sm); font-weight: 600; color: var(--fg-muted); }
+.msr-kicker .title-en { margin-left: var(--s-2); font-weight: 400; }
+.msr-title { margin: var(--s-1) 0 0; font-family: var(--font-display); font-size: var(--t-2xl); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; overflow-wrap: anywhere; }
+.msr-title-sub { display: block; margin-top: var(--s-1); font-size: var(--t-lg); font-weight: 400; letter-spacing: 0; color: var(--fg-muted); }
+.msr-ids { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-5); margin: var(--s-3) 0 0; font-size: var(--t-sm); color: var(--fg-muted); }
+.msr-cas b { margin-left: var(--s-1); font-size: var(--t-md); color: var(--fg); }
+.msr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-4); }
+.msr-actions .pd-kosha { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0; }
+.msr-note { margin: var(--s-3) 0 0; }
+/* 내려받기 창(msds_export.css .me-panel)은 단추 오른쪽 끝에 맞춰 왼쪽으로 펼친다 — 이 화면은 단추가 왼쪽에 있어 오른쪽으로 펼친다(좁은 화면은 아래 고정 그대로) */
+@media (min-width: 641px) { .msr-actions .me-panel { right: auto; left: 0; } }
+
+/* 목차 + 본문 */
+.msr-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s-6); align-items: start; margin-top: var(--s-5); }
+.msr-toc-d { position: sticky; top: calc(var(--topbar-h) + var(--s-4)); max-height: calc(100vh - var(--topbar-h) - var(--s-6)); overflow-y: auto; }
+.msr-toc-h { margin: 0 0 var(--s-2); font-size: var(--t-sm); font-weight: 600; color: var(--fg-muted); }
+.msr-toc-d ol, .msr-toc-m ol { list-style: none; margin: 0; padding: 0; }
+.msr-toc-d a { display: flex; gap: var(--s-2); padding: var(--s-1) var(--s-2); border-radius: var(--r-2); color: var(--fg); text-decoration: none; font-size: var(--t-sm); line-height: 1.4; }
+.msr-toc-d a:hover { background: var(--bg-sunken); }
+.msr-toc-d .n, .msr-toc-m .n { flex: none; font-family: var(--font-mono); font-size: var(--t-xs); color: var(--fg-muted); padding-top: 1px; }
+.msr-toc-d .is-empty a, .msr-toc-m .is-empty a { color: var(--fg-subtle); }
+.msr-toc-m { display: none; }
+
+.msr-body { min-width: 0; }
+.msr-sec { padding: var(--s-5) 0; border-top: 1px solid var(--border); scroll-margin-top: calc(var(--topbar-h) + var(--s-3)); }
+.msr-sec:first-child { border-top: 0; padding-top: 0; }
+.msr-sec h2 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.3; letter-spacing: -0.01em; font-weight: 700; }
+.msr-sec h2 .n { font-family: var(--font-mono); font-size: var(--t-md); font-weight: 500; color: var(--fg-muted); margin-right: var(--s-1); }
+.msr-sec.is-hazard h2 .n { color: var(--hazard-ink); }
+.msr-sec h2 .title-en { margin-left: var(--s-2); font-family: var(--font-body); font-size: var(--t-sm); font-weight: 400; letter-spacing: 0; color: var(--fg-muted); }
+.msr-empty { margin: 0; color: var(--fg-muted); font-size: var(--t-md); }
+
+.msr-rows .row { display: grid; grid-template-columns: minmax(9em, 30%) minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--border); font-size: var(--t-md); line-height: 1.55; }
+.msr-rows .row:last-child { border-bottom: 0; }
+.msr-rows .row .k { color: var(--fg-muted); font-size: var(--t-sm); overflow-wrap: anywhere; }
+.msr-rows .row .v { overflow-wrap: anywhere; white-space: pre-line; }
+.msr-rows .row.is-lev2 .k { padding-left: var(--s-3); }
+.msr-rows .row.is-lev3 .k { padding-left: var(--s-5); }
+.msr-top { margin: var(--s-5) 0 0; font-size: var(--t-sm); }
+.msr-top a { color: var(--link); }
+
+/* 960px 이하는 머리글이 붙지 않는다(nav.css) — 목차·항목 칸 위 여백에서 머리글 높이를 뺀다 */
+@media (max-width: 960px) {
+  .msr-toc-d { top: var(--s-4); max-height: calc(100vh - var(--s-6)); }
+  .msr-sec { scroll-margin-top: var(--s-3); }
+}
+@media (max-width: 900px) {
+  .msr-view { padding: var(--s-5) var(--s-4) var(--s-7); }
+  .msr-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .msr-toc-d { display: none; }
+  .msr-toc-m { display: block; position: sticky; top: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .msr-toc-m > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: calc(var(--unit) * 11); cursor: pointer; list-style: none; font-size: var(--t-md); font-weight: 600; }
+  .msr-toc-m > summary::-webkit-details-marker { display: none; }
+  .msr-toc-m ol { max-height: 60vh; overflow-y: auto; padding-bottom: var(--s-2); }
+  .msr-toc-m a { display: flex; align-items: center; gap: var(--s-2); min-height: calc(var(--unit) * 11); border-top: 1px solid var(--border); color: var(--fg); text-decoration: none; font-size: var(--t-md); }
+  .msr-sec { scroll-margin-top: calc(var(--unit) * 14); } /* 붙어 있는 "항목 목차" 줄(44px) 아래로 */
+  .msr-sec h2 { font-size: var(--t-lg); }
+  .msr-sec h2 .title-en { display: block; margin: var(--s-1) 0 0; }
+  .msr-rows .row { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+  .msr-actions .btn { min-height: calc(var(--unit) * 11); }
+}
+
+/* 인쇄: 목차·단추·돌아가기 링크를 빼고 본문만 한 단으로. 내려받기 PDF(body.me-printing, msds_export.css)와는 따로 */
+@media print {
+  .msr-view { max-width: none; padding: 0; }
+  .msr-back, .msr-actions, .msr-toc-d, .msr-toc-m, .msr-top, .msr-note { display: none !important; }
+  .msr-layout { display: block; margin-top: var(--s-4); }
+  .msr-title { font-size: var(--t-xl); }
+  .msr-sec { padding: var(--s-3) 0; }
+  .msr-sec h2 { font-size: var(--t-lg); break-after: avoid; }
+  .msr-sec h2 .title-en { display: inline; margin: 0 0 0 var(--s-2); }
+  .msr-rows .row { grid-template-columns: 30% minmax(0, 1fr); font-size: var(--t-sm); break-inside: avoid; }
+}

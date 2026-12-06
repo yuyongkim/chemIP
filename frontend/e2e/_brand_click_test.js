@@ -7,7 +7,7 @@ const { chromium, devices } = require('@playwright/test');
   const page = await ctx.newPage();
   // Start on product view
   await page.addInitScript(() => { try { localStorage.setItem('chemip-app-view', 'product'); } catch (e) {} });
-  await page.goto('https://chemip.yule.pics?v=' + Date.now(), { waitUntil: 'networkidle' });
+  await page.goto('https://chemip.org?v=' + Date.now(), { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
   const before = await page.evaluate(() => localStorage.getItem('chemip-app-view'));
   console.log('before click:', before);

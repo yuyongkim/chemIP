@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runtime health checks for ChemIP managed services.
 
-Checks both local origins and the public chemip.yule.pics domain so operators
+Checks both local origins and the public chemip.org domain so operators
 can catch tunnel/origin drift before users do.
 """
 
@@ -165,7 +165,7 @@ def run_checks(checks: list[Check], timeout: float) -> tuple[bool, list[str]]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Check local/public ChemIP runtime health.")
-    parser.add_argument("--public-host", default="chemip.yule.pics", help="Public host to probe.")
+    parser.add_argument("--public-host", default="chemip.org", help="Public host to probe.")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="Per-request timeout seconds.")
     parser.add_argument(
         "--wait-seconds",

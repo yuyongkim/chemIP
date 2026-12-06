@@ -54,6 +54,14 @@ const FEED_LABELS_EN = {
     title: "Sources and terms",
     note: "Incident records are public agency data, used under each source's terms as listed. Press items show only the headline and a link; no article text is stored.",
     items: (n) => `${Number(n).toLocaleString("en-US")} items`,
+    // Source names / licence lines that the data file gives in Korean (by source key / exact licence text).
+    fullNames: {
+      chemeng_kosha: "KOSHA domestic accident cases (data.go.kr OpenAPI 15121001), process-safety subset",
+      chemeng_nics: "National Institute of Chemical Safety (NICS) chemical accident records (data.go.kr file dataset 15069200)",
+    },
+    licenseNames: {
+      "data.go.kr 이용허락범위: 제한 없음": "data.go.kr licence: unrestricted use",
+    },
   },
   usearch: {
     screenTitle: "Incident feed",

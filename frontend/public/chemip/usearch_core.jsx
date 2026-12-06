@@ -17,8 +17,22 @@ function usCleanQuery(q) {
   return String(q == null ? "" : q).trim().replace(/\s+/g, " ").slice(0, USEARCH_QUERY_MAX);
 }
 
+// 긴 글(정의·자주 묻는 질문 등 문서 쪽 글자)은 정규화 결과를 기억해 둔다 — 글자를 칠 때마다 수천 칸을 다시 정규화하지 않게.
+// 짧은 글(검색어)은 기억하지 않는다. 너무 많아지면 비운다.
+const US_NORM_CACHE = new Map();
+const US_NORM_CACHE_MIN = 24;
+const US_NORM_CACHE_MAX = 20000;
+
 function usNorm(s) {
-  return String(s == null ? "" : s).normalize("NFKC").toLowerCase().replace(USEARCH_STRIP_RE, "");
+  const raw = String(s == null ? "" : s);
+  if (raw.length < US_NORM_CACHE_MIN) return raw.normalize("NFKC").toLowerCase().replace(USEARCH_STRIP_RE, "");
+  let v = US_NORM_CACHE.get(raw);
+  if (v === undefined) {
+    if (US_NORM_CACHE.size >= US_NORM_CACHE_MAX) US_NORM_CACHE.clear();
+    v = raw.normalize("NFKC").toLowerCase().replace(USEARCH_STRIP_RE, "");
+    US_NORM_CACHE.set(raw, v);
+  }
+  return v;
 }
 
 function usTokens(s) {
@@ -33,9 +47,9 @@ function usFieldScore(query, text) {
   if (nt === nq) return USEARCH_SCORE.exact;
   if (nt.startsWith(nq)) return USEARCH_SCORE.prefix;
   const qTokens = usTokens(query);
-  const tTokens = usTokens(text);
-  if (qTokens.length && tTokens.some(t => t.startsWith(qTokens[0])) && nt.includes(nq)) return USEARCH_SCORE.wordPrefix;
-  if (nq.length >= USEARCH_MIN_CONTAINS && nt.includes(nq)) return USEARCH_SCORE.contains;
+  const inside = nt.includes(nq);   // 글 낱말 나누기는 포함될 때만(긴 글에서 매번 나누지 않게)
+  if (qTokens.length && inside && usTokens(text).some(t => t.startsWith(qTokens[0]))) return USEARCH_SCORE.wordPrefix;
+  if (nq.length >= USEARCH_MIN_CONTAINS && inside) return USEARCH_SCORE.contains;
   if (qTokens.length > 1 && qTokens.every(t => nt.includes(usNorm(t)))) return USEARCH_SCORE.allTokens;
   return 0;
 }

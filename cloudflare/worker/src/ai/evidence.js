@@ -8,22 +8,66 @@
 //   { chem_id, name, name_en, cas_no, sections: [{section_seq, section_name, content: [{msdsItemNameKor, itemDetail, ...}] | "<xml>"}],
 //     english_safety: {hazard_statements: [...], signal_word, name_en, cas_no},
 //     guide_recommendations?: [...], patent_highlights?: [...], drugs?: {mfds, openfda, pubmed} }
-import { boolSetting, intSetting, setting } from "../config.js";
+import { boolSetting, intSetting, setting, STATIC_DATA } from "../config.js";
 import { fetchWithTimeout, tryParseJson } from "../lib/upstream.js";
 
 export const KIPRIS_EVIDENCE_TYPE = "kipris_patent";
 
 // ---- loading ---------------------------------------------------------------
 
+// The per-substance static bundle (/data/v1/p/{id}.json) nests the /api/chemicals shape under `detail`
+// (sections, english_safety, ...). Unwrap it so buildBundle finds record.sections; keep optional evidence
+// extras from the top level. A file that is already flat is returned unchanged.
+function unwrapRecord(parsed) {
+  if (!parsed || typeof parsed !== "object") return parsed;
+  const det = parsed.detail;
+  if (det && typeof det === "object" && Array.isArray(det.sections)) {
+    return {
+      ...det,
+      guide_recommendations: parsed.guide_recommendations ?? det.guide_recommendations,
+      patent_highlights: parsed.patent_highlights ?? det.patent_highlights,
+      drugs: parsed.drugs ?? det.drugs,
+    };
+  }
+  return parsed;
+}
+
+// /data/v1/p/*.json is served as gzip passthrough (Content-Encoding: gzip). The Workers runtime does not
+// always decompress a manually-encoded subrequest body, so read raw bytes and gunzip when we see the gzip
+// magic (1f 8b). Plain JSON is decoded as-is.
+async function readJsonBody(res) {
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.length >= 2 && buf[0] === 0x1f && buf[1] === 0x8b) {
+    const stream = new Response(buf).body.pipeThrough(new DecompressionStream("gzip"));
+    return tryParseJson(await new Response(stream).text());
+  }
+  return tryParseJson(new TextDecoder().decode(buf));
+}
+
 export async function loadSubstance(env, chemId, inline) {
-  if (inline && typeof inline === "object" && !Array.isArray(inline)) return { record: inline, origin: "request" };
+  if (inline && typeof inline === "object" && !Array.isArray(inline)) return { record: unwrapRecord(inline), origin: "request" };
+
+  // Prefer the R2 binding: an HTTP subrequest to the Worker's own host (chemip.org/data/*, or the old route host
+  // chemip.yule.pics, which goes to ORIGIN and has no /data route) is a self-call or a miss. Read the object directly.
+  const bucket = env[STATIC_DATA.BINDING];
+  const keyTpl = String(setting(env, "STATIC_SUBSTANCE_KEY") || "");
+  if (bucket && keyTpl && chemId) {
+    try {
+      const obj = await bucket.get(keyTpl.replace("{id}", chemId));
+      if (!obj) return { record: null, origin: "r2:404" };
+      return { record: unwrapRecord(await readJsonBody(obj)), origin: "r2" };
+    } catch {
+      return { record: null, origin: "r2:error" };
+    }
+  }
+
   const base = String(setting(env, "STATIC_BASE") || "").replace(/\/+$/, "");
   if (!base || !chemId) return { record: null, origin: "none" };
   const path = String(setting(env, "STATIC_SUBSTANCE_PATH")).replace("{id}", encodeURIComponent(chemId));
   try {
     const res = await fetchWithTimeout(`${base}${path}`, { headers: { accept: "application/json" } }, intSetting(env, "UPSTREAM_TIMEOUT_MS"));
     if (!res.ok) return { record: null, origin: `static:${res.status}` };
-    return { record: tryParseJson(await res.text()), origin: "static" };
+    return { record: unwrapRecord(await readJsonBody(res)), origin: "static" };
   } catch {
     return { record: null, origin: "static:error" };
   }

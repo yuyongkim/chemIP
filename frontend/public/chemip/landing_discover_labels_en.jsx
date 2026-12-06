@@ -1,6 +1,7 @@
 // English for the home-screen discovery sections (LANDING_DISCOVER_KO in landing_discover_labels.jsx). Same shape and CAS keys.
 
 const LANDING_DISCOVER_EN = {
+  section: { eyebrow: "Explore", title: "Start with a well-known substance" },
   popular: {
     eyebrow: "Popular substances",
     note: "A fixed list of well-documented substances (no view tracking).",
@@ -11,19 +12,22 @@ const LANDING_DISCOVER_EN = {
     note: "Changes daily · Our own one-line note; check the SDS and regulatory data on the substance page.",
   },
   feed: {
-    eyebrow: "Recent chemical incidents",
+    eyebrow: "Incidents",
+    title: "Recent chemical incidents",
     more: "See all incident news",
   },
   tools: {
-    eyebrow: "Tools",
+    eyebrow: "What is where",
+    title: "What you can do, and where",
+    lede: "The same four groups as the top menu. Each box lists what you can do in that group.",
     count: (n) => `${n}`,
-    open: "Open",
-    items: {
-      calc: { title: "Engineering calculators", desc: "ppm ↔ mg/m³, mixture LFL, ventilation rate, pipe pressure drop and more." },
-      label: { title: "GHS label maker", desc: "Print a label with pictograms, signal word and hazard statements from SDS section 2." },
-      compat: { title: "Storage compatibility", desc: "Check which substances are dangerous to store together." },
-      mixghs: { title: "Mixture GHS classification", desc: "Enter components and concentrations to get the mixture's GHS classes and pictograms." },
-      glossary: { title: "Chemical safety glossary", desc: "Process safety, industrial hygiene, dangerous goods and regulatory terms in plain words." },
+    termsLabel: "Frequently looked-up terms",
+    terms: { flash_point: "Flash point", lfl: "LFL", designated_quantity: "Designated quantity", hazop: "HAZOP", psm: "PSM", twa: "TWA", msds: "SDS", ghs: "GHS" },
+    groupLede: {
+      substance: "One substance's SDS, Korean and foreign regulations and trade on one page.",
+      regulation: "Start from a list or a law and find the substances in it.",
+      knowledge: "Terms in plain words and incident news for background.",
+      tools: "Calculate, check which laws apply, make labels and worksheets.",
     },
   },
   names: {

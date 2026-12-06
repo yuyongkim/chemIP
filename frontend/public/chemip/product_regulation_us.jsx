@@ -24,16 +24,21 @@ function NioshPanel({ intel, niosh }) {
   );
 }
 
-function CompToxPanel({ intel, comptox }) {
+// 2026-12-05: 키가 없을 때 "API KEY 미설정"·영문 오류 원문만 보였다 → CompTox 대시보드 링크 한 줄로(intel_source_links.jsx).
+function CompToxPanel({ intel, comptox, q }) {
   const G = PRODUCT_LABELS.regulation;
   const rows = comptox.data || [];
   const noKey = comptox.available === false;
   return (
     <div className="panel pd-stack">
-      <h3><b><Abbr code="CompTox" /></b> <span className="muted">{intelMeta(intel, noKey ? G.comptoxNoKeyShort : G.recs(comptox.total || rows.length))}</span></h3>
+      <h3><b><Abbr code="CompTox" /></b> <span className="muted">{intelMeta(intel, noKey ? G.comptoxLinkShort : G.recs(comptox.total || rows.length))}</span></h3>
       <div className="body">
         <IntelPending intel={intel} />
-        {noKey && <div className="muted pd-note">{comptox.message || G.comptoxNoKey}</div>}
+        {noKey && (
+          <div title={comptox.message || G.comptoxNoKey}>
+            <IntelSourceLink text={G.comptoxOff} href={intelSourceHref("comptox", q)} label={G.comptoxOpen(q)} />
+          </div>
+        )}
         {intelReady(intel) && !noKey && rows.length === 0 && <div className="muted pd-note">{G.noComptox}</div>}
         {rows.slice(0, 3).map((it, i) => (
           <div key={i} className="row">

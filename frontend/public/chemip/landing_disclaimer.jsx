@@ -3,10 +3,10 @@
 function LandingDisclaimer() {
   const D = LANDING_LABELS.disclaimer;
   return (
-    <section className="section">
+    <section className="section ld-sec ld-sec-tight">
       <div className="ld-inner">
         <div className="ld-disclaimer" role="note">
-          <h2 className="ld-disclaimer-title"><Icon name="shield" size={16} /> {D.title}</h2>
+          <h2 className="ld-disclaimer-title">{D.title}</h2>
           <ul>{D.items.map(t => <li key={t}>{t}</li>)}</ul>
         </div>
       </div>

@@ -15,7 +15,14 @@ _LOCALHOST_PREFIXES = ("127.0.0.1", "::1", "localhost")
 # Public paths that never require API key auth
 _PUBLIC_PATHS = {"/", "/health"}
 
-_ALLOWED_ORIGINS = {"https://chemip.yule.pics", "http://localhost:7000", "http://127.0.0.1:7000"}
+# chemip.org is the public site since 2026-11; chemip.yule.pics stays allowed during the transition.
+_ALLOWED_ORIGINS = {
+    "https://chemip.org",
+    "https://www.chemip.org",
+    "https://chemip.yule.pics",
+    "http://localhost:7000",
+    "http://127.0.0.1:7000",
+}
 
 # Added to every response, in this order.
 SECURITY_HEADERS = {
@@ -30,7 +37,7 @@ SECURITY_HEADERS = {
         "img-src 'self' data: https:; "
         "style-src 'self' 'unsafe-inline'; "
         "script-src 'self'; "
-        "connect-src 'self' https://chemip.yule.pics; "
+        "connect-src 'self' https://chemip.org https://www.chemip.org https://chemip.yule.pics; "
         "frame-ancestors 'none';"
     ),
 }

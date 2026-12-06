@@ -17,16 +17,10 @@ const LANDING_TODAY_CAS = [
   "56-23-5", "127-18-4", "75-15-0", "106-99-0", "91-20-3", "68-12-2", "75-07-0",
 ];
 
-// 도구 묶음(계산기·GHS 표지·저장 혼촉·혼합물 GHS 분류·용어사전) — 화면이 등록돼 있을 때만 보인다(views 중 APP_SCREENS 에 있는 첫 key 로 연다). 이름·설명은 LANDING_DISCOVER.tools.items[k].
-// count: 개수를 셀 등록 목록 이름(전역). 없으면 개수 없이.
-const LANDING_TOOLS = [
-  { k: "calc", icon: "flask", views: ["calc"], count: "CALC_REGISTRY" },
-  { k: "label", icon: "doc", views: ["ghslabel"] },
-  { k: "compat", icon: "shield", views: ["compat"] },
-  { k: "mixghs", icon: "layers", views: ["mixghs"] },
-  { k: "glossary", icon: "book", views: ["glossary"] },
-];
+// 기능 안내(landing_tools.jsx, 2026-12-06 색 강조 개편) — 항목·이름·한 줄 설명은 메뉴 데이터 NAV_DATA(nav_data.jsx) 한 곳에서 읽는다.
+// 여기에는 처음 화면에만 필요한 값만 둔다: 개수를 붙일 항목(k → 개수를 셀 전역 등록 목록 이름). 예전 카드 목록 LANDING_TOOLS 는 _legacy_landing_v2/.
+const LANDING_TOOL_COUNTS = { glossary: "GLOSSARY_ENTRIES", calc: "CALC_REGISTRY" };
 
 const LANDING_POPULAR_LIMIT = 12;
 
-Object.assign(window, { LANDING_POPULAR_CAS, LANDING_TODAY_CAS, LANDING_TOOLS, LANDING_POPULAR_LIMIT });
+Object.assign(window, { LANDING_POPULAR_CAS, LANDING_TODAY_CAS, LANDING_TOOL_COUNTS, LANDING_POPULAR_LIMIT });

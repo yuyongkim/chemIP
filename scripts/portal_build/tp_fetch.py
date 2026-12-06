@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import tp_raw  # noqa: E402
 
-USER_AGENT = "ChemIP-portal-build/1 (https://chemip.yule.pics; thermo property build)"
+USER_AGENT = "ChemIP-portal-build/1 (https://chemip.org; thermo property build)"
 TIMEOUT = 120
 
 CHEMSEP_MEMBERS = {   # zip member suffix → stored name

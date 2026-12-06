@@ -1,4 +1,4 @@
-// 처음 화면 · 둘러보기 순수 함수(React·fetch 없음) — 날짜로 고르는 오늘의 물질, 물질 화면 주소, 등록된 도구만 고르기,
+// 처음 화면 · 둘러보기 순수 함수(React·fetch 없음) — 날짜로 고르는 오늘의 물질, 물질 화면 주소, 기능 안내 4묶음,
 // 사고 소식 최신 몇 건. 시험: frontend/scripts/tests/test_discovery.cjs
 
 const LANDING_DAY_MS = 86400000;
@@ -24,17 +24,21 @@ function landingViewHref(view) {
   return `?${new URLSearchParams({ view }).toString()}`;
 }
 
-// 도구 목록 → 화면이 등록된 것만 { ...tool, view, count }. views: 등록된 화면 key 목록, globals: 개수를 셀 등록 목록이 있는 곳.
-function landingAvailableTools(tools, views, globals) {
+// 기능 안내 4묶음: 메뉴 데이터(NAV_DATA) → [{ k, label, items: [{ k, href, label, desc, count }] }]. 이름·주소 규칙은 메뉴와 같은
+// navText·navAppHref(nav_core.jsx)를 쓴다. 앱 화면(view) 항목은 그 화면이 등록됐을 때만(views), 정적 경로만 있는 항목(물질별 규제 요약 등)은
+// 늘 넣는다. 빈 묶음은 뺀다. counts: { 항목 k: 전역 등록 목록 이름 }(LANDING_TOOL_COUNTS), globals: 그 목록이 있는 곳. lang: 화면 언어.
+function landingNavGroups(navData, views, globals, counts, lang) {
   const have = new Set(views || []);
-  const out = [];
-  for (const t of tools || []) {
-    const view = (t.views || []).find(v => have.has(v));
-    if (!view) continue;
-    const reg = t.count && globals ? globals[t.count] : null;
-    out.push({ ...t, view, count: Array.isArray(reg) ? reg.length : null });
-  }
-  return out;
+  return ((navData && navData.groups) || []).map(g => ({
+    k: g.k,
+    label: navText(g.label, lang),
+    items: (g.items || [])
+      .filter(it => (it.view ? have.has(it.view) : Boolean(navText(it.static, lang))))
+      .map(it => {
+        const reg = counts && counts[it.k] && globals ? globals[counts[it.k]] : null;
+        return { k: it.k, href: navAppHref(it, lang), label: navText(it.label, lang), desc: navText(it.desc, lang), count: Array.isArray(reg) ? reg.length : null };
+      }),
+  })).filter(g => g.items.length);
 }
 
 // feed/latest.json → 날짜순 최신 n 건 { id, date, title, url, source(이름) }. 모양이 다르거나 비면 [].
@@ -56,5 +60,5 @@ function landingFeedItems(body, n) {
 }
 
 Object.assign(window, {
-  landingDayNumber, landingTodayCas, landingSubstanceHref, landingViewHref, landingAvailableTools, landingFeedItems,
+  landingDayNumber, landingTodayCas, landingSubstanceHref, landingViewHref, landingNavGroups, landingFeedItems,
 });

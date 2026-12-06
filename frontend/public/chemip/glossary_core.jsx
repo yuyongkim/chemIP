@@ -146,8 +146,24 @@ function glLetterCounts(entries) {
   return out;
 }
 
-// 검색용 문서(usearch_core.jsx 의 문서 모양): 한·영 이름·다른 이름·key 는 무겁게, 정의는 가볍게.
-function glSearchDocs(entries, toItem) {
+// 실무 안내(glossary_guide_*.jsx)의 찾기 무게: 자주 묻는 질문 > 정의 > 질문의 답·실무 활용. 이름 맞춤(1)보다 늘 낮다.
+const GL_GUIDE_WEIGHT = { faqQ: 0.6, faqA: 0.3, use: 0.3 };
+
+// 화면 언어의 실무 안내 → 검색 칸. 안내 모듈이 없으면(시험 등) 빈 목록. 순수 함수.
+function glGuideFields(key, lang) {
+  const g = typeof glossaryGuide === "function" ? glossaryGuide(key, lang) : null;
+  if (!g) return [];
+  const W = GL_GUIDE_WEIGHT;
+  return [
+    ...(g.faq || []).flatMap(x => [{ t: (x && x.q) || "", w: W.faqQ }, { t: (x && x.a) || "", w: W.faqA }]),
+    ...(g.use || []).map(t => ({ t, w: W.use })),
+  ];
+}
+
+// 검색용 문서(usearch_core.jsx 의 문서 모양): 한·영 이름·다른 이름·key 는 무겁게, 정의·자주 묻는 질문·실무 활용은 가볍게.
+// lang: 안내 글의 언어(기본 화면 언어).
+function glSearchDocs(entries, toItem, lang) {
+  const ln = lang || (typeof CHEMIP_LANG !== "undefined" ? CHEMIP_LANG : "ko");
   return (entries || []).map(e => ({
     id: e.key,
     fields: [
@@ -155,9 +171,27 @@ function glSearchDocs(entries, toItem) {
       ...[...(e.ko.alias || []), ...(e.en.alias || [])].map(t => ({ t, w: 0.9 })),
       { t: e.key, w: 0.8 }, { t: String(e.key).replace(/_/g, " "), w: 0.8 },
       { t: e.shown.def, w: 0.4 },
+      ...glGuideFields(e.key, ln),
     ],
     item: toItem ? toItem(e) : e,
   }));
+}
+
+// 찾는 말이 이름·정의가 아니라 자주 묻는 질문(또는 그 답)에서만 맞았을 때 그 질문 { q, a } — 목록 줄·통합 검색 카드에 보인다.
+// 이름·다른 이름·정의 중 하나라도 맞으면 null. 순수 함수(usFieldScore: usearch_core.jsx).
+function glFaqHit(entry, query, lang) {
+  const q = String(query || "").trim();
+  if (!entry || !q || typeof usFieldScore !== "function") return null;
+  const names = [entry.ko.term, entry.en.term, entry.abbr, ...(entry.ko.alias || []), ...(entry.en.alias || []), entry.shown.def];
+  if (names.some(t => t && usFieldScore(q, t) > 0)) return null;
+  const g = typeof glossaryGuide === "function" ? glossaryGuide(entry.key, lang || (typeof CHEMIP_LANG !== "undefined" ? CHEMIP_LANG : "ko")) : null;
+  let best = null;
+  for (const x of (g && g.faq) || []) {
+    if (!x || !x.q || !x.a) continue;
+    const s = Math.max(usFieldScore(q, x.q), usFieldScore(q, x.a) * 0.5);
+    if (s > 0 && (!best || s > best.s)) best = { s, q: x.q, a: x.a };
+  }
+  return best && { q: best.q, a: best.a };
 }
 
 function glFind(entries, key) {
@@ -173,5 +207,5 @@ function glCatCounts(entries) {
 
 Object.assign(window, {
   GL_KO_LETTERS, GL_LATIN_LETTERS, GL_OTHER, glAbbrKey, glCalcTermKeys, glBuildEntries, glInitial, glLetters, glSort, glFilter,
-  glLetterCounts, glSearchDocs, glFind, glCatCounts,
+  glLetterCounts, GL_GUIDE_WEIGHT, glGuideFields, glSearchDocs, glFaqHit, glFind, glCatCounts,
 });

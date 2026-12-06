@@ -30,10 +30,12 @@ async function fetchOelForSearch(cas) {
 }
 
 // 물질 상세 패널 자료: 그 CAS 파일, 없으면 값 없는 빈 모양(links 는 목록 파일에서 — 값을 싣지 않는 자료 링크는 늘 보인다).
+// 목록(summary.cas)에 없는 CAS 는 파일을 받지 않는다(2026-12-05 QA: 없는 파일 요청이 404 로 콘솔에 남았다). 목록을 못 받으면 파일을 바로 받아 본다.
 async function fetchOelPanel(cas) {
-  const file = await fetchOelLimits(cas);
-  if (file) return file;
   const summary = await fetchOelSummary();
+  const listed = !(summary && Array.isArray(summary.cas)) || summary.cas.includes(String(cas || "").trim());
+  const file = listed ? await fetchOelLimits(cas) : null;
+  if (file) return file;
   return { cas, rows: [], sources: {}, links: (summary && summary.links) || [], mw: null, exported_at: (summary && summary.exported_at) || "" };
 }
 

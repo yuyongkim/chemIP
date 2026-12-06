@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import { SEED_CHEMICALS } from "@/lib/chemip-seed";
 import { GLOSSARY_VIEW, glossaryTermKeys } from "@/lib/chemip-glossary-terms";
 
-const SITE = "https://chemip.yule.pics";
-const APP = `${SITE}/chemip`;
+const SITE = "https://chemip.org"; // 2026-11-29 chemip.yule.pics → chemip.org. 같은 값: app/cas/[cas]/page.tsx (두 곳)
+const APP = `${SITE}/`; // 2026-11-29 화면 주소 /chemip → / (같은 값: app/cas/[cas]/page.tsx APP)
 
 // 같은 화면의 한국어·영어 주소(?lang=en, public/chemip/lang.jsx). index.html 의 hreflang 링크와 같은 짝.
 function langPair(query: string): { ko: string; en: string; "x-default": string } {
@@ -27,7 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...spaEntries("", now, 1.0),
     ...SEED_CHEMICALS.map((c) => ({
-      url: `${SITE}/chemip/cas/${c.cas}`,
+      url: `${SITE}/cas/${c.cas}`,
       changeFrequency: "monthly" as const,
       priority: 0.7,
       lastModified: now,

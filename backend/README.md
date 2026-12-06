@@ -33,6 +33,7 @@ Dependency direction: `main` → `server` / `api/routes` → `core`, `api/*_adap
 | `patents.py` | `/api/patents` KIPRIS search/detail/policy; legacy `/global/{chem_id}`, `/uspto/{chem_id}` → 410 Gone unless `LEGACY_PATENT_INDEX_ROUTES=true` (never return local paths) |
 | `patent_mapping.py` | `GET/HEAD /data/v1/pat/<CAS>/{index,<JUR>}.json` (not `/api`): substance → patent mapping files from `PATENT_MAPPING_DIR`, same URLs as the Cloudflare Worker; Next rewrites `/data/v1/pat/*` here |
 | `trade.py`, `drugs.py`, `guides.py`, `handlers.py`, `integrations.py`, `feedback.py`, `usage.py`, `docs.py` | one API area each (prefix = file name) |
+| `assistant.py` | `/api/assistant` ask/status — Q&A over the Chem_Eng RAG with public-licence sources only (logic: `integrations/assistant_*.py`, own per-IP + global limits) |
 | `utils.py` | `handle_adapter_result` (adapter status → HTTP error) |
 
 ## External sources (`api/`)
@@ -70,6 +71,7 @@ Dependency direction: `main` → `server` / `api/routes` → `core`, `api/*_adap
 | `guide_linker.py`, `kosha_guide_store.py` | KOSHA guide data and chemical→guide matching |
 | `trade_controls/` | import/export controls (see its modules) |
 | `intl_regulatory_store.py`, `intl_quantity.py`, `client_ip.py` | country listings, quantities, client IP |
+| `quota_limiter.py` | in-memory multi-window (hour/day) quota per key; used by `/api/assistant` |
 
 Other packages: `feedback/` (request board), `usage/` (anonymous counters), `integrations/` (sibling projects), `services/`.
 

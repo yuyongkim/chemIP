@@ -1,4 +1,5 @@
 // 표시 설정 패널(테마·강조색·글꼴 등). 문구는 app_labels.jsx
+// 2026-12-06 디자인 표준 4.1·4.2: 강조색 indigo, 제목 글꼴 serif·mono 선택지를 뺐다. 예전에 저장한 값은 기본값으로 돌린다(tweakSanitize).
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "theme": "light",
@@ -20,8 +21,8 @@ const TWEAK_ON_OFF = [[true, TWEAK_TEXT.options.on], [false, TWEAK_TEXT.options.
 const tweakOpts = (vals) => vals.map(v => [v, TWEAK_TEXT.options[v]]);
 const TWEAK_SCHEMA = [
   { key: "theme", options: tweakOpts(["light", "dark"]) },
-  { key: "accent", options: tweakOpts(["blue", "indigo", "teal", "copper", "mono"]), cols: 5 },
-  { key: "type", options: [["default", TWEAK_TEXT.options.default], ["serif", TWEAK_TEXT.options.serif], ["mono", TWEAK_TEXT.options.monoType], ["korean", TWEAK_TEXT.options.korean]], cols: 4 },
+  { key: "accent", options: tweakOpts(["blue", "teal", "copper", "mono"]), cols: 4 },
+  { key: "type", options: tweakOpts(["default", "korean"]), cols: 2 },
   { key: "fs", options: tweakOpts(["sm", "default", "lg"]), cols: 3 },
   { key: "density", options: tweakOpts(["compact", "default", "comfy"]), cols: 3 },
   { key: "layout", options: tweakOpts(["2col", "3col", "wide"]), cols: 3 },
@@ -30,6 +31,15 @@ const TWEAK_SCHEMA = [
   { key: "showGrid", options: TWEAK_ON_OFF, cols: 2 },
   { key: "mobileFrames", options: TWEAK_ON_OFF, cols: 2 },
 ].map(g => ({ ...g, label: TWEAK_TEXT.groups[g.key] }));
+
+// 저장된 값 중 지금 선택지에 없는 것(예: 없앤 indigo·serif)은 기본값으로
+function tweakSanitize(t) {
+  const out = { ...t };
+  for (const g of TWEAK_SCHEMA) {
+    if (!g.options.some(([v]) => v === out[g.key])) out[g.key] = TWEAK_DEFAULTS[g.key];
+  }
+  return out;
+}
 
 function applyTweaks(t) {
   const r = document.documentElement;
@@ -42,7 +52,7 @@ function applyTweaks(t) {
 
 function useTweaks() {
   const [t, setT] = useState(() => {
-    try { return { ...TWEAK_DEFAULTS, ...(JSON.parse(localStorage.getItem("chemip-tweaks") || "{}")) }; }
+    try { return tweakSanitize({ ...TWEAK_DEFAULTS, ...(JSON.parse(localStorage.getItem("chemip-tweaks") || "{}")) }); }
     catch { return { ...TWEAK_DEFAULTS }; }
   });
   useEffect(() => {

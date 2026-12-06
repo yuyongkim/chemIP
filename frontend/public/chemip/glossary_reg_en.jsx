@@ -12,25 +12,25 @@ const GLOSSARY_REG_EN = {
     term: "Substance with acute human health hazard",
     alias: ["acute human hazard substance"],
     def: "Chemical designated and announced as able to harm human health within a short time after a single or short-term exposure. It arose when the amended Act (in force 7 August 2025) split the former 'toxic substances' category by type of hazard.",
-    law: "Chemicals Control Act (Korea), Article 2",
+    law: "Act on the Registration and Evaluation of Chemicals (K-REACH, Korea), Article 2(6)",
   },
   chronic_human_hazard_substance: {
     term: "Substance with chronic human health hazard",
     alias: ["chronic human hazard substance"],
     def: "Chemical designated and announced as able to harm human health after repeated exposure or after a latency period following exposure. Substances of concern for long-term effects such as carcinogenicity or reproductive toxicity fall here.",
-    law: "Chemicals Control Act (Korea), Article 2",
+    law: "Act on the Registration and Evaluation of Chemicals (K-REACH, Korea), Article 2(6-2)",
   },
   ecological_hazard_substance: {
     term: "Substance with ecological hazard",
     alias: ["ecological hazard substance"],
     def: "Chemical designated and announced as able to harm the environment, such as aquatic organisms, through short- or long-term exposure.",
-    law: "Chemicals Control Act (Korea), Article 2",
+    law: "Act on the Registration and Evaluation of Chemicals (K-REACH, Korea), Article 2(6-3)",
   },
   human_eco_hazard_substance: {
     term: "Substance hazardous to humans or the environment",
     alias: ["human or ecological hazard substance"],
     def: "Collective term for substances with acute human health hazard, chronic human health hazard and ecological hazard. It is one branch of hazardous chemicals.",
-    law: "Chemicals Control Act (Korea), Article 2",
+    law: "Act on the Registration and Evaluation of Chemicals (K-REACH, Korea), Article 20",
   },
   toxic_substance_former: {
     term: "Toxic substance (former term)",
@@ -42,19 +42,19 @@ const GLOSSARY_REG_EN = {
     term: "Permitted (authorisation) substance",
     alias: ["authorisation substance"],
     def: "Chemical designated and announced as one of risk concern that may be manufactured, imported or used only with a permit.",
-    law: "Chemicals Control Act (Korea), Article 2",
+    law: "Act on the Registration and Evaluation of Chemicals (K-REACH, Korea), Article 2(7)",
   },
   kchem_restricted_substance: {
     term: "Restricted substance",
     alias: ["restricted substance"],
     def: "Chemical designated and announced as posing high risk in a specific use, so that its manufacture, import, sale, storage, transport and use for that purpose are prohibited.",
-    law: "Chemicals Control Act (Korea), Article 2",
+    law: "Act on the Registration and Evaluation of Chemicals (K-REACH, Korea), Article 2(8)",
   },
   kchem_banned_substance: {
     term: "Prohibited (banned) substance",
     alias: ["banned substance"],
     def: "Chemical designated and announced as posing high risk, so that its manufacture, import, sale, storage, transport and use for all purposes are prohibited.",
-    law: "Chemicals Control Act (Korea), Article 2",
+    law: "Act on the Registration and Evaluation of Chemicals (K-REACH, Korea), Article 2(9)",
   },
   accident_prep_substance: {
     term: "Accident preparedness substance",
@@ -65,8 +65,8 @@ const GLOSSARY_REG_EN = {
   hazardous_chemical: {
     term: "Hazardous chemical",
     alias: ["hazardous chemical substance"],
-    def: "Substances hazardous to humans or the environment, permitted, restricted and prohibited substances, accident preparedness substances, and other chemicals that have or may have hazard or risk. They are subject to facility standards, business permits, labelling and similar controls.",
-    law: "Chemicals Control Act (Korea), Article 2",
+    def: "Substances with acute human health hazards, chronic human health hazards or ecological hazards, and accident preparedness substances. They are subject to handling-facility standards, a business permit (or business notification), labelling and similar controls.",
+    law: "Chemicals Control Act (Korea), Article 2(7)",
   },
   chem_handling: {
     term: "Handling (of chemicals)",
@@ -95,8 +95,8 @@ const GLOSSARY_REG_EN = {
   hazchem_business_permit: {
     term: "Hazardous chemical business permit",
     alias: ["business permit", "hazardous chemical business"],
-    def: "Permit obtained, per business type (manufacturing, sales, storage, transport, use), by anyone who wishes to run a business handling hazardous chemicals. Requirements include handling facilities and technical staff.",
-    law: "Chemicals Control Act (Korea)",
+    def: "Permit that certain operators of a hazardous chemical business (manufacturing, sales, storage, transport, use) must obtain for each site, such as those required to submit a chemical accident prevention plan. Handling facilities and technical staff are required; operators not subject to the permit file a business notification instead (Article 28(6)).",
+    law: "Chemicals Control Act (Korea), Article 28",
   },
   prtr: {
     term: "Pollutant Release and Transfer Register (PRTR)",

@@ -2,7 +2,7 @@ const { chromium, devices } = require('@playwright/test');
 const path = require('path');
 
 (async () => {
-  const url = process.argv[2] || 'https://chemip.yule.pics';
+  const url = process.argv[2] || 'https://chemip.org';
   const view = process.argv[3] || 'landing';
   const out = process.argv[4] || path.join(__dirname, `mobile_${view}.png`);
   const iphone = devices['iPhone 13'];

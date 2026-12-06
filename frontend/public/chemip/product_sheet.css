@@ -1,0 +1,237 @@
+/* 물질 상세 읽는 면(2026-12-06 디자인 표준 design/CHEMIP_DESIGN_BENCHMARK_v1.md 4.1~4.7·4.10·4.11·4.13).
+   쓰는 곳: product_detail.jsx(.pd-sheet) · product_chem_header.jsx · chem_header_*.jsx · chem_structure.jsx · product_section.jsx
+   · product_facts_strip.jsx · product_structure.jsx · product_tab_bar.jsx · product_view_common.jsx(빈 상태)
+   · 표 공용 규칙(4.6, 아래 "표 공용 규칙"): product_handlers · product_patents · patent_mapping_list · oel_table · el_*_table · tp_point_table · pd_table_more.
+   원칙: 종이 바탕 위 흰 읽는 면 한 장, 절은 제목 + 위쪽 1px 선(카드 안 카드 없음), 글자 크기 --t-*, 간격 --s-*, 모서리 --r-1~3,
+   모노는 식별자·숫자에만, 그림자·그라디언트·움직임 없음(색 전환 120ms 만). 탭 본문 안 예전 패널(.panel·.card·숫자 칸)은
+   아래 "안쪽 평면화"가 이 면 안에서만 테두리를 걷는다(app.css 는 건드리지 않는다). 이 파일은 product_detail.css 다음에 읽는다. */
+
+/* ── 읽는 면 ── */
+.pd-sheet { min-width: 0; padding: var(--s-6); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-3); }
+.pd-empty { margin: 0; font-size: var(--t-md); line-height: 1.6; color: var(--fg-muted); }
+.pd-sheet a:focus-visible, .pd-sheet button:focus-visible, .pd-sheet summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 글자 단추(4.10) — 바탕·테두리 없음, 링크 색 + 밑줄, 끝에 → / ↗ (문구에 붙어 있다) */
+.pd-textbtn, .pd-textlink {
+  padding: 0; border: 0; background: none; font: inherit; font-size: var(--t-sm); color: var(--link); cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; transition: color .12s;
+}
+.pd-textbtn:hover, .pd-textlink:hover { color: var(--fg); }
+
+/* 상태 배지(4.5 ②) — 한 행에 하나, 앞에 점 없음. is-<신호어 또는 규제 표시 tone> */
+.pd-badge {
+  display: inline-flex; align-items: center; padding: 1px var(--s-2); border: 1px solid var(--border); border-radius: var(--r-1);
+  font-size: var(--t-xs); font-weight: 600; line-height: 1.5; color: var(--fg-muted); background: none; white-space: nowrap;
+}
+.pd-badge.is-danger, .pd-badge.is-bad { background: var(--hazard-soft); border-color: transparent; color: var(--hazard-ink); }
+.pd-badge.is-warning, .pd-badge.is-warn { background: var(--warn-soft); border-color: transparent; color: var(--warn-ink); }
+.pd-badge.is-info { background: var(--info-soft); border-color: transparent; color: var(--info-ink); }
+
+/* 출처·갱신 줄(4.5 시그니처) — 절 끝 한 줄 */
+.pd-src { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); margin: var(--s-4) 0 0; font-size: var(--t-xs); line-height: 1.6; color: var(--fg-muted); overflow-wrap: anywhere; }
+.pd-src > span + span::before { content: "·"; margin-right: var(--s-2); }
+
+/* ── 머리(4.7 #0) ── */
+.pd-hdr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-5); align-items: start; }
+.pd-hdr-main { min-width: 0; display: grid; gap: var(--s-2); }
+h1.pd-hdr-name {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); margin: 0;
+  font-size: var(--t-2xl); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere;
+}
+h1.pd-hdr-name .pd-name-en { font-size: var(--t-lg); line-height: 1.4; font-weight: 500; letter-spacing: 0; color: var(--fg-muted); }
+.pd-name-syn { margin: 0; font-size: var(--t-sm); color: var(--fg-muted); overflow-wrap: anywhere; }
+
+/* 식별번호 한 줄: CAS(고정폭 칩 + 복사) · 분자량 · EC · UN */
+.pd-ids { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) 0; margin: var(--s-1) 0 0; }
+.pd-id { display: inline-flex; align-items: baseline; gap: var(--s-2); }
+.pd-id + .pd-id::before { content: "·"; margin: 0 var(--s-3); color: var(--fg-muted); }
+.pd-id dt { font-size: var(--t-sm); color: var(--fg-muted); }
+.pd-id dd { margin: 0; display: inline-flex; align-items: baseline; gap: var(--s-2); }
+.pd-id-v { font-family: var(--font-mono); font-size: var(--t-md); color: var(--fg); font-variant-numeric: tabular-nums; }
+.pd-id-cas .pd-id-v { padding: 0 var(--s-2); border: 1px solid var(--border); border-radius: var(--r-1); background: var(--bg-sunken); font-weight: 600; }
+.pd-id-copy { padding: 0; border: 0; background: none; font-size: var(--t-xs); color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.pd-id-copy:hover { color: var(--fg); }
+
+/* 오른쪽: 신호어 배지 · 그림문자(작게) · 구조식 120px */
+.pd-side { display: flex; align-items: flex-start; gap: var(--s-4); }
+.pd-side-hz { display: grid; justify-items: end; gap: var(--s-2); }
+.pd-side-picts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-1); max-width: calc(var(--unit) * 45); }
+.pd-side-picts img { display: block; width: calc(var(--unit) * 10); height: calc(var(--unit) * 10); }
+.pd-struct { margin: 0; display: grid; place-items: center; padding: var(--s-2); border: 1px solid var(--border); border-radius: var(--r-3); background: var(--figure-bg); }
+/* PubChem PNG 바탕은 #f5f5f5(245) — 245×1.041≈255 로 흰 칸과 맞춘다. ChemIP 가 그린 SVG(투명 바탕)는 보정하지 않는다 */
+.pd-struct img { display: block; width: 100%; max-width: 240px; aspect-ratio: 1; object-fit: contain; filter: brightness(1.041); }
+.pd-struct.is-own img { aspect-ratio: 6 / 5; filter: none; }
+.pd-struct.is-small { width: calc(var(--unit) * 30); padding: var(--s-1); }
+.pd-struct-find { display: block; border-radius: var(--r-2); }
+.pd-struct.is-small:has(.pd-struct-find:hover) { border-color: var(--accent); }
+.pd-struct-find:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── 사실문 · 출처 줄 · 집계 줄(4.7 #1·#2) — 사실문은 정적 물질 페이지 .sp .lead 와 같은 크기·줄 간격 ── */
+.pd-hdr-fact { margin: var(--s-5) 0 0; max-width: 68ch; font-size: var(--t-base); line-height: 1.7; color: var(--fg); word-break: keep-all; overflow-wrap: anywhere; }
+.pd-hdr-src { margin-top: var(--s-3); }
+.pd-tally { margin: var(--s-5) 0 0; }
+.pd-tally ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) 0; }
+.pd-tally li { display: inline-flex; align-items: baseline; }
+.pd-tally li + li::before { content: "·"; margin: 0 var(--s-3); color: var(--fg-muted); }
+.pd-tally a { display: inline-flex; align-items: baseline; gap: var(--s-2); color: var(--fg); text-decoration: none; }
+.pd-tally-l { font-size: var(--t-sm); color: var(--fg-muted); transition: color .12s; }
+.pd-tally b { font-size: var(--t-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pd-tally a:hover .pd-tally-l { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.pd-tally .is-zero b { font-weight: 500; color: var(--fg-muted); }
+
+/* ── 동작 줄(4.7 #3, 4.10): 주 단추 하나 + 보조 하나, 나머지 글자 단추 ── */
+.pd-actions { margin-top: var(--s-5); display: grid; gap: var(--s-3); }
+.pd-actions-btns { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.pd-sheet .btn.pd-btn {
+  height: calc(var(--unit) * 10); padding: 0 var(--s-4); border: 1px solid var(--border-strong); border-radius: var(--r-2);
+  background: var(--bg-elevated); color: var(--fg); font-size: var(--t-md); font-weight: 600; transition: background .12s, border-color .12s, color .12s;
+}
+.pd-sheet .btn.pd-btn:hover { background: var(--bg-sunken); }
+.pd-sheet .btn.primary.pd-btn { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pd-sheet .btn.primary.pd-btn:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+.pd-sheet .btn.pd-btn:active { transform: none; }
+.pd-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-5); font-size: var(--t-sm); }
+.pd-links form { display: inline; margin: 0; }
+/* 다른 화면 부품(오류 신고 fb-report-link · 계산기 calc-sub-link)도 같은 글자 단추로 보이게, 장식 아이콘은 숨긴다 */
+.pd-links .fb-report-link, .pd-links .calc-sub-link {
+  margin: 0; padding: 0; border: 0; background: none; font-size: var(--t-sm); color: var(--link);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
+}
+.pd-links svg { display: none; }
+
+/* MSDS 15항 규제 표시 */
+.pd-regs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-4); }
+.pd-regs-label { font-size: var(--t-sm); color: var(--fg-muted); cursor: help; }
+.pd-regs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-2); }
+
+/* ── 절(4.4): 제목 + 위쪽 1px 선 ── */
+.pd-sec { min-width: 0; margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--border-strong); }
+.pd-sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-3); margin-bottom: var(--s-4); }
+h2.pd-sec-h { margin: 0; font-size: var(--t-xl); line-height: 1.3; letter-spacing: -0.02em; font-weight: 700; }
+
+/* 유해성 절(4.7 #4) */
+.pd-hz-signal { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-3); }
+.pd-hz-k { font-size: var(--t-sm); color: var(--fg-muted); }
+.pd-hz-picts { list-style: none; margin: 0 0 var(--s-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+.pd-hz-picts li { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-sm); color: var(--fg-muted); }
+.pd-hz-picts img { display: block; width: calc(var(--unit) * 12); height: calc(var(--unit) * 12); }
+.pd-hz-codes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.pd-hz-codes li { display: grid; grid-template-columns: calc(var(--unit) * 16) minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--border); font-size: var(--t-md); line-height: 1.5; }
+.pd-hz-codes code { padding: 0; background: none; font-family: var(--font-mono); font-size: var(--t-sm); font-weight: 600; color: var(--hazard-ink); }
+.pd-hz-more { margin-top: var(--s-3); }
+
+/* 물리·화학 성질 절(4.7 #8) — 요약 목록(이름 | 값, 조건은 값 아래) */
+.pd-kv { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); column-gap: var(--s-6); }
+.pd-kv-row { display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr); gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--border); }
+.pd-kv-row dt { font-size: var(--t-sm); color: var(--fg-muted); }
+.pd-kv-row dd { margin: 0; font-size: var(--t-md); overflow-wrap: anywhere; word-break: keep-all; }
+.pd-kv-cond { display: block; font-size: var(--t-xs); color: var(--fg-muted); }
+
+/* 구조·식별자 절(4.7 #9) */
+.pd-structsec { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-5); }
+.pd-structsec .pd-struct { width: calc(var(--unit) * 65); max-width: 100%; }
+.pd-structsec-ids { flex: 1 1 260px; min-width: 0; display: grid; gap: var(--s-3); justify-items: start; }
+.pd-structsec-ids dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2) var(--s-3); }
+.pd-structsec-ids dt { font-size: var(--t-sm); color: var(--fg-muted); }
+.pd-structsec-ids dd { margin: 0; font-size: var(--t-sm); overflow-wrap: anywhere; }
+
+/* ── 탭 줄(넓은 화면: 글자 탭 / 좁은 화면: "이 페이지 ▾" 시트) ── */
+.pd-tabbar { margin-top: var(--s-7); border-bottom: 1px solid var(--border-strong); scroll-margin-top: calc(var(--topbar-h) + var(--s-2)); }
+.pd-tabs { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); }
+.pd-tabs button {
+  display: inline-flex; align-items: baseline; gap: var(--s-2); padding: var(--s-3) 0; border: 0; background: none; cursor: pointer;
+  font-size: var(--t-md); font-weight: 500; color: var(--fg-muted); transition: color .12s;
+}
+.pd-tabs button:hover { color: var(--fg); }
+.pd-tabs button[aria-selected="true"] { color: var(--fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.pd-tabs .n, .pd-tabs-m .n { font-size: var(--t-xs); font-weight: 400; color: var(--fg-muted); }
+.pd-tabs-m { display: none; }
+.pd-tabbody { padding-top: var(--s-5); min-width: 0; }
+
+/* ── 안쪽 평면화: 탭 본문·아래 패널의 예전 카드 틀을 이 면 안에서만 걷는다(4.4 카드 안 카드 금지) ── */
+.pd-sheet .panel, .pd-sheet .card, .pd-sheet .chem-hdr { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.pd-sheet .panel { overflow: visible; border-top: 1px solid var(--border); }
+.pd-sheet .panel h3 { padding: var(--s-3) 0 var(--s-2); border-bottom: 0; font-family: var(--font-body); font-size: var(--t-sm); text-transform: none; letter-spacing: 0; color: var(--fg-muted); }
+.pd-sheet .panel h3 b { font-family: var(--font-body); font-size: var(--t-lg); color: var(--fg); }
+.pd-sheet .panel .body { padding: 0 0 var(--s-4); }
+.pd-sheet .card { padding-left: 0; padding-right: 0; }
+.pd-sheet .chip { border-radius: var(--r-1); }
+.pd-sheet .pd-lower { margin-top: var(--s-7); }
+.pd-sheet .sec-heading { margin-bottom: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--border-strong); }
+.pd-sheet .sec-heading h3, .pd-sheet .pd-tab-title, .pd-sheet .tc-title { font-family: var(--font-body); font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.02em; }
+.pd-sheet .pd-tab-title-sm, .pd-sheet .tc-subtitle { font-family: var(--font-body); font-size: var(--t-lg); }
+.pd-sheet .sec-heading .title-en { font-size: var(--t-sm); color: var(--fg-muted); }
+.pd-sheet .sec-heading-meta { font-family: var(--font-body); font-size: var(--t-sm); color: var(--fg-muted); }
+/* 그라디언트 바탕(app.css .msds-item.hazard · .ai-card)은 단색으로 */
+.pd-sheet .msds-item.hazard { background: var(--hazard-soft); }
+/* 2026-12-06 390 px 점검: 색인 글자 12px 이상, 키보드 초점 */
+.pd-sheet .msds-item .n, .pd-sheet .msds-item .status { font-size: var(--t-xs); }
+.pd-sheet .msds-item .kr { font-size: var(--t-xs); }
+.pd-sheet .msds-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pd-sheet .ai-card { background: none; }
+/* 고정폭은 식별자·숫자에만 — 출처 이름·링크 글은 본문 글꼴 */
+.pd-sheet .pd-src-tag, .pd-sheet .pd-link-11, .pd-sheet .pd-case-foot, .pd-sheet .pd-ai-kicker, .pd-sheet .pd-guide-warn { font-family: var(--font-body); letter-spacing: 0; }
+
+/* 숫자 칸(IntlStat — 국가별 규제·사고 사례·EPA 집행·텍사스 배출·취급 사업장)을 집계 줄과 같은 한 줄로 */
+.pd-sheet .chem-hdr.pd-lower-stats { display: block; padding: 0; margin: 0 0 var(--s-4); }
+.pd-sheet .stats-mini { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) 0; }
+.pd-sheet .stats-mini > div { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); }
+.pd-sheet .stats-mini > div + div::before { content: "·"; margin: 0 var(--s-3); color: var(--fg-muted); }
+.pd-sheet .stats-mini .m { font-family: var(--font-body); font-size: var(--t-sm); text-transform: none; letter-spacing: 0; color: var(--fg-muted); }
+.pd-sheet .stats-mini .v { margin: 0; font-family: var(--font-body); font-size: var(--t-lg); line-height: 1.3; }
+.pd-sheet .stats-mini .pd-stat-sub { font-size: var(--t-xs); color: var(--fg-muted); }
+
+/* 표(4.6) — 머리 행은 오목 면 + 본문 글꼴, 셀 여백 8px 12px, 줄무늬 없음 */
+.pd-sheet .pat-table { font-size: var(--t-md); border-radius: var(--r-2); }
+.pd-sheet .pat-table th { font-family: var(--font-body); font-size: var(--t-sm); font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--fg-muted); background: var(--bg-sunken); }
+.pd-sheet .pat-table th, .pd-sheet .pat-table td { padding: var(--s-2) var(--s-3); }
+.pd-sheet .pat-table .pd-num { font-variant-numeric: tabular-nums; }
+
+/* 표 공용 규칙(4.6) — 물질 상세 표가 함께 쓰는 클래스(아래 패널은 .pd-sheet 밖에도 있어 앞에 .pd-sheet 를 붙이지 않는다).
+   .pd-table-scroll : 표를 감싸는 틀. 넘치면 가로·세로로 밀고 머리 행을 붙여 둔다(바깥 1px 선과 모서리는 틀이 맡는다)
+   th/td.num        : 숫자 열 — 오른쪽 정렬 + tabular-nums, 줄바꿈 없음(단위는 머리에)
+   .pd-table-tag    : 출처·근거 꼬리표 열(마지막 열)
+   .pd-table-more   : 긴 표 아래 "나머지 N개 보기" 글자 단추(pd_table_more.jsx) */
+.pd-table-scroll { max-width: 100%; max-height: min(70vh, calc(var(--unit) * 160)); overflow: auto; border: 1px solid var(--border); border-radius: var(--r-2); }
+.pd-table-scroll > .pat-table { border: 0; border-radius: 0; overflow: visible; }
+.pd-table-scroll > .pat-table thead th { position: sticky; top: 0; z-index: 1; box-shadow: inset 0 -1px 0 var(--border); }
+.pat-table th.num, .pat-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pat-table td.pd-table-tag { white-space: nowrap; }
+.pd-table-more { display: inline-block; margin-top: var(--s-2); }
+
+/* ── 좁은 화면 ── */
+@media (max-width: 900px) {
+  .pd-hdr { grid-template-columns: minmax(0, 1fr); }
+  .pd-side { flex-direction: row-reverse; justify-content: flex-end; }
+  .pd-side-hz { justify-items: start; }
+  .pd-side-picts { justify-content: flex-start; }
+}
+@media (max-width: 720px) {
+  .pd-sheet { padding: var(--s-5) var(--s-4); }
+  .pd-sheet .btn.pd-btn { height: calc(var(--unit) * 11); }
+  .pd-kv-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pd-tabs { display: none; }
+  .pd-tabs-m { display: block; }
+  .pd-tabs-m > summary { display: flex; align-items: center; gap: var(--s-2); min-height: calc(var(--unit) * 11); cursor: pointer; list-style: none; font-size: var(--t-md); }
+  .pd-tabs-m > summary::-webkit-details-marker { display: none; }
+  .pd-tabs-m-k { font-size: var(--t-sm); color: var(--fg-muted); }
+  .pd-tabs-m ul { list-style: none; margin: 0 0 var(--s-2); padding: var(--s-1) 0; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--bg-elevated); box-shadow: var(--shadow-2); }
+  .pd-tabs-m li button {
+    width: 100%; min-height: calc(var(--unit) * 11); padding: 0 var(--s-4); border: 0; background: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--t-md); color: var(--fg); text-align: left;
+  }
+  .pd-tabs-m li button[aria-current="true"] { font-weight: 600; color: var(--accent-ink); }
+  /* 탭 머리: 제목 → 출처 줄 → 단추를 세로로(좁은 화면에서 세 칸이 한 줄에 끼던 문제) */
+  .pd-tab-head { flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  .pd-tab-head .title-en { display: block; margin: var(--s-1) 0 0; }
+  .pd-tab-actions { justify-content: flex-start; }
+  /* MSDS 16항 색인: 두 칸의 짧은 줄(영문 이름·상태 줄은 숨김 — 펼친 항목 제목에 있다) */
+  .pd-sheet .msds-grid { grid-template-columns: 1fr 1fr; }
+  .pd-sheet .msds-item { min-height: 0; padding: var(--s-2) var(--s-3); gap: 2px; border-right: 1px solid var(--border) !important; }
+  .pd-sheet .msds-item:nth-child(2n) { border-right: 0 !important; }
+  .pd-sheet .msds-item .kr, .pd-sheet .msds-item .status { display: none; }
+  .pd-sheet .msds-item .t { font-size: var(--t-sm); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-textbtn, .pd-textlink, .pd-tally-l, .pd-tabs button, .pd-sheet .btn.pd-btn { transition: none; }
+}

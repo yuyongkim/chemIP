@@ -26,7 +26,7 @@ INDEX_FILE = "index.json"
 # generated frontend data file for the toxic_probit calculator
 PROBIT_JSX = os.path.join(PROJECT, "frontend", "public", "chemip", "calc_toxic_probit_data.jsx")
 
-USER_AGENT = "Mozilla/5.0 (compatible; ChemIP-portal-build/1; +https://chemip.yule.pics)"
+USER_AGENT = "Mozilla/5.0 (compatible; ChemIP-portal-build/1; +https://chemip.org)"
 GAP_SECONDS = 0.6
 TIMEOUT = 90
 

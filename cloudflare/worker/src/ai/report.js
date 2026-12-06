@@ -76,34 +76,34 @@ export function buildReportMarkdown(b) {
   let safety = [...b.section2_points.slice(0, 4), ...b.hazard_statements.slice(0, 3)];
   if (!safety.length) {
     safety = [
-      "Detailed hazard section is not yet cached for this chemical.",
-      "Please review MSDS section details directly for official handling guidance.",
+      "이 물질의 상세 유해성 정보가 아직 준비되지 않았습니다.",
+      "공식 취급 지침은 MSDS 각 항목을 직접 확인하세요.",
     ];
   }
   const guideTitles = b.guide_recommendations.filter((x) => x.title).map((x) => String(x.title).trim()).slice(0, 3);
   const patentLines = b.patent_highlights
     .slice(0, 4)
     .filter((it) => it.title && it.snippet)
-    .map((it) => `- [${it.type_label || "Patent"}] ${it.title}: ${it.snippet}`);
+    .map((it) => `- [${it.type_label || "특허"}] ${it.title}: ${it.snippet}`);
 
-  const lines = [`## AI Insight Report: ${b.chemical_name}`, "", "### 1. Safety Summary", `Chemical ID: \`${b.chem_id}\``, ""];
+  const lines = [`## ${b.chemical_name} 안전 분석 리포트`, "", "### 1. 안전 요약", `물질 ID: \`${b.chem_id}\``, ""];
   for (const s of safety.slice(0, 6)) lines.push(`- ${s}`);
-  lines.push("", "### 2. Regulatory and Guide Insights");
+  lines.push("", "### 2. 규제·가이드 인사이트");
   if (b.section15_points.length) for (const s of b.section15_points.slice(0, 4)) lines.push(`- ${s}`);
-  else lines.push("- Regulatory section evidence is limited in current cache.");
-  lines.push(guideTitles.length ? `- Related KOSHA Guides: ${guideTitles.join(", ")}` : "- No strongly matched KOSHA guide found for current query terms.");
-  lines.push("", "### 3. Patent Signals");
+  else lines.push("- 현재 캐시에 규제 관련 근거가 제한적입니다.");
+  lines.push(guideTitles.length ? `- 관련 KOSHA 가이드: ${guideTitles.join(", ")}` : "- 현재 검색어로 강하게 매칭되는 KOSHA 가이드가 없습니다.");
+  lines.push("", "### 3. 특허 신호");
   if (patentLines.length) lines.push(...patentLines);
-  else lines.push("- Patent evidence is limited for the current query.");
+  else lines.push("- 현재 검색어로 특허 근거가 제한적입니다.");
   lines.push(
     "",
-    "### 4. Follow-up Actions",
-    "- Validate exposure controls and PPE requirements before handling or scale-up decisions.",
-    "- Cross-check patent scope and application themes before commercialization decisions.",
-    "- Use guide documents as operational context, and MSDS as authoritative chemical-level safety reference.",
+    "### 4. 후속 조치",
+    "- 취급·증설 결정 전에 노출 관리와 보호구(PPE) 요건을 검증하세요.",
+    "- 상업화 결정 전에 특허 범위와 응용 테마를 교차 확인하세요.",
+    "- 가이드 문서는 운영 참고로, MSDS는 물질 안전의 공식 기준으로 쓰세요.",
     "",
     "---",
-    "Note: This report is retrieval-assisted (MSDS + KOSHA Guide + Patent evidence) and should be reviewed by a domain expert.",
+    "참고: 이 리포트는 근거 기반(MSDS + KOSHA 가이드 + 특허)으로 작성되며, 전문가 검토가 필요합니다.",
   );
   return lines.join("\n");
 }
@@ -131,4 +131,48 @@ export function summaryFallback(name, hazards) {
   if (hazards.length) out += "### 주요 위험요소\n" + hazards.map((h) => `- ${h}`).join("\n");
   else out += "MSDS 데이터가 충분하지 않아 자동 요약을 생성할 수 없습니다.";
   return out;
+}
+
+// English screen (lang "en", chemip ?lang=en): same report in English. Mirrors backend/core/llm_report.py
+// _SYSTEM_PROMPT_EN / build_report_markdown_en. Korean source text is counted and pointed to, not copied.
+export const ANALYZE_SYSTEM_EN = ANALYZE_SYSTEM
+  .replace("write a concise safety analysis report in Korean.", "write a concise safety analysis report in English. The evidence may be in Korean; translate it.")
+  .replace(/Structure: 1\).*후속 조치 제안\./, "Structure: 1) Safety summary  2) Regulatory / guide insights  3) Patent signals  4) Suggested follow-up.")
+  .replace(/Do not add a \S+, date,/, "Do not add a date,");
+
+export function analyzePromptEn(b) {
+  return `Write a safety analysis report for the following chemical substance.\n\n${buildEvidenceContext(b)}\n\nThe evidence above may be in Korean; write the whole report in English, in markdown.`;
+}
+
+export function buildReportMarkdownEn(b) {
+  const lines = [`## ${b.chemical_name} safety analysis report`, "", "### 1. Safety summary", `Substance ID: \`${b.chem_id}\``, ""];
+  if (b.hazard_statements.length) for (const h of b.hazard_statements.slice(0, 6)) lines.push(`- ${h}`);
+  else if (b.section2_points.length) lines.push(`- The MSDS lists ${b.section2_points.length} hazard entries (Korean source text; see the MSDS tab, section 2).`);
+  else lines.push("- Detailed hazard information for this substance is not available yet.", "- Check each MSDS section for the official handling guidance.");
+  lines.push("", "### 2. Regulatory and guide insights");
+  lines.push(b.section15_points.length
+    ? `- MSDS section 15 lists ${b.section15_points.length} Korean regulatory entries (see the MSDS tab).`
+    : "- Regulatory evidence in the cache is limited.");
+  const nGuides = b.guide_recommendations.filter((x) => x.title).length;
+  lines.push(nGuides ? `- ${nGuides} related KOSHA guides matched (Korean titles; see the Guides tab).` : "- No KOSHA guide matches the search terms strongly.");
+  lines.push("", "### 3. Patent signals");
+  const nPat = b.patent_highlights.filter((x) => x.title).length;
+  lines.push(nPat ? `- ${nPat} patent records matched (see the Patents tab).` : "- Patent evidence for the search terms is limited.");
+  lines.push(
+    "",
+    "### 4. Follow-up",
+    "- Verify exposure controls and PPE requirements before handling or expansion decisions.",
+    "- Cross-check patent scope and application themes before commercial decisions.",
+    "- Use the guides as operating references and the MSDS as the official basis for substance safety.",
+    "",
+    "---",
+    "Note: this report is evidence-based (MSDS + KOSHA guides + patents) and needs expert review.",
+  );
+  return lines.join("\n");
+}
+
+export function sanitizeLlmOutputEn(text, chemicalName) {
+  const out = sanitizeLlmOutput(text, chemicalName);
+  const koHead = `## ${chemicalName} 안전 분석 리포트`;
+  return out.startsWith(koHead) && !text.trimStart().startsWith(koHead) ? `## ${chemicalName} safety analysis report${out.slice(koHead.length)}` : out;
 }
