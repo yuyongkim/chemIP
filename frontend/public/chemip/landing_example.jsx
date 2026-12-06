@@ -51,7 +51,7 @@ function LandingExample() {
           : <span className={`ld-ex-signal is-${s.signal || "none"}`}>{E.signal[s.signal || "none"]}</span>}
         {s.pictograms.length > 0 && (
           <span className="ld-ex-picts">
-            {s.pictograms.map(code => <img key={code} src={chemipAsset(ghsPictogramSrc(code))} alt={E.pictAlt(code)} title={code} />)}
+            {s.pictograms.map(code => <img key={code} src={chemipImage(ghsPictogramSrc(code))} alt={E.pictAlt(code)} title={code} />)}
           </span>
         )}
       </div>

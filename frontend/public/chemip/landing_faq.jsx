@@ -19,7 +19,7 @@ function LandingFaq() {
               </div>
               {it.img && (
                 <figure className="ld-faq-shot">
-                  <a href={chemipAsset(it.img)} target="_blank" rel="noopener"><img src={chemipAsset(it.img)} alt={it.alt} loading="lazy" /></a>
+                  <a href={chemipImage(it.img)} target="_blank" rel="noopener"><img src={chemipImage(it.img)} alt={it.alt} loading="lazy" /></a>
                   <figcaption className="ld-faq-cap">{it.cap}</figcaption>
                 </figure>
               )}

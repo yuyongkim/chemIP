@@ -61,6 +61,8 @@ crons = ["17 */6 * * *"]
 
 [env.production.observability]
 enabled = true
+# 2026-12-06: 로그는 요청 10건 중 1건만 남긴다(하루 무료 로그 한도 알림). 오류 추적이 필요하면 1 로 되돌린다.
+head_sampling_rate = 0.1
 
 [[env.production.d1_databases]]
 binding = "DB"

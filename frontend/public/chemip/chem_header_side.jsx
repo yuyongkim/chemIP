@@ -15,7 +15,7 @@ function ChemHeaderSide({ sections, struct, name }) {
           {g.pictograms.length > 0 && (
             <ul className="pd-side-picts">
               {g.pictograms.map(code => (
-                <li key={code}><img src={chemipAsset(ghsPictogramSrc(code))} alt={G.pictograms[code] || code} title={G.pictograms[code] || code} /></li>
+                <li key={code}><img src={chemipImage(ghsPictogramSrc(code))} alt={G.pictograms[code] || code} title={G.pictograms[code] || code} /></li>
               ))}
             </ul>
           )}

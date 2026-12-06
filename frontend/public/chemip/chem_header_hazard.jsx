@@ -19,7 +19,7 @@ function ChemHeaderHazard({ sections, goTab }) {
         <ul className="pd-hz-picts">
           {g.pictograms.map(code => (
             <li key={code}>
-              <img src={chemipAsset(ghsPictogramSrc(code))} alt="" />
+              <img src={chemipImage(ghsPictogramSrc(code))} alt="" />
               <span>{G.pictograms[code] || code}</span>
             </li>
           ))}

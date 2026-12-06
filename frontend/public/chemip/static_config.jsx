@@ -85,6 +85,15 @@ function chemipAsset(rel) {
   return CHEMIP_SITE.assetPath + s.replace(/^\.\//, "");
 }
 
+// <img> 그림 주소(GHS 그림문자·사례 캡처·논문 그림). 운영에서는 Worker 가 window.CHEMIP_ASSET_ORIGIN(Pages 주소)을 넣어 주므로
+// 그림이 chemip.org(Worker, 하루 요청 한도에 잡힘)를 거치지 않고 Pages 에서 바로 온다(2026-12-06, cloudflare/worker/src/routes/site_assets.js).
+// 그림 태그에만 쓴다 — fetch·iframe(구조 그리기)·wasm·캔버스로 읽는 그림(MSDS 내려받기)은 같은 출처가 필요하므로 chemipAsset 그대로.
+function chemipImage(rel) {
+  const path = chemipAsset(rel);
+  const origin = typeof window !== "undefined" && typeof window.CHEMIP_ASSET_ORIGIN === "string" ? window.CHEMIP_ASSET_ORIGIN : "";
+  return origin && path.charAt(0) === "/" && path.charAt(1) !== "/" ? origin.replace(/\/+$/, "") + path : path;
+}
+
 function staticTrimSlash(s) {
   return String(s || "").trim().replace(/\/+$/, "");
 }
@@ -116,4 +125,4 @@ function staticUrl(area, rel) {
   return root ? `${root}/${rel}` : "";
 }
 
-Object.assign(window, { CHEMIP_SITE, chemipAsset, STATIC_LAYOUT, staticConfig, staticEnabled, staticUrl });
+Object.assign(window, { CHEMIP_SITE, chemipAsset, chemipImage, STATIC_LAYOUT, staticConfig, staticEnabled, staticUrl });

@@ -11,7 +11,7 @@ function GhsPictogramRow({ codes, unknown = [], lang, caption = false, className
         const alt = `${code} ${names[code] || ""}`.trim();
         return (
           <figure key={code} className="ghs-fig" role="listitem">
-            <img className="ghs-pict" src={chemipAsset(ghsPictogramSrc(code))} alt={alt} title={alt} />
+            <img className="ghs-pict" src={chemipImage(ghsPictogramSrc(code))} alt={alt} title={alt} />
             {caption && <figcaption className="ghs-cap"><span className="mono">{code}</span> {names[code]}</figcaption>}
           </figure>
         );
